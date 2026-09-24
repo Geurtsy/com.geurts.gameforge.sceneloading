@@ -1,0 +1,8 @@
+{
+  "name": "Geurts.GameForge.SceneLoading.Editor.Tests",
+  "rootNamespace": "Geurts.GameForge.SceneLoading.Tests",
+  "references": ["Geurts.GameForge.SceneLoading", "Geurts.GameForge.SceneLoading.Editor", "Geurts.GameForge.God", "Unity.InputSystem"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "autoReferenced": false
+}

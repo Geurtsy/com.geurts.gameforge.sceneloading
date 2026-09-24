@@ -1,0 +1,195 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Sirenix.OdinInspector;
+using UnityEngine;
+
+namespace Geurts.GameForge.SceneLoading
+{
+    public enum SCENE_TRANSITION { NONE, FADE, CUSTOM }
+    public enum SCENE_LOADING_BAR_PLACEMENT { TOP, CENTER, BOTTOM }
+    public enum SCENE_INPUT_BLOCKING { NONE, CONFIGURED_ACTION_MAPS, CUSTOM }
+    public enum SCENE_LOAD_MODE { REPLACE_GAMEPLAY, LOAD_ADDITIVE, UNLOAD }
+    public enum SCENE_LOAD_STAGE { IDLE, COVERING, UNLOADING, LOADING, WAITING_FOR_READINESS, REVEALING, COMPLETE, FAILED, STOPPED }
+
+    /// <summary>God-owned JSON settings payload for this brick. Scene references use full project paths.</summary>
+    [Serializable]
+    public sealed class SceneLoadingSettings
+    {
+        [BoxGroup("Bootstrap"), Tooltip("Persistent bootstrap scene. It is never unloaded by this service.")]
+        public string bootstrapScenePath = "Assets/_Project/Scenes/Boot/SCN_BigBang.unity";
+        [BoxGroup("Bootstrap"), Tooltip("Destination loaded after bootstrap in a built player. Empty keeps bootstrap only.")]
+        public string startingDestinationId = "";
+        [BoxGroup("Recovery"), Tooltip("Destination offered by the failure screen. Empty disables this recovery action.")]
+        public string safeDestinationId = "";
+        [BoxGroup("Recovery"), MinValue(0.1), MaxValue(86400), Tooltip("Maximum seconds for the whole operation, up to 24 hours. Unity work already started must still finish before retry.")]
+        public float operationTimeoutSeconds = 45f;
+        [BoxGroup("Presentation"), InlineProperty, HideLabel, Tooltip("Defaults used unless the destination's main scene has an override.")]
+        public ScenePresentationSettings presentationDefaults = new ScenePresentationSettings();
+        [BoxGroup("Destinations"), Tooltip("Named single scenes or scene groups. Each group has one main scene included in its paths.")]
+        public List<SceneDestination> destinations = new List<SceneDestination>();
+        [BoxGroup("Presentation"), Tooltip("One override per scene path. A group selects the override of its designated main scene.")]
+        public List<ScenePresentationOverride> sceneOverrides = new List<ScenePresentationOverride>();
+
+        /// <summary>Finds the named destination without creating or changing settings.</summary>
+        public SceneDestination FindDestination(string id)
+        {
+            if (destinations == null) return null;
+            return destinations.Find(item => item != null && string.Equals(item.id, id, StringComparison.Ordinal));
+        }
+
+        /// <summary>Returns an independent snapshot of presentation selected by the destination main scene.</summary>
+        public ScenePresentationSettings ResolvePresentation(string mainScenePath)
+        {
+            if (sceneOverrides != null)
+                foreach (ScenePresentationOverride item in sceneOverrides)
+                    if (item != null && string.Equals(item.scenePath, mainScenePath, StringComparison.Ordinal))
+                        return (item.presentation ?? presentationDefaults ?? new ScenePresentationSettings()).Copy();
+            return (presentationDefaults ?? new ScenePresentationSettings()).Copy();
+        }
+    }
+
+    /// <summary>A named destination with exactly one main scene for active-scene and presentation intent.</summary>
+    [Serializable]
+    public sealed class SceneDestination
+    {
+        [Tooltip("Stable, unique destination identifier for gameplay calls and recovery.")]
+        public string id = "";
+        [Tooltip("Full scene asset paths, without duplicates. Bootstrap must not be included.")]
+        public List<string> scenePaths = new List<string>();
+        [Tooltip("Exactly one path from this group; becomes active after scene setup completes.")]
+        public string mainScenePath = "";
+        [Tooltip("Ask God's gameplay-session policy to prohibit entry by cheat-enabled sessions.")]
+        public bool noCheats;
+
+        /// <summary>Copies destination data so later authoring edits cannot change an operation in flight.</summary>
+        public SceneDestination Copy() => new SceneDestination
+        {
+            id = id, mainScenePath = mainScenePath, noCheats = noCheats,
+            scenePaths = scenePaths == null ? new List<string>() : new List<string>(scenePaths)
+        };
+    }
+
+    /// <summary>Presentation chosen when this scene is a request's designated main scene.</summary>
+    [Serializable]
+    public sealed class ScenePresentationOverride
+    {
+        [Tooltip("Full scene path. Group requests consult only their main scene's override.")]
+        public string scenePath = "";
+        [InlineProperty, HideLabel, Tooltip("Complete presentation override for this main scene.")]
+        public ScenePresentationSettings presentation = new ScenePresentationSettings();
+    }
+
+    /// <summary>Local presentation configuration; it contains no networking or scene-operation authority.</summary>
+    [Serializable]
+    public sealed class ScenePresentationSettings
+    {
+        [BoxGroup("Transition"), Tooltip("A built-in fade, no effect, or a developer-provided transition.")]
+        public SCENE_TRANSITION transition = SCENE_TRANSITION.FADE;
+        [BoxGroup("Transition"), ShowIf("transition", SCENE_TRANSITION.CUSTOM), Tooltip("Resources key for a custom SceneTransitionAsset.")]
+        public string customTransitionResource = "";
+        [BoxGroup("Transition"), MinValue(0), Tooltip("Unscaled seconds for each fade direction.")]
+        public float fadeSeconds = 0.2f;
+        [BoxGroup("Loading screen"), Tooltip("Enable the loading screen separately from its delay; disabled means never display it.")]
+        public bool loadingScreenEnabled = true;
+        [BoxGroup("Loading screen"), MinValue(0), Tooltip("Unscaled delay after cover; zero displays immediately. Fast operations do not flash a delayed screen.")]
+        public float loadingScreenDelaySeconds = 0.15f;
+        [BoxGroup("Loading screen"), Tooltip("Optional Resources key for a custom SceneLoadingScreenAsset. Empty selects the built-in screen.")]
+        public string customLoadingScreenResource = "";
+        [BoxGroup("Loading screen"), Tooltip("Built-in loading-bar color.")]
+        public Color loadingBarColor = new Color(0.43f, 0.95f, 0.62f, 1f);
+        [BoxGroup("Loading screen"), Tooltip("Built-in loading-screen backdrop color, including opacity.")]
+        public Color backdropColor = new Color(0.04f, 0.06f, 0.07f, 1f);
+        [BoxGroup("Loading screen"), Tooltip("Built-in loading-bar placement.")]
+        public SCENE_LOADING_BAR_PLACEMENT loadingBarPlacement = SCENE_LOADING_BAR_PLACEMENT.BOTTOM;
+        [BoxGroup("Gameplay input"), Tooltip("Only explicitly configured gameplay maps or a custom hook are suspended; UI and console input remain available.")]
+        public SCENE_INPUT_BLOCKING inputBlocking = SCENE_INPUT_BLOCKING.CONFIGURED_ACTION_MAPS;
+        [BoxGroup("Gameplay input"), Tooltip("Input System action-map names owned by gameplay. Do not include UI or console maps.")]
+        public List<string> gameplayActionMaps = new List<string> { "Gameplay" };
+        [BoxGroup("Gameplay input"), Tooltip("Resources key for a custom SceneInputBlockerAsset when CUSTOM is selected.")]
+        public string customInputBlockerResource = "";
+
+        /// <summary>Copies all presentation data, including the owned action-map list.</summary>
+        public ScenePresentationSettings Copy()
+        {
+            var result = (ScenePresentationSettings)MemberwiseClone();
+            result.gameplayActionMaps = gameplayActionMaps == null ? new List<string>() : new List<string>(gameplayActionMaps);
+            return result;
+        }
+    }
+
+    /// <summary>One serialized operation. Additive and unload requests are silent unless explicitly requested.</summary>
+    public sealed class SceneLoadRequest
+    {
+        public SCENE_LOAD_MODE Mode { get; }
+        public SceneDestination Destination { get; }
+        public bool UsePresentation { get; }
+        public bool SetActiveScene { get; }
+        public Func<CancellationToken, Task> ReadyBarrier { get; }
+        public bool AllowRetry { get; }
+
+        /// <summary>Creates an immutable request snapshot. Destination data is copied on service acceptance.</summary>
+        public SceneLoadRequest(SCENE_LOAD_MODE mode, SceneDestination destination, bool usePresentation = false, bool setActiveScene = false,
+            Func<CancellationToken, Task> readyBarrier = null, bool allowRetry = true)
+        {
+            Mode = mode;
+            Destination = destination;
+            UsePresentation = usePresentation;
+            SetActiveScene = setActiveScene;
+            ReadyBarrier = readyBarrier;
+            AllowRetry = allowRetry;
+        }
+
+        internal SceneLoadRequest Copy() => new SceneLoadRequest(Mode, Destination?.Copy(), UsePresentation, SetActiveScene, ReadyBarrier, AllowRetry);
+    }
+
+    /// <summary>Truthful stage data. Fraction measures the current backend operation only, never setup or total time.</summary>
+    public sealed class SceneLoadProgress
+    {
+        public SCENE_LOAD_STAGE Stage { get; }
+        public string ScenePath { get; }
+        public int SceneIndex { get; }
+        public int SceneCount { get; }
+        public float? Fraction { get; }
+        public string Message { get; }
+
+        /// <summary>Creates a progress snapshot, omitting a percentage when no measured value is available.</summary>
+        public SceneLoadProgress(SCENE_LOAD_STAGE stage, string message, string scenePath = "", int sceneIndex = 0, int sceneCount = 0, float? fraction = null)
+        {
+            Stage = stage; Message = message; ScenePath = scenePath; SceneIndex = sceneIndex; SceneCount = sceneCount;
+            Fraction = fraction.HasValue && !float.IsNaN(fraction.Value) && !float.IsInfinity(fraction.Value)
+                ? Math.Max(0f, Math.Min(1f, fraction.Value)) : (float?)null;
+        }
+    }
+
+    /// <summary>A recoverable error. Draining means Unity or a readiness hook is still finishing after timeout.</summary>
+    public sealed class SceneLoadFailure
+    {
+        public string Message { get; }
+        public Exception Exception { get; }
+        public bool TimedOut { get; }
+        public bool IsDraining { get; internal set; }
+        public string SafeDestinationId { get; }
+        public string RetryUnavailableReason { get; internal set; } = "";
+
+        /// <summary>Creates the error state exposed to local presentation and inspection.</summary>
+        public SceneLoadFailure(string message, Exception exception, bool timedOut, bool isDraining, string safeDestinationId)
+        {
+            Message = message; Exception = exception; TimedOut = timedOut; IsDraining = isDraining; SafeDestinationId = safeDestinationId;
+        }
+    }
+
+    /// <summary>Completion result; rejection and timeout do not imply Unity work was canceled.</summary>
+    public sealed class SceneLoadResult
+    {
+        public bool Succeeded { get; }
+        public string Error { get; }
+        public SceneLoadFailure Failure { get; }
+        private SceneLoadResult(bool succeeded, string error, SceneLoadFailure failure) { Succeeded = succeeded; Error = error; Failure = failure; }
+        internal static SceneLoadResult Success() => new SceneLoadResult(true, "", null);
+        internal static SceneLoadResult Rejected(string error) => new SceneLoadResult(false, error, null);
+        internal static SceneLoadResult Failed(SceneLoadFailure failure) => new SceneLoadResult(false, failure.Message, failure);
+    }
+}

@@ -1,0 +1,63 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Geurts.GameForge.SceneLoading
+{
+    /// <summary>Scene-owned asynchronous setup hooks. Register by Awake/sceneLoaded, dispose when the owner unloads.</summary>
+    public sealed class SceneReadinessRegistry
+    {
+        private readonly Dictionary<string, List<Registration>> _hooks = new Dictionary<string, List<Registration>>(StringComparer.Ordinal);
+
+        /// <summary>Registers setup invoked after its scene finishes loading and before reveal. An ordinary scene needs no hook.</summary>
+        public IDisposable Register(string scenePath, Func<CancellationToken, Task> prepare)
+        {
+            if (string.IsNullOrWhiteSpace(scenePath)) throw new ArgumentException("A canonical scene path is required.", nameof(scenePath));
+            if (prepare == null) throw new ArgumentNullException(nameof(prepare));
+            if (!_hooks.TryGetValue(scenePath, out List<Registration> hooks)) _hooks.Add(scenePath, hooks = new List<Registration>());
+            var registration = new Registration(this, scenePath, prepare);
+            hooks.Add(registration);
+            return registration;
+        }
+
+        /// <summary>Runs the current registered hooks once. Registrations made after this call belong to a later request.</summary>
+        public async Task PrepareAsync(string scenePath, CancellationToken cancellationToken)
+        {
+            if (!_hooks.TryGetValue(scenePath, out List<Registration> hooks)) return;
+            Registration[] snapshot = hooks.ToArray();
+            foreach (Registration hook in snapshot)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (hook.IsDisposed) continue;
+                Task setup = hook.Prepare(cancellationToken);
+                if (setup == null) throw new InvalidOperationException("A scene readiness hook returned a null task: " + scenePath);
+                await setup;
+            }
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+
+        /// <summary>Releases registrations at brick shutdown; running hooks retain their operation cancellation token.</summary>
+        public void Clear() => _hooks.Clear();
+
+        private sealed class Registration : IDisposable
+        {
+            private readonly SceneReadinessRegistry _owner;
+            private readonly string _path;
+            internal readonly Func<CancellationToken, Task> Prepare;
+            internal bool IsDisposed;
+            internal Registration(SceneReadinessRegistry owner, string path, Func<CancellationToken, Task> prepare)
+            { _owner = owner; _path = path; Prepare = prepare; }
+            /// <summary>Removes this scene owner's hook once; disposal after registry shutdown is harmless.</summary>
+            public void Dispose()
+            {
+                if (IsDisposed) return;
+                IsDisposed = true;
+                if (!_owner._hooks.TryGetValue(_path, out List<Registration> hooks)) return;
+                hooks.Remove(this);
+                if (hooks.Count == 0) _owner._hooks.Remove(_path);
+            }
+        }
+    }
+}

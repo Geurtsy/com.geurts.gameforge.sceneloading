@@ -1,0 +1,434 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Geurts.GameForge.God;
+
+namespace Geurts.GameForge.SceneLoading
+{
+    /// <summary>
+    /// Single-owner orchestration for local scene changes. Call on Unity's main thread.
+    /// Timeout ends the request, but the operation lock remains held until real engine work and cleanup finish.
+    /// </summary>
+    public sealed class SceneLoadingService
+    {
+        private readonly SceneLoadingSettings _settings;
+        private readonly ISceneBackend _backend;
+        private readonly IScenePresentation _presentation;
+        private readonly ISceneInputBlocker _inputBlocker;
+        private readonly ISceneEntryPolicy _policy;
+        private readonly string _bootstrapScenePath;
+        private readonly Func<bool> _admissionGuard;
+        private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
+        private CancellationTokenSource _operationCancellation;
+        private IDisposable _inputLease;
+        private SceneLoadRequest _retryRequest;
+        private Task _runner = Task.CompletedTask;
+        private bool _stopped;
+        private readonly HashSet<string> _unpreparedScenes = new HashSet<string>(StringComparer.Ordinal);
+
+        public SceneReadinessRegistry Readiness { get; }
+        public bool Busy { get; private set; }
+        public bool CanRetry => !_stopped && !Busy && _retryRequest != null;
+        public SceneLoadFailure Failure { get; private set; }
+        public SceneLoadProgress Progress { get; private set; } = new SceneLoadProgress(SCENE_LOAD_STAGE.IDLE, "Ready.");
+        public Task WhenIdle => _runner;
+        public IReadOnlyList<string> GameplayScenePaths => _backend.LoadedScenePaths.Where(path => path != _bootstrapScenePath).ToArray();
+        public event Action<SceneLoadProgress> ProgressChanged;
+        public event Action<SceneLoadFailure> Failed;
+
+        /// <summary>Creates a service using God settings and explicitly supplied engine/presentation adapters.</summary>
+        public SceneLoadingService(SceneLoadingSettings settings, ISceneBackend backend, IScenePresentation presentation,
+            ISceneInputBlocker inputBlocker, SceneReadinessRegistry readinessRegistry = null, ISceneEntryPolicy policy = null,
+            Func<bool> admissionGuard = null)
+        {
+            _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+            _bootstrapScenePath = settings.bootstrapScenePath;
+            _backend = backend ?? throw new ArgumentNullException(nameof(backend));
+            _presentation = presentation ?? throw new ArgumentNullException(nameof(presentation));
+            _inputBlocker = inputBlocker;
+            _policy = policy;
+            _admissionGuard = admissionGuard;
+            Readiness = readinessRegistry ?? new SceneReadinessRegistry();
+            ForgeLog.RegisterTopics("Scene Loading");
+        }
+
+        /// <summary>Replaces gameplay with the configured destination, unloading outgoing scenes first and retaining bootstrap.</summary>
+        public Task<SceneLoadResult> LoadDestinationAsync(string destinationId, CancellationToken cancellationToken = default)
+        {
+            SceneDestination destination = _settings.FindDestination(destinationId);
+            return destination == null
+                ? Task.FromResult(SceneLoadResult.Rejected("Destination is not configured: " + destinationId))
+                : LoadDestinationAsync(destination, cancellationToken);
+        }
+
+        /// <summary>Loads an explicit destination snapshot, including Editor startup groups or network-authorized destinations.</summary>
+        public Task<SceneLoadResult> LoadDestinationAsync(SceneDestination destination, CancellationToken cancellationToken = default)
+            => ExecuteAsync(new SceneLoadRequest(SCENE_LOAD_MODE.REPLACE_GAMEPLAY, destination, true, true), cancellationToken);
+
+        /// <summary>Loads an individual scene without effects or input blocking unless presentation is explicitly requested.</summary>
+        public Task<SceneLoadResult> LoadAdditiveAsync(string scenePath, bool withPresentation = false, bool setActive = false, CancellationToken cancellationToken = default)
+            => ExecuteAsync(new SceneLoadRequest(SCENE_LOAD_MODE.LOAD_ADDITIVE, SingleScene(scenePath), withPresentation, setActive), cancellationToken);
+
+        /// <summary>Unloads one gameplay scene, retaining bootstrap and leaving other scenes running.</summary>
+        public Task<SceneLoadResult> UnloadAsync(string scenePath, bool withPresentation = false, CancellationToken cancellationToken = default)
+            => ExecuteAsync(new SceneLoadRequest(SCENE_LOAD_MODE.UNLOAD, SingleScene(scenePath), withPresentation), cancellationToken);
+
+        /// <summary>Retries a failed snapshot after native work and cleanup have drained.</summary>
+        public Task<SceneLoadResult> RetryAsync(CancellationToken cancellationToken = default)
+            => CanRetry ? ExecuteAsync(_retryRequest, cancellationToken)
+                : Task.FromResult(SceneLoadResult.Rejected(Busy ? "Wait for the previous engine operation and cleanup to finish before retrying."
+                    : !string.IsNullOrEmpty(Failure?.RetryUnavailableReason) ? Failure.RetryUnavailableReason : "There is no failed request available to retry."));
+
+        /// <summary>Loads the configured safe destination after any pending engine operation has drained.</summary>
+        public Task<SceneLoadResult> ReturnToSafeDestinationAsync(CancellationToken cancellationToken = default)
+            => string.IsNullOrWhiteSpace(_settings.safeDestinationId)
+                ? Task.FromResult(SceneLoadResult.Rejected("Configure a safe destination in Scene Loading settings."))
+                : LoadDestinationAsync(_settings.safeDestinationId, cancellationToken);
+
+        /// <summary>Accepts one validated operation; rejects overlaps without altering the active operation.</summary>
+        public Task<SceneLoadResult> ExecuteAsync(SceneLoadRequest request, CancellationToken cancellationToken = default)
+        {
+            if (_stopped) return Task.FromResult(SceneLoadResult.Rejected("Scene Loading is stopped. Enable the brick before loading scenes."));
+            if (Busy) return Task.FromResult(SceneLoadResult.Rejected("Another scene operation or its cleanup is still running."));
+            if (cancellationToken.IsCancellationRequested) return Task.FromResult(SceneLoadResult.Rejected("The request was canceled before it started."));
+            SceneLoadRequest snapshot = request?.Copy();
+            string validation;
+            try { validation = Validate(snapshot); }
+            catch (Exception exception) { return Task.FromResult(SceneLoadResult.Rejected("Scene validation failed: " + exception.Message)); }
+            if (validation != null) return Task.FromResult(SceneLoadResult.Rejected(validation));
+            ScenePresentationSettings presentation = _settings.ResolvePresentation(snapshot.Destination.mainScenePath);
+            validation = ValidatePresentation(presentation);
+            if (snapshot.UsePresentation && validation != null) return Task.FromResult(SceneLoadResult.Rejected(validation));
+            if (snapshot.UsePresentation && presentation.inputBlocking != SCENE_INPUT_BLOCKING.NONE && _inputBlocker == null)
+                return Task.FromResult(SceneLoadResult.Rejected("Configure a gameplay input-blocking adapter, or explicitly select no input blocking."));
+            Busy = true;
+            Failure = null;
+            var completion = new TaskCompletionSource<SceneLoadResult>();
+            _runner = RunAsync(snapshot, presentation, completion, cancellationToken);
+            return completion.Task;
+        }
+
+        /// <summary>Cancels future work, releases owned input/UI immediately, and waits for accepted native work to settle and clean up.</summary>
+        public async Task StopAsync()
+        {
+            if (!_stopped)
+            {
+                _stopped = true;
+                CancelSafely(_lifetime);
+                CancelSafely(_operationCancellation);
+                ReleaseInput();
+                TryResetPresentation();
+                Readiness.Clear();
+                Progress = new SceneLoadProgress(SCENE_LOAD_STAGE.STOPPED, "Scene Loading stopped.");
+                Notify(ProgressChanged, Progress);
+            }
+            await _runner;
+        }
+
+        private async Task RunAsync(SceneLoadRequest request, ScenePresentationSettings settings, TaskCompletionSource<SceneLoadResult> completion, CancellationToken callerToken)
+        {
+            var attemptedLoads = new List<string>();
+            using (var operation = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token, callerToken))
+            using (var timerCancellation = new CancellationTokenSource())
+            {
+                _operationCancellation = operation;
+                Task work = null;
+                Exception failure = null;
+                bool timedOut = false;
+                try
+                {
+                    if (request.UsePresentation) _presentation.Reset();
+                    work = PerformAsync(request, settings, attemptedLoads, operation.Token);
+                    Task timeout = Task.Delay(TimeSpan.FromSeconds(_settings.operationTimeoutSeconds), timerCancellation.Token);
+                    Task canceled = Task.Delay(Timeout.Infinite, operation.Token);
+                    Task first = await Task.WhenAny(work, timeout, canceled);
+                    if (first != work)
+                    {
+                        timedOut = first == timeout;
+                        failure = timedOut
+                            ? new TimeoutException("Scene loading timed out. Already-started Unity operations cannot be canceled; wait for them and cleanup before retrying.")
+                            : new OperationCanceledException("Scene loading was canceled; accepted engine work is draining.");
+                        CancelSafely(operation);
+                        SetFailure(request, failure, timedOut, !work.IsCompleted);
+                        completion.TrySetResult(SceneLoadResult.Failed(Failure));
+                    }
+                    try { await work; }
+                    catch (Exception exception) { if (failure == null) failure = exception; }
+                    if (failure == null)
+                    {
+                        operation.Token.ThrowIfCancellationRequested();
+                        _retryRequest = null;
+                        Publish(new SceneLoadProgress(SCENE_LOAD_STAGE.COMPLETE, "Scene operation complete."), request.UsePresentation);
+                    }
+                }
+                catch (Exception exception) { if (failure == null) failure = exception; }
+                finally
+                {
+                    timerCancellation.Cancel();
+                    if (failure != null)
+                    {
+                        if (Failure == null) SetFailure(request, failure, timedOut, true);
+                        completion.TrySetResult(SceneLoadResult.Failed(Failure));
+                        // Even an adapter/cancellation callback failure cannot abandon accepted native work.
+                        CancelSafely(operation);
+                        if (work != null && !work.IsCompleted)
+                            try { await work; } catch { /* Original failure stays primary; real work has now drained. */ }
+                        // Record before awaiting: a native load can finish and then throw cancellation.
+                        foreach (string path in attemptedLoads) _unpreparedScenes.Add(path);
+                        Exception cleanup = await CleanupUnpreparedAsync();
+                        if (cleanup != null)
+                            SetFailure(request, new AggregateException("Scene operation failed and partial-scene cleanup also failed. Retry will attempt cleanup again.", failure, cleanup), timedOut, false);
+                    }
+                    ReleaseInput();
+                    if (!_stopped && request.UsePresentation)
+                    {
+                        try { _presentation.HideLoading(); }
+                        catch (Exception exception) { SetFailure(request, exception, false, false); }
+                    }
+                    _operationCancellation = null;
+                    Busy = false;
+                    if (Failure != null)
+                    {
+                        Failure.IsDraining = false;
+                        if (!_stopped)
+                        {
+                            try { _presentation.ShowError(Failure); } catch (Exception exception) { LogExtensionFailure(exception); }
+                            Notify(Failed, Failure);
+                        }
+                    }
+                    completion.TrySetResult(Failure == null ? SceneLoadResult.Success() : SceneLoadResult.Failed(Failure));
+                }
+            }
+        }
+
+        private async Task PerformAsync(SceneLoadRequest request, ScenePresentationSettings settings, List<string> attemptedLoads, CancellationToken token)
+        {
+            if (request.UsePresentation)
+            {
+                token.ThrowIfCancellationRequested();
+                if (settings.inputBlocking != SCENE_INPUT_BLOCKING.NONE)
+                    _inputLease = _inputBlocker?.Acquire(settings);
+                Publish(new SceneLoadProgress(SCENE_LOAD_STAGE.COVERING, "Preparing transition."), true);
+                await _presentation.CoverAsync(settings, token);
+                token.ThrowIfCancellationRequested();
+            }
+            using (var loadingCancellation = CancellationTokenSource.CreateLinkedTokenSource(token))
+            {
+                Task loadingScreen = request.UsePresentation && settings.loadingScreenEnabled
+                    ? ShowLoadingAfterDelayAsync(settings, loadingCancellation.Token) : Task.CompletedTask;
+                try
+                {
+                    Exception cleanup = await CleanupUnpreparedAsync();
+                    if (cleanup != null) throw cleanup;
+                    token.ThrowIfCancellationRequested();
+                    var targets = new HashSet<string>(request.Destination.scenePaths, StringComparer.Ordinal);
+                    string[] outgoing = request.Mode == SCENE_LOAD_MODE.REPLACE_GAMEPLAY
+                        ? _backend.LoadedScenePaths.Where(path => path != _bootstrapScenePath && !targets.Contains(path)).ToArray()
+                        : request.Mode == SCENE_LOAD_MODE.UNLOAD ? targets.ToArray() : Array.Empty<string>();
+                    if (outgoing.Contains(_backend.ActiveScenePath) && _backend.IsLoaded(_bootstrapScenePath)) _backend.SetActiveScene(_bootstrapScenePath);
+                    for (int i = 0; i < outgoing.Length; i++)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        if (!_backend.IsLoaded(outgoing[i])) continue;
+                        Publish(new SceneLoadProgress(SCENE_LOAD_STAGE.UNLOADING, "Unloading outgoing scene.", outgoing[i], i + 1, outgoing.Length), request.UsePresentation);
+                        await _backend.UnloadAsync(outgoing[i], token);
+                    }
+                    if (request.Mode != SCENE_LOAD_MODE.UNLOAD)
+                    {
+                        for (int i = 0; i < request.Destination.scenePaths.Count; i++)
+                        {
+                            token.ThrowIfCancellationRequested();
+                            string path = request.Destination.scenePaths[i];
+                            if (_backend.IsLoaded(path)) continue;
+                            attemptedLoads.Add(path);
+                            int sceneIndex = i + 1;
+                            Publish(new SceneLoadProgress(SCENE_LOAD_STAGE.LOADING, "Loading scene.", path, sceneIndex, targets.Count, 0f), request.UsePresentation);
+                            await _backend.LoadAsync(path, fraction =>
+                            {
+                                if (!token.IsCancellationRequested && !_stopped)
+                                    Publish(new SceneLoadProgress(SCENE_LOAD_STAGE.LOADING, "Loading scene.", path, sceneIndex, targets.Count, fraction), request.UsePresentation);
+                            }, token);
+                        }
+                        foreach (string path in request.Destination.scenePaths)
+                        {
+                            token.ThrowIfCancellationRequested();
+                            // Retained scenes have already been prepared; re-running setup could restore
+                            // a save or spawn a player twice on a duplicate additive/group request.
+                            if (!attemptedLoads.Contains(path)) continue;
+                            Publish(new SceneLoadProgress(SCENE_LOAD_STAGE.WAITING_FOR_READINESS, "Waiting for scene setup.", path), request.UsePresentation);
+                            await Readiness.PrepareAsync(path, token);
+                        }
+                        token.ThrowIfCancellationRequested();
+                    }
+                    if (request.ReadyBarrier != null)
+                    {
+                        Publish(new SceneLoadProgress(SCENE_LOAD_STAGE.WAITING_FOR_READINESS, "Waiting for players."), request.UsePresentation);
+                        Task barrier = request.ReadyBarrier(token);
+                        if (barrier == null) throw new InvalidOperationException("The player-readiness barrier returned a null task.");
+                        await barrier;
+                        token.ThrowIfCancellationRequested();
+                    }
+                    if (request.Mode != SCENE_LOAD_MODE.UNLOAD)
+                    {
+                        if (_policy != null && !_policy.CommitEntry(request.Destination, out string reason))
+                            throw new InvalidOperationException(reason ?? "The gameplay session rejected destination entry.");
+                        if (request.SetActiveScene) _backend.SetActiveScene(request.Destination.mainScenePath);
+                    }
+                }
+                finally
+                {
+                    CancelSafely(loadingCancellation);
+                    await loadingScreen;
+                }
+            }
+            token.ThrowIfCancellationRequested();
+            if (request.UsePresentation)
+            {
+                _presentation.HideLoading();
+                Publish(new SceneLoadProgress(SCENE_LOAD_STAGE.REVEALING, "Revealing ready scenes."), true);
+                await _presentation.RevealAsync(settings, token);
+            }
+            token.ThrowIfCancellationRequested();
+        }
+
+        private async Task ShowLoadingAfterDelayAsync(ScenePresentationSettings settings, CancellationToken token)
+        {
+            try
+            {
+                if (settings.loadingScreenDelaySeconds > 0f)
+                    await Task.Delay(TimeSpan.FromSeconds(settings.loadingScreenDelaySeconds), token);
+                token.ThrowIfCancellationRequested();
+                _presentation.ShowLoading(settings);
+                _presentation.UpdateProgress(Progress);
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        }
+
+        private async Task<Exception> CleanupUnpreparedAsync()
+        {
+            List<Exception> failures = null;
+            foreach (string path in _unpreparedScenes.ToArray())
+            {
+                try
+                {
+                    if (path != _bootstrapScenePath && _backend.IsLoaded(path))
+                    {
+                        if (_backend.ActiveScenePath == path && _backend.IsLoaded(_bootstrapScenePath)) _backend.SetActiveScene(_bootstrapScenePath);
+                        await _backend.UnloadAsync(path, CancellationToken.None);
+                    }
+                    _unpreparedScenes.Remove(path);
+                }
+                catch (Exception exception)
+                {
+                    if (failures == null) failures = new List<Exception>();
+                    failures.Add(exception);
+                }
+            }
+            return failures == null ? null : new AggregateException("Partial scenes could not be unloaded.", failures);
+        }
+
+        private string Validate(SceneLoadRequest request)
+        {
+            if (_admissionGuard != null && !_admissionGuard()) return "Bootstrap initialization must finish before gameplay scene operations can start.";
+            if (request?.Destination == null) return "Provide a destination with scene paths and one designated main scene.";
+            if (!Enum.IsDefined(typeof(SCENE_LOAD_MODE), request.Mode)) return "The scene operation mode is invalid.";
+            if (!_backend.IsLoaded(_bootstrapScenePath)) return "Bootstrap must finish loading before a gameplay scene request can start.";
+            if (float.IsNaN(_settings.operationTimeoutSeconds) || float.IsInfinity(_settings.operationTimeoutSeconds) || _settings.operationTimeoutSeconds < 0.1f || _settings.operationTimeoutSeconds > 86400f)
+                return "Set the operation timeout to a finite value between 0.1 seconds and 24 hours.";
+            SceneDestination destination = request.Destination;
+            if (destination.scenePaths.Count == 0 && request.Mode != SCENE_LOAD_MODE.UNLOAD) return "Add at least one scene to the destination.";
+            var unique = new HashSet<string>(StringComparer.Ordinal);
+            foreach (string path in destination.scenePaths)
+            {
+                if (!IsCanonicalScenePath(path)) return "Use a canonical Assets/ or Packages/ scene asset path ending in .unity, with forward slashes and no traversal segments.";
+                if (!unique.Add(path)) return "Remove the duplicate scene path: " + path;
+                if (path == _bootstrapScenePath) return "Bootstrap is retained separately and cannot be a gameplay load/unload target.";
+                if (request.Mode != SCENE_LOAD_MODE.UNLOAD && !_backend.CanLoadScene(path, out string reason)) return reason ?? "Scene cannot be loaded: " + path;
+            }
+            if (unique.Count > 0 && !unique.Contains(destination.mainScenePath)) return "Select exactly one main scene from the destination's scene paths.";
+            // Explicit scene requests cannot weaken configured protected destinations. Additive work also
+            // preserves restrictions belonging to gameplay scenes which remain loaded.
+            if (request.Mode != SCENE_LOAD_MODE.UNLOAD && _settings.destinations != null)
+            {
+                var remaining = new HashSet<string>(unique, StringComparer.Ordinal);
+                if (request.Mode == SCENE_LOAD_MODE.LOAD_ADDITIVE) remaining.UnionWith(GameplayScenePaths);
+                foreach (SceneDestination configured in _settings.destinations)
+                    if (configured != null && configured.noCheats && configured.scenePaths != null && configured.scenePaths.Any(remaining.Contains))
+                        destination.noCheats = true;
+            }
+            if (request.Mode != SCENE_LOAD_MODE.UNLOAD && _policy != null && !_policy.TryEnter(destination, out string denied)) return denied ?? "The gameplay session rejected destination entry.";
+            return null;
+        }
+
+        private static string ValidatePresentation(ScenePresentationSettings settings)
+        {
+            if (!Enum.IsDefined(typeof(SCENE_TRANSITION), settings.transition)
+                || !Enum.IsDefined(typeof(SCENE_INPUT_BLOCKING), settings.inputBlocking)
+                || !Enum.IsDefined(typeof(SCENE_LOADING_BAR_PLACEMENT), settings.loadingBarPlacement))
+                return "Choose valid transition, input-blocking and loading-bar placement options.";
+            if (float.IsNaN(settings.fadeSeconds) || float.IsInfinity(settings.fadeSeconds) || settings.fadeSeconds < 0f
+                || float.IsNaN(settings.loadingScreenDelaySeconds) || float.IsInfinity(settings.loadingScreenDelaySeconds) || settings.loadingScreenDelaySeconds < 0f)
+                return "Transition duration and loading-screen delay must be finite, non-negative values.";
+            if (settings.transition == SCENE_TRANSITION.CUSTOM && string.IsNullOrWhiteSpace(settings.customTransitionResource)) return "Choose a custom transition Resources key or select a built-in transition.";
+            if (settings.inputBlocking == SCENE_INPUT_BLOCKING.CUSTOM && string.IsNullOrWhiteSpace(settings.customInputBlockerResource)) return "Choose a custom input hook Resources key or another input-blocking option.";
+            return null;
+        }
+
+        private void SetFailure(SceneLoadRequest request, Exception exception, bool timedOut, bool draining)
+        {
+            _retryRequest = request.AllowRetry ? request : null;
+            Failure = new SceneLoadFailure(exception.Message, exception, timedOut, draining, _settings.safeDestinationId);
+            if (!request.AllowRetry) Failure.RetryUnavailableReason = "Request a fresh scene change through the owning coordinator; this request's authorization cannot be reused.";
+            if (_stopped) return;
+            Publish(new SceneLoadProgress(SCENE_LOAD_STAGE.FAILED, exception.Message), false);
+            try { _presentation.HideLoading(); _presentation.ShowError(Failure); } catch (Exception presentationException) { LogExtensionFailure(presentationException); }
+            Notify(Failed, Failure);
+        }
+
+        private void Publish(SceneLoadProgress progress, bool present)
+        {
+            if (_stopped) return;
+            Progress = progress;
+            if (present) _presentation.UpdateProgress(progress);
+            Notify(ProgressChanged, progress);
+        }
+
+        private void ReleaseInput()
+        {
+            IDisposable lease = _inputLease;
+            _inputLease = null;
+            try { lease?.Dispose(); } catch (Exception exception) { LogExtensionFailure(exception); }
+        }
+
+        private void TryResetPresentation() { try { _presentation.Reset(); } catch (Exception exception) { LogExtensionFailure(exception); } }
+
+        // Subscribers inspect state; their exceptions cannot take ownership of engine work or break cleanup.
+        private static void Notify<T>(Action<T> listeners, T value)
+        {
+            if (listeners == null) return;
+            foreach (Action<T> listener in listeners.GetInvocationList())
+                try { listener(value); } catch (Exception exception) { LogExtensionFailure(exception); }
+        }
+
+        private static void LogExtensionFailure(Exception exception) => ForgeLog.Exception(exception, null, "Scene Loading");
+
+        private static void CancelSafely(CancellationTokenSource source)
+        {
+            try { source?.Cancel(); } catch (Exception exception) { LogExtensionFailure(exception); }
+        }
+
+        private static bool IsCanonicalScenePath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || path.Contains("\\") || !path.EndsWith(".unity", StringComparison.Ordinal)
+                || !(path.StartsWith("Assets/", StringComparison.Ordinal) || path.StartsWith("Packages/", StringComparison.Ordinal))) return false;
+            foreach (string segment in path.Split('/'))
+                if (segment.Length == 0 || segment == "." || segment == "..") return false;
+            return true;
+        }
+
+        private static SceneDestination SingleScene(string path) => new SceneDestination { id = path, mainScenePath = path, scenePaths = new List<string> { path } };
+    }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Geurts.GameForge.SceneLoading.Samples",
+  "rootNamespace": "Geurts.GameForge.SceneLoading.Samples",
+  "references": ["Geurts.GameForge.SceneLoading"],
+  "autoReferenced": true,
+  "overrideReferences": true,
+  "precompiledReferences": ["Sirenix.OdinInspector.Attributes.dll"]
+}

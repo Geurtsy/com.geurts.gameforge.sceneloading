@@ -1,0 +1,11 @@
+{
+  "name": "Geurts.GameForge.SceneLoading.Samples.Editor",
+  "rootNamespace": "Geurts.GameForge.SceneLoading.Samples.Editor",
+  "references": [
+    "Geurts.GameForge.SceneLoading",
+    "Geurts.GameForge.SceneLoading.Samples",
+    "Geurts.GameForge.God"
+  ],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Geurts.GameForge.SceneLoading",
+  "rootNamespace": "Geurts.GameForge.SceneLoading",
+  "references": ["Geurts.GameForge.God", "QFSW.QC", "Unity.InputSystem"],
+  "autoReferenced": true,
+  "overrideReferences": true,
+  "precompiledReferences": ["Sirenix.OdinInspector.Attributes.dll"]
+}

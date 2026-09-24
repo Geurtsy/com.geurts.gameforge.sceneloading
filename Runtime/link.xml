@@ -1,0 +1,6 @@
+<linker>
+  <assembly fullname="Geurts.GameForge.SceneLoading">
+    <type fullname="Geurts.GameForge.SceneLoading.SceneLoadingBrick" preserve="all" />
+    <type fullname="Geurts.GameForge.SceneLoading.SceneLoadingCommands" preserve="all" />
+  </assembly>
+</linker>
