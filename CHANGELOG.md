@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.1.0 — Unreleased
+## 0.1.1 — 2026-09-25
+
+- Publish the first tagged standalone release with God 0.10.0 as the required foundation and versioned Git installation instructions.
+- Advance package and runtime-reported versions together; retain the validated 0.1.0 runtime, Editor, sample and test behavior.
+- Preserve all 43 asset GUIDs and package history. Catalogue sources identify immutable release commits; installation into a Unity project remains explicit.
+
+The implementation validation recorded below applies to the unchanged code carried into this release. Release preparation verifies source preservation and metadata; it does not represent a fresh Unity run or a live consumer upgrade.
+
+## 0.1.0 — Development checkpoint (not tagged)
 
 ### Added
 

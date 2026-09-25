@@ -2,19 +2,19 @@
 
 **Package:** com.geurts.gameforge.sceneloading
 
-**Version:** 0.1.0 — **UNRELEASED**
+**Version:** 0.1.1
 
 **Target:** Unity 6.3 LTS (6000.3)
 
 This reusable brick retains the bootstrap scene while replacing or adding gameplay scenes. It coordinates destination groups, local transitions and loading screens, scene readiness, gameplay input ownership, timeout/draining/recovery, and framework-independent shared-scene orchestration.
 
-God owns discovery, lifecycle, settings and optional cooperation contracts. This package requires the coordinated **God 0.10.0 source change**, which is also unpublished; no release source or registry availability is claimed. Odin Inspector and Quantum Console must be installed separately through their licensed distributions. Input System 1.20.0 is declared in the package manifest. Diagnostics is optional: logging uses God's ForgeLog facade and its Unity fallback.
+God owns discovery, lifecycle, settings and optional cooperation contracts. This package requires **God 0.10.0 or later** for scene cooperation and shared input ownership. Odin Inspector and Quantum Console must be installed separately through their licensed distributions. Input System 1.20.0 is declared in the package manifest. Diagnostics is optional: logging uses God's ForgeLog facade and its Unity fallback.
 
 ## Standalone source repository
 
-The package source is maintained in [Geurtsy/com.geurts.gameforge.sceneloading](https://github.com/Geurtsy/com.geurts.gameforge.sceneloading). The Unity package is at the repository root, with its original package identity, assembly names and asset GUIDs preserved. No `?path=` suffix is needed when a compatible release becomes available.
+The package source is maintained in [Geurtsy/com.geurts.gameforge.sceneloading](https://github.com/Geurtsy/com.geurts.gameforge.sceneloading). The Unity package is at the repository root, with its original package identity, assembly names and asset GUIDs preserved. No `?path=` suffix is needed.
 
-This is the initial **unreleased 0.1.0 development source**, not a tagged release or an available Brick Manager installation. God 0.10.0 must be released or explicitly supplied as its coordinated local source before this package can be used. Creating this repository does not update a Unity project or the Forge catalogue.
+Install or update God first, then install Scene Loading and Bootstrap through Game Forge God's refreshed catalogue. For manual Unity Package Manager installation, use the Git sources documented in [Getting Started](Documentation~/GettingStarted.md#dependencies-and-installation-boundary). These private repositories require GitHub access. Publishing a release or refreshing the catalogue does not itself change the packages installed in a Unity project.
 
 The first two commits preserve the package history extracted from `Packages/com.geurts.gameforge.sceneloading` in the GeurtsGameForge implementation at `91015c9820e540b09ad2d3e52229e0631c40803b`. Package tests, documentation and samples are included. The integration project's validation tools and detailed evidence remain with that implementation; the verified results are summarized below.
 
@@ -30,9 +30,9 @@ With the brick enabled, Editor Play enters bootstrap first, waits for its readin
 
 The [Editor Play guide](Documentation~/GettingStarted.md#editor-play-and-unsaved-work) explains temporary scene identity, path mapping, cross-scene reference rejection and preservation of modified generated copies.
 
-## Current implementation and release gates
+## Validation and remaining limits
 
-Runtime orchestration, authoring, custom presentation contracts, sample source and focused tests are present. The package source has its own repository, but there is no tagged release or catalogue installation source. The required God update remains unpublished, and this extraction does not merge the integration work or install either package into a user's live project.
+Version 0.1.1 publishes the standalone package with God 0.10.0 support. Its runtime, Editor, tests and samples retain the validated 0.1.0 implementation; the only C# change is the reported package version. The following validation was performed on that implementation before extraction. Release preparation checks package contents, version consistency and preserved asset GUIDs; it does not claim a new Unity test run or a live-project installation.
 
 **Editor preservation validated:** the production handler passed all 39 cases: repeated sessions across all four Enter Play Mode reload combinations, absent/open/dirty/active bootstrap states, bootstrap-only Play, disabled behavior, canceled entry and stopping during bootstrap readiness. Checks covered strict bootstrap-first callbacks, original file hashes and timestamps, unsaved values and references, active-scene intent, exact Edit Mode loaded/unloaded arrangement and owned-copy cleanup. Each mixed fixture contained one untitled scene; multiple simultaneous untitled scenes were not tested because the selected native authoring APIs rejected constructing that setup.
 
@@ -40,4 +40,4 @@ Runtime orchestration, authoring, custom presentation contracts, sample source a
 
 **Multiplayer boundary:** the package supplies testable orchestration and God-owned cooperation contracts. It supplies no transport, authentication, concrete networking adapter or end-to-end multiplayer validation. The game must select its networking framework before those remaining parts can be implemented and tested.
 
-See [CHANGELOG](CHANGELOG.md) for the unreleased change scope.
+See [CHANGELOG](CHANGELOG.md) for release history.
