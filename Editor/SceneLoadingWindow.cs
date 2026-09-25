@@ -232,7 +232,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
             if (_availability == null) return;
             _availability.text = !_view ? "Save and Validate are unavailable because settings could not be loaded. Resolve the reported error or explicitly reload saved settings."
                 : busy ? "Save is unavailable during Play. Stop Play to save project defaults. " + SceneLoadingRuntime.Describe()
-                : "Use full Assets/... scene paths. Custom extension keys are paths inside Resources, without a file extension.";
+                : "Use the browse button beside each scene field to choose a .unity scene file; its project-relative path is filled in automatically. Custom extension keys are paths inside Resources, without a file extension.";
             if (HasDraft) _availability.text += "\nUnsaved edits are retained across window closure and script reload for this Editor session. Save before quitting Unity.";
             if (_savedSettingsChanged) _availability.text += "\nSaved settings changed while this draft was retained. Reload to inspect the current saved values, or Save to replace them with this draft.";
         }

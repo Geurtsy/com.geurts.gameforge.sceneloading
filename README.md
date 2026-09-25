@@ -2,7 +2,7 @@
 
 **Package:** com.geurts.gameforge.sceneloading
 
-**Version:** 0.1.1
+**Version:** 0.1.2
 
 **Target:** Unity 6.3 LTS (6000.3)
 
@@ -24,6 +24,8 @@ Read [Getting Started](Documentation~/GettingStarted.md) for installation bounda
 
 Open **Tools > Geurts Game Forge > Scene Loading and Bootstrap** to author retained settings and validate the bootstrap and selected Build Profile. The window does not automatically rewrite scenes or profiles. A destination contains one or more scene paths and exactly one designated main scene; that main scene selects the active scene and presentation override.
 
+Use the browse button beside a scene field to select a `.unity` file. The picker filters to scenes and fills in the project-relative path, including the extension. This is available for bootstrap, each destination scene, the main scene and presentation overrides. Existing saved paths and manual editing remain supported.
+
 Replacement unloads outgoing gameplay scenes before loading new scenes, reducing peak memory. Scenes retained by the destination remain loaded. Bootstrap is excluded from gameplay targets. Additive loads and individual unloads are silent by default.
 
 With the brick enabled, Editor Play enters bootstrap first, waits for its readiness, then loads the previously loaded gameplay scenes and restores their relative order and active scene. Only dirty or untitled loaded scenes receive temporary Play copies; clean saved scenes keep their normal paths. Unloaded Editor entries remain metadata and are excluded from gameplay loading and runtime hierarchy placeholders. Unity restores the exact original loaded/unloaded Edit Mode arrangement on exit. Opening only bootstrap stays bootstrap-only and does not use the built-player starting destination. With the brick disabled, the Editor handler leaves normal Play and God's existing startup behavior in place.
@@ -32,7 +34,9 @@ The [Editor Play guide](Documentation~/GettingStarted.md#editor-play-and-unsaved
 
 ## Validation and remaining limits
 
-Version 0.1.1 publishes the standalone package with God 0.10.0 support. Its runtime, Editor, tests and samples retain the validated 0.1.0 implementation; the only C# change is the reported package version. The following validation was performed on that implementation before extraction. Release preparation checks package contents, version consistency and preserved asset GUIDs; it does not claim a new Unity test run or a live-project installation.
+Version 0.1.1 published the standalone package with God 0.10.0 support. Version 0.1.2 adds scene-filtered Odin file pickers to the existing path fields without changing their saved format or scene-loading behavior. The following runtime and preservation validation was performed on the 0.1.0 implementation before extraction; it is historical evidence, not a new runtime test run for 0.1.2.
+
+The [0.1.2 authoring validation record](Documentation~/ScenePickerValidation.md) describes the focused Unity checks and their limits.
 
 **Editor preservation validated:** the production handler passed all 39 cases: repeated sessions across all four Enter Play Mode reload combinations, absent/open/dirty/active bootstrap states, bootstrap-only Play, disabled behavior, canceled entry and stopping during bootstrap readiness. Checks covered strict bootstrap-first callbacks, original file hashes and timestamps, unsaved values and references, active-scene intent, exact Edit Mode loaded/unloaded arrangement and owned-copy cleanup. Each mixed fixture contained one untitled scene; multiple simultaneous untitled scenes were not tested because the selected native authoring APIs rejected constructing that setup.
 

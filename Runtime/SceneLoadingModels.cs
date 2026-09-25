@@ -18,7 +18,7 @@ namespace Geurts.GameForge.SceneLoading
     [Serializable]
     public sealed class SceneLoadingSettings
     {
-        [BoxGroup("Bootstrap"), Tooltip("Persistent bootstrap scene. It is never unloaded by this service.")]
+        [BoxGroup("Bootstrap"), FilePath(Extensions = "unity", AbsolutePath = false, UseBackslashes = false, IncludeFileExtension = true), Tooltip("Choose the persistent bootstrap scene (.unity). It is never unloaded by this service.")]
         public string bootstrapScenePath = "Assets/_Project/Scenes/Boot/SCN_BigBang.unity";
         [BoxGroup("Bootstrap"), Tooltip("Destination loaded after bootstrap in a built player. Empty keeps bootstrap only.")]
         public string startingDestinationId = "";
@@ -57,9 +57,9 @@ namespace Geurts.GameForge.SceneLoading
     {
         [Tooltip("Stable, unique destination identifier for gameplay calls and recovery.")]
         public string id = "";
-        [Tooltip("Full scene asset paths, without duplicates. Bootstrap must not be included.")]
+        [FilePath(Extensions = "unity", AbsolutePath = false, UseBackslashes = false, IncludeFileExtension = true), Tooltip("Choose scene files (.unity), without duplicates. Bootstrap must not be included.")]
         public List<string> scenePaths = new List<string>();
-        [Tooltip("Exactly one path from this group; becomes active after scene setup completes.")]
+        [FilePath(Extensions = "unity", AbsolutePath = false, UseBackslashes = false, IncludeFileExtension = true), Tooltip("Choose one scene from this group; it becomes active after scene setup completes.")]
         public string mainScenePath = "";
         [Tooltip("Ask God's gameplay-session policy to prohibit entry by cheat-enabled sessions.")]
         public bool noCheats;
@@ -76,7 +76,7 @@ namespace Geurts.GameForge.SceneLoading
     [Serializable]
     public sealed class ScenePresentationOverride
     {
-        [Tooltip("Full scene path. Group requests consult only their main scene's override.")]
+        [FilePath(Extensions = "unity", AbsolutePath = false, UseBackslashes = false, IncludeFileExtension = true), Tooltip("Choose a scene file (.unity). Group requests consult only their main scene's override.")]
         public string scenePath = "";
         [InlineProperty, HideLabel, Tooltip("Complete presentation override for this main scene.")]
         public ScenePresentationSettings presentation = new ScenePresentationSettings();

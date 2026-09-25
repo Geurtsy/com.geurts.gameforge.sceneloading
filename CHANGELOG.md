@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 — 2026-09-25
+
+- Add Odin file pickers filtered to `.unity` scenes for bootstrap, destination scene-list entries, main scenes and presentation overrides.
+- Keep existing project-relative path strings, forward slashes, file extensions, saved settings and manual editing compatible.
+- Explain scene browsing in the setup window and authoring guide; destination IDs and custom Resources keys retain their existing controls.
+
 ## 0.1.1 — 2026-09-25
 
 - Publish the first tagged standalone release with God 0.10.0 as the required foundation and versioned Git installation instructions.

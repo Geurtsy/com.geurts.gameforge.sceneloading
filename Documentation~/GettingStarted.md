@@ -1,6 +1,6 @@
 # Scene Loading and Bootstrap: Getting Started
 
-**Version 0.1.1**
+**Version 0.1.2**
 
 This guide describes package-specific implementation. It does not replace the authoritative Geurts documentation or define game-specific destinations, menus, saves or networking choices.
 
@@ -13,7 +13,7 @@ The manifest requires com.geurts.gameforge.god 0.10.0 and com.unity.inputsystem 
 For manual installation, use Unity Package Manager's **Install package from Git URL** in this order:
 
 1. `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.10.0`
-2. `https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#v0.1.1`
+2. `https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#v0.1.2`
 
 Both packages are at their repository roots and need no `?path=` suffix. The repositories are private; the machine running Unity needs authenticated GitHub access. Keep the existing God settings when updating: replace its package source through Package Manager without removing God first. Verify the resolved versions and compilation before configuring scenes. Updating the catalogue alone does not perform these installations.
 
@@ -23,9 +23,9 @@ Diagnostics is not a package dependency. The same ForgeLog calls route through a
 
 1. Use the existing Build Forge setup to establish the project bootstrap scene, or retain an existing correctly configured bootstrap. The default path is Assets/_Project/Scenes/Boot/SCN_BigBang.unity. It must contain God's ForgeBootstrap component.
 2. Open **Tools > Geurts Game Forge > Scene Loading and Bootstrap**.
-3. Set the bootstrap path, an optional built-player starting destination, an optional safe recovery destination, and the whole-operation timeout. Default timeout is 45 seconds.
-4. Add destinations. Each needs a unique ID, nonempty scene-path list, and one main scene that occurs in that list. Use full Assets/ or Packages/ paths ending in .unity, with forward slashes. Exclude bootstrap and duplicates.
-5. Set project presentation defaults. If needed, add one complete override for a destination's main scene. An override replaces the complete presentation object; it is not a field-by-field merge. Other scenes in the group do not compete for separate transitions.
+3. Use the browse button beside the bootstrap field to select its `.unity` scene. Set an optional built-player starting destination, an optional safe recovery destination, and the whole-operation timeout. Default timeout is 45 seconds.
+4. Add destinations. Each needs a unique ID, a nonempty scene list, and one main scene that occurs in that list. Use the browse buttons to select `.unity` scenes; their project-relative paths are filled in automatically. Exclude bootstrap and duplicates. Existing full Assets/ or Packages/ paths remain supported.
+5. Set project presentation defaults. If needed, add one complete override for a destination's main scene and use its browse button to choose the scene. An override replaces the complete presentation object; it is not a field-by-field merge. Other scenes in the group do not compete for separate transitions.
 6. Save settings and run **Validate setup**. Enable bootstrap first and all required destination scenes in the selected Build Profile yourself when validation identifies missing entries. Validation does not modify profiles or scenes.
 
 God's per-brick JSON store owns settings at ProjectSettings/GeurtsGameForge/com.geurts.gameforge.sceneloading.json. God exports project defaults for players; player overrides use God's normal persistent settings location. Editor authoring changes apply on the next Play session. Disabling retains the package settings and stops its functionality.
