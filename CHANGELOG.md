@@ -15,16 +15,24 @@
 - A themed Editor setup/settings window with Odin authoring and selected Build Profile validation.
 - Retained authoring drafts across window closure/script reload, explicit reload choices and finite numeric configuration validation.
 - Owner-lifetime cancellation for readiness components, visible startup admission errors, and cleanup that survives extension/network cancellation failures.
-- A strict bootstrap-first Play experiment using generated scene copies, including dirty saved and untitled scene state, an unloaded scene entry, original active-scene restoration, and repeated domain/scene reload combinations.
+- Bootstrap-first Editor Play handling that copies only dirty or untitled loaded scenes, keeps clean scene paths, waits for bootstrap readiness and restores the relative order and active scene of the previously loaded scenes during Play.
+- Unloaded Editor entries retained as metadata, excluded from gameplay loading and runtime hierarchy placeholders, with the exact original loaded/unloaded arrangement restored natively on Play exit.
+- Public logical/runtime path mapping for temporary Play copies, mapped bootstrap retention, and an explicit bootstrap-only Editor startup that does not fall back to the built-player destination.
+- Native Edit Mode scene restoration, cross-scene reference rejection before copying, and ownership-checked cleanup that preserves changed or incomplete generated assets for inspection.
+- An isolated ordering experiment followed by a production-handler matrix covering dirty saved and untitled state, unloaded-entry metadata, active-scene restoration and repeated domain/scene reload combinations.
 
 ### Required companion change
 
 - Requires God 0.10.0's optional scene-startup/network contracts and shared input-suspension ownership. This God version is an unpublished coordinated source change; God has no reverse dependency on this package.
 
-### Pending before release
+### Validation
 
-- Finish production Editor Play integration and review temporary runtime scene path/identity behavior. Passing the isolated ordering experiment does not by itself complete that workflow.
-- Complete final integrated validation after the Editor handler. The runtime checkpoint has 100 passing Editor cases, 24 checks in Editor and a stripped IL2CPP player, an earlier 21-check Mono player, and 24 sample asset/Undo/Redo checks.
+- Production Editor preservation matrix: 39 of 39 passed. This includes 32 repeated cases across four reload-option combinations and four bootstrap states, four bootstrap-only cases, disabled behavior, canceled entry and stopping during bootstrap readiness. Assertions cover strict startup/readiness ordering, original hashes/timestamps, dirty values/roots/references, active intent, exact Edit Mode loaded/unloaded layout and owned cleanup.
+- Each mixed preservation fixture contained one untitled scene, a dirty saved scene, a clean scene and an unloaded entry. Multiple simultaneous untitled scenes were not tested because the selected native authoring APIs rejected constructing that setup.
+- Editor suite: 139 cases completed, 138 passed and one symbolic-link case skipped for Windows error 1314. The updated handler passed 24 Editor runtime checks. A non-development Windows IL2CPP build with High stripping completed with zero errors or warnings, and its player passed 24 checks. The sample's 24 asset/Undo/Redo checks were rechecked successfully; earlier validation includes 21 Mono player checks.
+
+### Remaining publication and integration boundaries
+
 - Select and implement a concrete networking adapter before claiming working network integration or end-to-end multiplayer support.
 
 No release URL, catalogue installation source, publication, live-project installation or merge is claimed.

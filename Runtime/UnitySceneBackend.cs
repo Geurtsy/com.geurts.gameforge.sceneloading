@@ -11,11 +11,19 @@ namespace Geurts.GameForge.SceneLoading
     /// <summary>Editor-only adapters allow unsaved Play copies without adding UnityEditor to the player assembly.</summary>
     public static class SceneLoadingEditorBridge
     {
+        /// <summary>Tests a runtime path using the Editor's active Play plan. The Editor owner clears this on return to Edit Mode.</summary>
         public static Func<string, bool> CanLoad;
+        /// <summary>Loads a runtime path additively and completes only after Unity's native operation has finished.</summary>
         public static Func<string, Action<float>, Task> Load;
+        /// <summary>Maps an original scene path to its temporary Play copy; unknown paths must pass through unchanged.</summary>
         public static Func<string, string> ToRuntimePath;
+        /// <summary>Maps a temporary Play copy to its original scene identity; unknown paths must pass through unchanged.</summary>
         public static Func<string, string> ToLogicalPath;
+        /// <summary>Supplies the initial local Editor scene group. Null permits player startup; a nonnull empty group means bootstrap only.</summary>
         public static Func<SceneDestination> OpenDestination;
+        /// <summary>Restores the original Editor scene order, unloaded entries and active scene after the initial local group is ready.
+        /// The task must drain accepted work and protect against a stale Play plan before every delayed mutation.</summary>
+        public static Func<Task> RestoreOpenSetup;
     }
 
     /// <summary>One Unity operation at a time; cancellation never pretends a native scene operation has stopped.</summary>
@@ -35,6 +43,9 @@ namespace Geurts.GameForge.SceneLoading
         private void EnsureCurrentSession()
         {
             if (_generation != _sessionGeneration) throw new OperationCanceledException("This scene backend belongs to an earlier Play session.");
+            // EnteredEditMode may clear copy mappings before a canceled readiness hook drains.
+            // Never let its cleanup resolve and mutate the restored original scenes.
+            if (!Application.isPlaying) throw new OperationCanceledException("Scene operations are unavailable outside Play Mode.");
         }
 
         public IReadOnlyList<string> LoadedScenePaths
@@ -53,10 +64,15 @@ namespace Geurts.GameForge.SceneLoading
 
         public string ActiveScenePath => Logical(SceneManager.GetActiveScene().path);
 
-        /// <summary>Resolves the original path of a generated Play copy.</summary>
+        /// <summary>Resolves a generated Play copy to its original scene identity; outside an active Editor plan, returns the supplied path.</summary>
+        /// <param name="path">The path Unity reports for a scene.</param>
+        /// <returns>The original scene path, or the unchanged path when no mapping applies.</returns>
         public static string Logical(string path) => SceneLoadingEditorBridge.ToLogicalPath?.Invoke(path) ?? path;
 
-        private static string RuntimePath(string path) => SceneLoadingEditorBridge.ToRuntimePath?.Invoke(path) ?? path;
+        /// <summary>Resolves a scene identity to the path Unity actually loads during Play, including an Editor temporary copy.</summary>
+        /// <param name="path">The original or already mapped scene path.</param>
+        /// <returns>The active Play copy path, or the unchanged path when no mapping applies.</returns>
+        public static string RuntimePath(string path) => SceneLoadingEditorBridge.ToRuntimePath?.Invoke(path) ?? path;
 
         /// <summary>Tests the actual loaded Unity scene, including a mapped Play copy.</summary>
         public bool IsLoaded(string scenePath) => SceneManager.GetSceneByPath(RuntimePath(scenePath)).isLoaded;
@@ -99,6 +115,7 @@ namespace Geurts.GameForge.SceneLoading
                 report(1f);
             }
             // Permit scene Start registrations as well as Awake registrations before readiness is captured.
+            EnsureCurrentSession();
             await Awaitable.NextFrameAsync();
             EnsureCurrentSession();
             token.ThrowIfCancellationRequested();
@@ -108,8 +125,8 @@ namespace Geurts.GameForge.SceneLoading
         /// <summary>Unloads a gameplay scene, retaining bootstrap and draining Unity's uncancellable work.</summary>
         public Task UnloadAsync(string scenePath, CancellationToken cancellationToken)
         {
+            if (Logical(scenePath) == Logical(_bootstrap)) throw new InvalidOperationException("The bootstrap scene must remain loaded.");
             EnsureCurrentSession();
-            if (scenePath == _bootstrap) throw new InvalidOperationException("The bootstrap scene must remain loaded.");
             if (!_pending.IsCompleted) throw new InvalidOperationException("A Unity scene operation is still finishing.");
             cancellationToken.ThrowIfCancellationRequested();
             if (!IsLoaded(scenePath)) return Task.CompletedTask;

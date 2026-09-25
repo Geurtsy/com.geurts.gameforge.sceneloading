@@ -27,13 +27,30 @@ God's ForgeBootstrap first offers startup to the optional IForgeSceneStartup cap
 
 The built-player starting destination may be any authored single scene or group. An empty selection retains bootstrap without forcing a game-specific main menu.
 
-## Pending: production Editor Play integration
+## Editor Play and unsaved work
 
-The approved Editor workflow requires bootstrap to load first, then the previously open scenes, with the original active scene restored both during Play and after stopping. Dirty and untitled work must remain unchanged.
+When the brick is enabled, the Editor handler records the open scene setup and temporarily selects bootstrap as Unity's Play Mode start scene. Bootstrap loads first and completes its registered readiness work before the previously loaded gameplay scenes are loaded. The handler then restores their relative order and the previously active scene, including an originally active bootstrap. Unloaded Editor entries are retained as metadata, excluded from gameplay loading, and are not created as runtime hierarchy placeholders. Later player or shared-scene requests use their own designated main scene; they do not restore the original Editor arrangement again.
 
-The isolated experiment uses SaveScene with saveAsCopy enabled to create temporary Play assets, then playModeStartScene to enter bootstrap and load those copies only after readiness. On Unity 6000.3.24f1, two sessions each passed with Enter Play Mode options 1, 0, 3 and 2. It verified dirty saved values, untitled values, same-scene references, inactive roots, an unloaded scene entry, active intent and original scene-file hashes. No native save prompt appeared in that batch-mode experiment.
+Clean saved scenes load from their original paths. Only dirty or untitled loaded scenes are serialized with Unity's `SaveScene(..., saveAsCopy: true)` into a uniquely owned folder below `Assets/_Generated/GeurtsSceneLoadingPlay/`. A dirty bootstrap also uses a copy. This preserves the open originals and their unsaved work without saving over scene files or asking the user to save an untitled scene. Before preparing any copies, the handler rejects detected cross-scene object references with an explanation; it does not silently break those references or rewrite the original scenes.
 
-This evidence is for the experiment, not a completed production Editor handler. Copies have different runtime scene paths and asset identities; the service has logical/runtime mapping hooks, but arbitrary project code and third-party systems reading Unity Scene.path or scene GUIDs directly require consideration. Production handling, cleanup, visible explanation and final integrated validation remain pending. The implementation must not silently change Enter Play Mode settings or promise that static assembly initialization is ordered by scene loading.
+On stopping Play, Unity's native Edit Mode restoration returns the exact original loaded/unloaded scene arrangement, dirty/untitled contents and active scene. This is when the original unloaded entries reappear. The package does not reconstruct or save the originals from the Play copies. It restores its temporary Play Mode start-scene selection unless another tool or the user changed that selection. Cleanup removes only recorded generated files whose contents and metadata still match their creation fingerprints, and removes only owned empty folders. Changed or incomplete copies are retained with a warning and their exact path for manual inspection; do not assume every generated file is safe to delete.
+
+An Editor setup containing only bootstrap stays bootstrap-only even when a built-player starting destination is configured. An empty built-player starting destination also retains bootstrap. Disabling this brick prevents its Editor Play interception and leaves God's existing configured initial-scene behavior in place. The handler does not change Enter Play Mode reload options or Build Profile scene lists. Scene order does not promise an ordering for static assembly initialization.
+
+### Scene identity during Play
+
+Copied scenes have a different `Scene.path` and asset identity while playing. The loader retains the original path as the logical identity of a copied saved scene. An untitled scene has no original asset path, so its logical identity is its unique, session-scoped copy path. Clean scenes keep their existing identity.
+
+Use these public helpers when game code needs to cooperate with the loader:
+
+| API | Purpose |
+|---|---|
+| `UnitySceneBackend.Logical(scene.path)` | Convert a saved scene's Play-copy path to the original logical path, for example when manually registering readiness. |
+| `UnitySceneBackend.RuntimePath(logicalPath)` | Resolve the actual scene path for Unity APIs such as `SceneManager.GetSceneByPath`. |
+
+Both helpers pass through unmapped paths and are unchanged outside an active Editor plan. They map paths, not arbitrary serialized GUIDs or third-party asset references. Code that compares `Scene.path` directly to an original dirty scene path must adopt the mapping where appropriate. Do not persist an untitled scene's temporary identity as game data.
+
+The production handler passed all 39 preservation cases on Unity 6000.3.24f1: 32 repeated sessions covering all four Enter Play Mode reload combinations and absent/open/dirty/active bootstrap states, four bootstrap-only cases, disabled behavior, canceled entry and stopping during bootstrap readiness. Assertions verified strict bootstrap-first/readiness ordering, original file hashes and timestamps, unsaved roots/values/references, active-scene intent, exact Edit Mode loaded/unloaded layout, and cleanup of generated copies, the journal and session state. Each mixed fixture included one untitled scene, a dirty saved scene, a clean scene and an unloaded entry. Multiple simultaneous untitled scenes were not tested because the selected native authoring APIs rejected constructing that setup.
 
 ## Runtime calls
 
@@ -112,4 +129,6 @@ No networking framework is selected or installed by this package. Tests using fa
 
 Record the final Unity patch, dependency versions and actual checks used. Required surfaces include real Play ordering/restoration, repeated enable/disable, all intended Enter Play Mode settings, groups/overrides, overlap prevention, readiness, timeouts/draining/retry, zero/positive/disabled screen delay, custom sample cleanup, console/input cooperation, actual rendered UI at supported display sizes, and relevant player/backends.
 
-The package and God companion change remain unreleased until their final integrated checks and version/source metadata are complete. Static compilation, isolated orchestration tests and the separate Editor ordering experiment must not be described as full player, visual or multiplayer validation.
+The Editor suite completed 139 cases: 138 passed and one symbolic-link case was skipped for Windows error 1314. The updated handler passed 24 Editor runtime checks. A non-development Windows IL2CPP build with High stripping completed with zero errors or warnings, and the player passed 24 checks. The sample's 24 creation/Undo/Redo checks were also rechecked successfully. These results complement the preservation matrix above; they do not prove every display environment or concrete multiplayer integration.
+
+The package and coordinated God change remain unreleased local development source. Publication requires consistent version/source metadata and a real release source. Concrete networking adapters and end-to-end multiplayer validation remain deferred until the game selects its networking framework.

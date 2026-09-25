@@ -137,6 +137,7 @@ namespace Geurts.GameForge.SceneLoading
         private CancellationTokenSource _bootstrapAttempt;
         private int _sessionGeneration;
         private bool _stopping;
+        private bool _restoringOpenSetup;
         private BrickContext _context;
         private IForgeSceneNetworkCoordinator _networkAdapter;
         public SceneNetworkOrchestrator Network { get; private set; }
@@ -158,9 +159,9 @@ namespace Geurts.GameForge.SceneLoading
             Readiness = new SceneReadinessRegistry();
             _presentation = new SceneLoadingPresentation(transform);
             Service = new SceneLoadingService(settings, new UnitySceneBackend(settings.bootstrapScenePath), _presentation,
-                new SceneInputBlocking(), Readiness, new SessionPolicy(context), () => BootstrapReady && IsCurrent);
+                new SceneInputBlocking(), Readiness, new SessionPolicy(context), () => BootstrapReady && IsCurrent && !_restoringOpenSetup);
             _presentation.CanRetry = () => !_stopping && !SharedSession && (_startup == null || _startup.IsCompleted) && !Service.Busy && (!BootstrapReady || !string.IsNullOrEmpty(StartupError) || Service.CanRetry);
-            _presentation.CanReturnSafely = () => !_stopping && !SharedSession && BootstrapReady && !Service.Busy;
+            _presentation.CanReturnSafely = () => !_stopping && !SharedSession && BootstrapReady && !Service.Busy && !StartupPending;
             _presentation.RecoveryUnavailableReason = () => SharedSession ? "Shared recovery requires a fresh request from the game's scene authority. The console remains available."
                 : Service.Busy || (_startup != null && !_startup.IsCompleted) ? "Waiting for already-started work to finish. Unity scene operations cannot be canceled."
                 : "No local retry is available. Request a new destination or use the configured safe destination.";
@@ -169,7 +170,7 @@ namespace Geurts.GameForge.SceneLoading
             Service.Failed += failure => ForgeLog.Warning(failure.Message, FORGE_AUDIENCE.PLAYER, null, "SceneLoading");
             Service.ProgressChanged += progress =>
             {
-                if (IsCurrent && BootstrapReady && progress.Stage == SCENE_LOAD_STAGE.COMPLETE)
+                if (IsCurrent && BootstrapReady && !StartupPending && progress.Stage == SCENE_LOAD_STAGE.COMPLETE)
                 {
                     StartupError = "";
                     SceneLoadingRuntime.CompletedStartup.Add(_settings.bootstrapScenePath);
@@ -185,7 +186,7 @@ namespace Geurts.GameForge.SceneLoading
         {
             await Awaitable.NextFrameAsync();
             if (!IsCurrent) return SceneLoadResult.Rejected("Scene loading stopped.");
-            if (SceneManager.GetSceneByPath(_settings.bootstrapScenePath).isLoaded) return await StartBootstrap();
+            if (SceneManager.GetSceneByPath(UnitySceneBackend.RuntimePath(_settings.bootstrapScenePath)).isLoaded) return await StartBootstrap();
             return SceneLoadResult.Success();
         }
 
@@ -231,7 +232,7 @@ namespace Geurts.GameForge.SceneLoading
                 await Awaitable.NextFrameAsync();
                 _lifetime.Token.ThrowIfCancellationRequested();
                 if (!IsCurrent) return SceneLoadResult.Rejected("Scene loading stopped.");
-                if (!SceneManager.GetSceneByPath(_settings.bootstrapScenePath).isLoaded)
+                if (!SceneManager.GetSceneByPath(UnitySceneBackend.RuntimePath(_settings.bootstrapScenePath)).isLoaded)
                     throw new InvalidOperationException("The configured bootstrap must be the first loaded scene. Use Scene Loading setup and enter Play again.");
                 if (!SceneLoadingRuntime.PreparedBootstraps.Contains(_settings.bootstrapScenePath))
                 {
@@ -269,7 +270,30 @@ namespace Geurts.GameForge.SceneLoading
                 else
                 {
                     SceneDestination open = SceneLoadingEditorBridge.OpenDestination?.Invoke();
-                    if (open != null && open.scenePaths.Count > 0) result = await Service.LoadDestinationAsync(open, _lifetime.Token);
+                    if (open != null)
+                    {
+                        // An explicit empty Editor group represents bootstrap-only Play, even when
+                        // this project's player has a configured starting destination.
+                        result = open.scenePaths.Count > 0 ? await Service.LoadDestinationAsync(open, _lifetime.Token) : SceneLoadResult.Success();
+                        if (result.Succeeded)
+                        {
+                            _lifetime.Token.ThrowIfCancellationRequested();
+                            if (!IsCurrent) return SceneLoadResult.Rejected("Scene loading stopped.");
+                            Func<Task> restore = SceneLoadingEditorBridge.RestoreOpenSetup;
+                            if (restore != null)
+                            {
+                                _restoringOpenSetup = true;
+                                try
+                                {
+                                    Task restoration = restore();
+                                    if (restoration == null) throw new InvalidOperationException("Editor scene setup restoration returned no task.");
+                                    await restoration;
+                                }
+                                finally { _restoringOpenSetup = false; }
+                            }
+                            _lifetime.Token.ThrowIfCancellationRequested();
+                        }
+                    }
                     else if (!string.IsNullOrWhiteSpace(_settings.startingDestinationId)) result = await Service.LoadDestinationAsync(_settings.startingDestinationId, _lifetime.Token);
                     else result = SceneLoadResult.Success();
                 }

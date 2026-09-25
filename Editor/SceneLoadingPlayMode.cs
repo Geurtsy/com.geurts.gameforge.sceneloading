@@ -1,0 +1,383 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Threading.Tasks;
+using Geurts.GameForge.God;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Geurts.GameForge.SceneLoading.Editor
+{
+    /// <summary>Starts Play in bootstrap alone and preserves unsaved work through native scene copies and native Edit restoration.</summary>
+    [InitializeOnLoad]
+    internal static class SceneLoadingPlayMode
+    {
+        private const string SessionKey = "Geurts.GameForge.SceneLoading.PlaySession";
+        private const string CopyParent = "Assets/_Generated/GeurtsSceneLoadingPlay";
+        private static readonly string ProjectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+        private static readonly string JournalPath = Path.Combine(ProjectRoot, "Library/GeurtsSceneLoading/PlaySession.json");
+        private static PlayPlan _plan;
+        private static bool _preparing;
+
+        static SceneLoadingPlayMode()
+        {
+            EditorApplication.playModeStateChanged += StateChanged;
+            EditorApplication.quitting += OnQuit;
+            try
+            {
+                string json = SessionState.GetString(SessionKey, "");
+                if (!string.IsNullOrEmpty(json))
+                {
+                    _plan = JsonUtility.FromJson<PlayPlan>(json);
+                    ValidatePlan(_plan);
+                    InstallBridge();
+                }
+            }
+            catch (Exception error) { Report(error); }
+            EditorApplication.delayCall += RecoverIfIdle;
+        }
+
+        private static void StateChanged(PlayModeStateChange state)
+        {
+            if (state == PlayModeStateChange.ExitingEditMode) Prepare();
+            else if (state == PlayModeStateChange.EnteredEditMode) Finish();
+        }
+
+        private static void Prepare()
+        {
+            if (_preparing) return;
+            _preparing = true;
+            try
+            {
+                if (_plan != null || File.Exists(JournalPath)) Finish();
+                if (_plan != null || File.Exists(JournalPath)) throw new IOException("The previous Scene Loading Play session needs cleanup before another session can begin.");
+                var store = new BrickSettingsStore(Path.Combine(ProjectRoot, "ProjectSettings/GeurtsGameForge"));
+                if (!store.Read(SceneLoadingBrick.PackageId).enabled) return;
+                var settings = store.Load<SceneLoadingSettings>(SceneLoadingBrick.PackageId);
+                string bootstrap = settings.bootstrapScenePath;
+                if (!ValidScenePath(bootstrap) || !AssetDatabase.LoadAssetAtPath<SceneAsset>(bootstrap))
+                    throw new InvalidOperationException("Scene Loading cannot enter Play: select an existing bootstrap scene in Scene Loading settings.");
+
+                var plan = new PlayPlan
+                {
+                    token = Guid.NewGuid().ToString("N"), bootstrap = bootstrap, runtimeBootstrap = bootstrap,
+                    previousStartScene = AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene)
+                };
+                plan.copyRoot = CopyParent + "/" + plan.token;
+                for (int index = 0; index < SceneManager.sceneCount; index++)
+                {
+                    Scene scene = SceneManager.GetSceneAt(index);
+                    if (scene.isLoaded && EditorSceneManager.DetectCrossSceneReferences(scene))
+                        throw new InvalidOperationException("Scene Loading cannot safely copy cross-scene object references in " + scene.name + ". Replace them with asset references or runtime lookup before Play.");
+                    plan.scenes.Add(new SceneEntry
+                    {
+                        original = scene.path, runtime = scene.path, logical = scene.path,
+                        loaded = scene.isLoaded, active = scene == SceneManager.GetActiveScene(), dirty = scene.isDirty,
+                        rootIds = scene.isLoaded ? scene.GetRootGameObjects().Select(root => root.GetInstanceID()).ToArray() : Array.Empty<int>()
+                    });
+                }
+                _plan = plan;
+                SavePlan(true);
+                for (int index = 0; index < plan.scenes.Count; index++)
+                {
+                    SceneEntry entry = plan.scenes[index];
+                    if (!entry.loaded || (!entry.dirty && !string.IsNullOrEmpty(entry.original))) continue;
+                    EnsureCopyFolders(plan);
+                    string copy = plan.copyRoot + "/Scene-" + index + ".unity";
+                    RequireSafePath(copy);
+                    if (File.Exists(copy) || File.Exists(copy + ".meta")) throw new IOException("Play copy target already exists: " + copy);
+                    // Persist intent before serialization. Incomplete or subsequently modified files are retained, never guessed safe.
+                    var owned = new OwnedFile { path = copy };
+                    plan.files.Add(owned);
+                    SavePlan();
+                    if (!EditorSceneManager.SaveScene(SceneManager.GetSceneAt(index), copy, true))
+                        throw new IOException("Unity could not make a temporary Play copy of " + SceneManager.GetSceneAt(index).name + ". Original edits remain open.");
+                    AssetDatabase.ImportAsset(copy, ImportAssetOptions.ForceSynchronousImport);
+                    RequireSafePath(copy); RequireSafePath(copy + ".meta");
+                    owned.hash = Hash(copy); owned.metaHash = Hash(copy + ".meta");
+                    entry.runtime = copy;
+                    // An untitled scene has no original asset path. Give each one its own session-scoped logical identity.
+                    if (string.IsNullOrEmpty(entry.logical)) entry.logical = copy;
+                    if (entry.original == bootstrap) plan.runtimeBootstrap = copy;
+                    SavePlan();
+                }
+                AssertOriginalSetup(plan);
+                var start = AssetDatabase.LoadAssetAtPath<SceneAsset>(plan.runtimeBootstrap);
+                if (!start) throw new IOException("The bootstrap Play asset is unavailable.");
+                InstallBridge();
+                EditorSceneManager.playModeStartScene = start;
+                SavePlan();
+                // A later subscriber may cancel entry without EnteredEditMode; inspect again once Unity is idle.
+                EditorApplication.delayCall += RecoverIfIdle;
+            }
+            catch (Exception error)
+            {
+                EditorApplication.isPlaying = false;
+                Report(error);
+                Finish();
+            }
+            finally { _preparing = false; }
+        }
+
+        private static void InstallBridge()
+        {
+            SceneLoadingEditorBridge.CanLoad = path => AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null;
+            SceneLoadingEditorBridge.Load = Load;
+            SceneLoadingEditorBridge.ToRuntimePath = path => _plan?.scenes.FirstOrDefault(entry => entry.logical == path)?.runtime ?? path;
+            SceneLoadingEditorBridge.ToLogicalPath = path => _plan?.scenes.FirstOrDefault(entry => entry.runtime == path)?.logical ?? path;
+            SceneLoadingEditorBridge.OpenDestination = OpenDestination;
+            SceneLoadingEditorBridge.RestoreOpenSetup = RestoreOpenSetup;
+        }
+
+        private static async Task Load(string path, Action<float> progress)
+        {
+            PlayPlan session = _plan;
+            if (session == null || !EditorApplication.isPlaying) throw new OperationCanceledException("The Editor Play session ended.");
+            var operation = EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Additive));
+            if (operation == null) throw new InvalidOperationException("Unity could not begin loading " + path);
+            while (!operation.isDone)
+            {
+                if (_plan != session || !EditorApplication.isPlaying) throw new OperationCanceledException("The Editor Play session ended.");
+                progress?.Invoke(operation.progress); await Task.Yield();
+            }
+            if (_plan != session || !EditorApplication.isPlaying) throw new OperationCanceledException("The Editor Play session ended.");
+            progress?.Invoke(1f);
+        }
+
+        private static SceneDestination OpenDestination()
+        {
+            if (_plan == null) return null;
+            var entries = _plan.scenes.Where(entry => entry.loaded && entry.logical != _plan.bootstrap).ToArray();
+            return new SceneDestination
+            {
+                id = "EditorOpenScenes", scenePaths = entries.Select(entry => entry.logical).ToList(),
+                mainScenePath = (entries.FirstOrDefault(entry => entry.active) ?? entries.FirstOrDefault())?.logical ?? ""
+            };
+        }
+
+        private static Task RestoreOpenSetup()
+        {
+            if (_plan == null || !EditorApplication.isPlaying) return Task.CompletedTask;
+            var ordered = new List<Scene>();
+            foreach (SceneEntry entry in _plan.scenes)
+            {
+                // Unloaded Editor entries remain metadata only. Native Edit restoration brings their
+                // exact positions back; do not load their assets merely to display a Play hierarchy row.
+                if (!entry.loaded && entry.logical != _plan.bootstrap) continue;
+                Scene scene = SceneManager.GetSceneByPath(entry.runtime);
+                if (!scene.IsValid()) throw new InvalidOperationException("Could not restore the open scene arrangement for " + entry.logical);
+                ordered.Add(scene);
+            }
+            // Preserve the relative order of previously loaded scenes after bootstrap finishes.
+            for (int index = ordered.Count - 2; index >= 0; index--)
+                EditorSceneManager.MoveSceneBefore(ordered[index], ordered[index + 1]);
+            if (ordered.Count > 0 && !_plan.scenes.Any(entry => entry.original == _plan.bootstrap))
+                EditorSceneManager.MoveSceneAfter(SceneManager.GetSceneByPath(_plan.runtimeBootstrap), ordered[ordered.Count - 1]);
+            SceneEntry active = _plan.scenes.FirstOrDefault(entry => entry.active);
+            if (active != null)
+            {
+                Scene scene = SceneManager.GetSceneByPath(active.runtime);
+                if (SceneManager.GetActiveScene() != scene && !SceneManager.SetActiveScene(scene))
+                    throw new InvalidOperationException("Unity could not restore the original active scene for Play.");
+            }
+            return Task.CompletedTask;
+        }
+
+        private static void RecoverIfIdle()
+        {
+            if (!_preparing && !EditorApplication.isPlayingOrWillChangePlaymode && !EditorApplication.isCompiling) Finish();
+        }
+
+        private static void OnQuit()
+        {
+            // Native Play exit restores original scene contents. Never close or save them during shutdown.
+            RestoreStartScene();
+            if (!EditorApplication.isPlayingOrWillChangePlaymode) Finish();
+        }
+
+        private static void Finish()
+        {
+            try
+            {
+                if (_plan == null && File.Exists(JournalPath))
+                {
+                    RequireSafePath(JournalPath);
+                    _plan = JsonUtility.FromJson<PlayPlan>(File.ReadAllText(JournalPath));
+                }
+                if (_plan == null) return;
+                ValidatePlan(_plan);
+                RestoreStartScene();
+                ClearBridge();
+                Cleanup(_plan);
+                RequireSafePath(JournalPath);
+                if (File.Exists(JournalPath))
+                {
+                    var saved = JsonUtility.FromJson<PlayPlan>(File.ReadAllText(JournalPath));
+                    if (saved?.token != _plan.token) throw new IOException("Scene Loading's cleanup journal was replaced. It has been preserved.");
+                    File.Delete(JournalPath);
+                }
+                _plan = null;
+                SessionState.EraseString(SessionKey);
+            }
+            catch (Exception error) { Report(error); }
+        }
+
+        private static void RestoreStartScene()
+        {
+            if (_plan == null) return;
+            // Respect an explicit change by another tool or the user while Play is active.
+            if (AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene) == _plan.runtimeBootstrap)
+                EditorSceneManager.playModeStartScene = string.IsNullOrEmpty(_plan.previousStartScene) ? null : AssetDatabase.LoadAssetAtPath<SceneAsset>(_plan.previousStartScene);
+        }
+
+        private static void ClearBridge()
+        {
+            SceneLoadingEditorBridge.CanLoad = null; SceneLoadingEditorBridge.Load = null;
+            SceneLoadingEditorBridge.ToRuntimePath = null; SceneLoadingEditorBridge.ToLogicalPath = null;
+            SceneLoadingEditorBridge.OpenDestination = null; SceneLoadingEditorBridge.RestoreOpenSetup = null;
+        }
+
+        private static void AssertOriginalSetup(PlayPlan plan)
+        {
+            if (SceneManager.sceneCount != plan.scenes.Count) throw new InvalidOperationException("The open scene setup changed while preparing Play. Entry was cancelled.");
+            for (int index = 0; index < plan.scenes.Count; index++)
+            {
+                Scene scene = SceneManager.GetSceneAt(index); SceneEntry entry = plan.scenes[index];
+                if (scene.path != entry.original || scene.isLoaded != entry.loaded || scene.isDirty != entry.dirty ||
+                    (scene == SceneManager.GetActiveScene()) != entry.active ||
+                    (scene.isLoaded && !scene.GetRootGameObjects().Select(root => root.GetInstanceID()).SequenceEqual(entry.rootIds)))
+                    throw new InvalidOperationException("The original scene setup changed while preparing Play. Entry was cancelled; original scenes remain open.");
+            }
+        }
+
+        private static void EnsureCopyFolders(PlayPlan plan)
+        {
+            string[] parts = plan.copyRoot.Split('/'); string parent = parts[0];
+            for (int index = 1; index < parts.Length; index++)
+            {
+                string path = parent + "/" + parts[index]; RequireSafePath(path);
+                if (!AssetDatabase.IsValidFolder(path))
+                {
+                    if (Directory.Exists(path) || File.Exists(path) || File.Exists(path + ".meta"))
+                        throw new IOException("Temporary Play storage already exists outside Unity's imported folders: " + path);
+                    string guid = AssetDatabase.CreateFolder(parent, parts[index]);
+                    if (string.IsNullOrEmpty(guid) || AssetDatabase.GUIDToAssetPath(guid) != path)
+                        throw new IOException("Could not create the exact temporary Play folder " + path);
+                    plan.folders.Add(new OwnedFolder { path = path, guid = guid, metaHash = Hash(path + ".meta") });
+                    SavePlan();
+                }
+                parent = path;
+            }
+        }
+
+        private static void Cleanup(PlayPlan plan)
+        {
+            ValidatePlan(plan);
+            foreach (OwnedFile file in plan.files)
+            {
+                RequireSafePath(file.path); RequireSafePath(file.path + ".meta");
+                bool assetExists = File.Exists(file.path), metaExists = File.Exists(file.path + ".meta");
+                if (!assetExists && !metaExists) continue;
+                if (string.IsNullOrEmpty(file.hash) || string.IsNullOrEmpty(file.metaHash) ||
+                    (assetExists && Hash(file.path) != file.hash) || (metaExists && Hash(file.path + ".meta") != file.metaHash))
+                {
+                    ForgeLog.Warning("Preserved a changed or incomplete temporary Play asset: " + file.path + ". Inspect it before removing it manually.", FORGE_AUDIENCE.DEVELOPER, null, "SceneLoading");
+                    continue;
+                }
+                RequireSafePath(file.path); RequireSafePath(file.path + ".meta");
+                if (assetExists && !AssetDatabase.DeleteAsset(file.path)) throw new IOException("Could not remove owned Play asset " + file.path);
+                if (!assetExists && metaExists) File.Delete(file.path + ".meta");
+            }
+            foreach (OwnedFolder folder in plan.folders.AsEnumerable().Reverse())
+            {
+                RequireSafePath(folder.path); RequireSafePath(folder.path + ".meta");
+                if (!Directory.Exists(folder.path)) continue;
+                if (!string.IsNullOrEmpty(folder.metaHash) && File.Exists(folder.path + ".meta") &&
+                    Hash(folder.path + ".meta") == folder.metaHash && AssetDatabase.AssetPathToGUID(folder.path) == folder.guid &&
+                    !Directory.EnumerateFileSystemEntries(folder.path).Any())
+                    if (!AssetDatabase.DeleteAsset(folder.path)) throw new IOException("Could not remove empty Play folder " + folder.path);
+            }
+        }
+
+        private static void SavePlan(bool create = false)
+        {
+            ValidatePlan(_plan); RequireSafePath(JournalPath);
+            Directory.CreateDirectory(Path.GetDirectoryName(JournalPath));
+            string json = JsonUtility.ToJson(_plan);
+            if (!create && File.Exists(JournalPath))
+            {
+                var saved = JsonUtility.FromJson<PlayPlan>(File.ReadAllText(JournalPath));
+                if (saved?.token != _plan.token) throw new IOException("The Play journal is no longer owned by this session.");
+            }
+            using (var stream = new FileStream(JournalPath, create ? FileMode.CreateNew : FileMode.Create, FileAccess.Write))
+            using (var writer = new StreamWriter(stream)) writer.Write(json);
+            SessionState.SetString(SessionKey, json);
+        }
+
+        private static void ValidatePlan(PlayPlan plan)
+        {
+            if (plan == null || !Guid.TryParseExact(plan.token, "N", out _) || plan.copyRoot != CopyParent + "/" + plan.token ||
+                plan.files == null || plan.folders == null || plan.scenes == null)
+                throw new IOException("Scene Loading's Play journal is invalid; preserved for inspection.");
+            foreach (OwnedFile file in plan.files)
+                if (!ValidScenePath(file.path) || !file.path.StartsWith(plan.copyRoot + "/", StringComparison.Ordinal) || file.path.Substring(plan.copyRoot.Length + 1).Contains("/"))
+                    throw new IOException("A cleanup target is outside the owned Play folder.");
+            foreach (OwnedFolder folder in plan.folders)
+                if (folder.path != "Assets/_Generated" && folder.path != CopyParent && folder.path != plan.copyRoot)
+                    throw new IOException("A cleanup folder is outside the owned Play hierarchy.");
+        }
+
+        private static bool ValidScenePath(string path) => !string.IsNullOrWhiteSpace(path) &&
+            (path.StartsWith("Assets/", StringComparison.Ordinal) || path.StartsWith("Packages/", StringComparison.Ordinal)) &&
+            path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase) && !path.Contains("\\") &&
+            !path.Split('/').Any(part => part == ".." || part == "." || part.Length == 0);
+
+        private static void RequireSafePath(string path)
+        {
+            string absolute = Path.GetFullPath(Path.IsPathRooted(path) ? path : Path.Combine(ProjectRoot, path));
+            if (!absolute.StartsWith(ProjectRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new IOException("Play file escaped the project.");
+            for (string current = absolute; !string.IsNullOrEmpty(current); current = Path.GetDirectoryName(current))
+            {
+                FileAttributes attributes;
+                try { attributes = File.GetAttributes(current); }
+                catch (FileNotFoundException) { continue; }
+                catch (DirectoryNotFoundException) { continue; }
+                if ((attributes & FileAttributes.ReparsePoint) != 0)
+                    throw new IOException("Temporary Play storage must not traverse a symbolic link or junction: " + current);
+            }
+        }
+
+        private static string Hash(string path)
+        {
+            using (var sha = SHA256.Create()) return Convert.ToBase64String(sha.ComputeHash(File.ReadAllBytes(path)));
+        }
+
+        private static void Report(Exception error)
+        {
+            ForgeLog.RegisterTopics("SceneLoading");
+            ForgeLog.Error(error.Message, FORGE_AUDIENCE.DEVELOPER, null, "SceneLoading");
+            ForgeLog.Exception(error, null, "SceneLoading");
+        }
+
+        [Serializable] private sealed class PlayPlan
+        {
+            public string token, copyRoot, bootstrap, runtimeBootstrap, previousStartScene;
+            public List<SceneEntry> scenes = new List<SceneEntry>();
+            public List<OwnedFile> files = new List<OwnedFile>();
+            public List<OwnedFolder> folders = new List<OwnedFolder>();
+        }
+        [Serializable] private sealed class SceneEntry
+        {
+            public string original, runtime, logical;
+            public bool loaded, active, dirty;
+            public int[] rootIds;
+        }
+        [Serializable] private sealed class OwnedFile { public string path, hash, metaHash; }
+        [Serializable] private sealed class OwnedFolder { public string path, guid, metaHash; }
+    }
+}
