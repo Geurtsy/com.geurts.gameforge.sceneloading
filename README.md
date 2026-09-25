@@ -10,6 +10,14 @@ This reusable brick retains the bootstrap scene while replacing or adding gamepl
 
 God owns discovery, lifecycle, settings and optional cooperation contracts. This package requires the coordinated **God 0.10.0 source change**, which is also unpublished; no release source or registry availability is claimed. Odin Inspector and Quantum Console must be installed separately through their licensed distributions. Input System 1.20.0 is declared in the package manifest. Diagnostics is optional: logging uses God's ForgeLog facade and its Unity fallback.
 
+## Standalone source repository
+
+The package source is maintained in [Geurtsy/com.geurts.gameforge.sceneloading](https://github.com/Geurtsy/com.geurts.gameforge.sceneloading). The Unity package is at the repository root, with its original package identity, assembly names and asset GUIDs preserved. No `?path=` suffix is needed when a compatible release becomes available.
+
+This is the initial **unreleased 0.1.0 development source**, not a tagged release or an available Brick Manager installation. God 0.10.0 must be released or explicitly supplied as its coordinated local source before this package can be used. Creating this repository does not update a Unity project or the Forge catalogue.
+
+The first two commits preserve the package history extracted from `Packages/com.geurts.gameforge.sceneloading` in the GeurtsGameForge implementation at `91015c9820e540b09ad2d3e52229e0631c40803b`. Package tests, documentation and samples are included. The integration project's validation tools and detailed evidence remain with that implementation; the verified results are summarized below.
+
 ## Begin here
 
 Read [Getting Started](Documentation~/GettingStarted.md) for installation boundaries, authoring, exact runtime APIs, recovery, extensions and multiplayer adapter obligations. The [Custom Presentation sample](Samples~/Custom%20Presentation/README.md) contains a working UI particle-burst transition, a custom screen using the same real progress data, and a cancellable readiness demonstration.
@@ -24,7 +32,7 @@ The [Editor Play guide](Documentation~/GettingStarted.md#editor-play-and-unsaved
 
 ## Current implementation and release gates
 
-Runtime orchestration, authoring, custom presentation contracts, sample source and focused tests are present. The package and required God update have not been published, merged or installed into a user's live project by this change.
+Runtime orchestration, authoring, custom presentation contracts, sample source and focused tests are present. The package source has its own repository, but there is no tagged release or catalogue installation source. The required God update remains unpublished, and this extraction does not merge the integration work or install either package into a user's live project.
 
 **Editor preservation validated:** the production handler passed all 39 cases: repeated sessions across all four Enter Play Mode reload combinations, absent/open/dirty/active bootstrap states, bootstrap-only Play, disabled behavior, canceled entry and stopping during bootstrap readiness. Checks covered strict bootstrap-first callbacks, original file hashes and timestamps, unsaved values and references, active-scene intent, exact Edit Mode loaded/unloaded arrangement and owned-copy cleanup. Each mixed fixture contained one untitled scene; multiple simultaneous untitled scenes were not tested because the selected native authoring APIs rejected constructing that setup.
 

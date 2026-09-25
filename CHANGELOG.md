@@ -4,6 +4,7 @@
 
 ### Added
 
+- Standalone source repository with the package at its root, preserved package history and asset GUIDs, and repository/documentation/changelog metadata. This remains part of the initial unreleased 0.1.0 update.
 - A God-managed Scene Loading and Bootstrap brick with retained per-brick settings, diagnostics inspection, bootstrap health reporting and classified Quantum Console state/recovery commands.
 - Single-scene and grouped destinations with a designated main scene, project presentation defaults and complete main-scene overrides.
 - Serialized gameplay replacement, background additive loads and individual unloads; outgoing scenes unload first while bootstrap remains available.
@@ -35,4 +36,4 @@
 
 - Select and implement a concrete networking adapter before claiming working network integration or end-to-end multiplayer support.
 
-No release URL, catalogue installation source, publication, live-project installation or merge is claimed.
+The standalone repository hosts development source only. No tagged release, catalogue installation source, live-project installation or integration merge is claimed.
