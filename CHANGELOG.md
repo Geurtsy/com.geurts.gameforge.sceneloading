@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3 — 2026-09-26
+
+- Open the setup window at a larger shared size, fitted to the main Unity Editor where the 560 × 440 minimum permits. Preserve already-open windows, docking and authoring drafts.
+- Require God 0.14.0 for its shared Editor window opener. Scene loading, saved settings and runtime behavior are unchanged.
+
 ## 0.1.2 — 2026-09-25
 
 - Add Odin file pickers filtered to `.unity` scenes for bootstrap, destination scene-list entries, main scenes and presentation overrides.

@@ -53,7 +53,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
 
         /// <summary>Opens the brick's setup and retained settings.</summary>
         [MenuItem("Tools/Geurts Game Forge/Scene Loading and Bootstrap")]
-        public static void Open() => GetWindow<SceneLoadingWindow>("Scene Loading");
+        public static void Open() => ForgeEditorTheme.OpenWindow<SceneLoadingWindow>(new Vector2(560, 440), "Scene Loading").Show();
 
         /// <summary>Constructs a scoped Forge themed surface without changing open scenes or Build Profiles.</summary>
         public void CreateGUI()

@@ -2,13 +2,13 @@
 
 **Package:** com.geurts.gameforge.sceneloading
 
-**Version:** 0.1.2
+**Version:** 0.1.3
 
 **Target:** Unity 6.3 LTS (6000.3)
 
 This reusable brick retains the bootstrap scene while replacing or adding gameplay scenes. It coordinates destination groups, local transitions and loading screens, scene readiness, gameplay input ownership, timeout/draining/recovery, and framework-independent shared-scene orchestration.
 
-God owns discovery, lifecycle, settings and optional cooperation contracts. This package requires **God 0.10.0 or later** for scene cooperation and shared input ownership. Odin Inspector and Quantum Console must be installed separately through their licensed distributions. Input System 1.20.0 is declared in the package manifest. Diagnostics is optional: logging uses God's ForgeLog facade and its Unity fallback.
+God owns discovery, lifecycle, settings and optional cooperation contracts. This package requires **God 0.14.0 or later** for shared Editor window sizing alongside scene cooperation and shared input ownership. Odin Inspector and Quantum Console must be installed separately through their licensed distributions. Input System 1.20.0 is declared in the package manifest. Diagnostics is optional: logging uses God's ForgeLog facade and its Unity fallback.
 
 ## Standalone source repository
 
@@ -23,6 +23,8 @@ The first two commits preserve the package history extracted from `Packages/com.
 Read [Getting Started](Documentation~/GettingStarted.md) for installation boundaries, authoring, exact runtime APIs, recovery, extensions and multiplayer adapter obligations. The [Custom Presentation sample](Samples~/Custom%20Presentation/README.md) contains a working UI particle-burst transition, a custom screen using the same real progress data, and a cancellable readiness demonstration.
 
 Open **Tools > Geurts Game Forge > Scene Loading and Bootstrap** to author retained settings and validate the bootstrap and selected Build Profile. The window does not automatically rewrite scenes or profiles. A destination contains one or more scene paths and exactly one designated main scene; that main scene selects the active scene and presentation override.
+
+New windows prefer 1000 × 760, reduced to fit the main Unity Editor where space permits, subject to a 560 × 440 minimum. Already-open windows keep their size, docking and authoring drafts; windows remain resizable.
 
 Use the browse button beside a scene field to select a `.unity` file. The picker filters to scenes and fills in the project-relative path, including the extension. This is available for bootstrap, each destination scene, the main scene and presentation overrides. Existing saved paths and manual editing remain supported.
 
