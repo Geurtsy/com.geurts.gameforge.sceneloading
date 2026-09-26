@@ -19,7 +19,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
     /// <summary>Odin authoring surface; an Editor-session draft is separate from God's saved per-brick settings.</summary>
     public sealed class SceneLoadingSettingsView : ScriptableObject
     {
-        [InlineProperty, HideLabel, SerializeField, Tooltip("Scene loading settings saved through God's existing per-brick store.")]
+        [InlineProperty(LabelWidth = 250), HideLabel, SerializeField, Tooltip("Scene loading settings saved through God's existing per-brick store.")]
         public SceneLoadingSettings settings = new SceneLoadingSettings();
     }
 

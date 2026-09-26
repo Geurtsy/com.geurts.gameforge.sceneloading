@@ -1,6 +1,6 @@
 # Scene Loading and Bootstrap: Getting Started
 
-**Version 0.1.3**
+**Version 0.1.4**
 
 This guide describes package-specific implementation. It does not replace the authoritative Geurts documentation or define game-specific destinations, menus, saves or networking choices.
 
@@ -13,7 +13,7 @@ The manifest requires com.geurts.gameforge.god 0.14.0 and com.unity.inputsystem 
 For manual installation, use Unity Package Manager's **Install package from Git URL** in this order:
 
 1. `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.14.0`
-2. `https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#v0.1.3`
+2. `https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#v0.1.4`
 
 Both packages are at their repository roots and need no `?path=` suffix. The repositories are private; the machine running Unity needs authenticated GitHub access. Keep the existing God settings when updating: replace its package source through Package Manager without removing God first. Verify the resolved versions and compilation before configuring scenes. Updating the catalogue alone does not perform these installations.
 

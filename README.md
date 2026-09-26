@@ -2,7 +2,7 @@
 
 **Package:** com.geurts.gameforge.sceneloading
 
-**Version:** 0.1.3
+**Version:** 0.1.4
 
 **Target:** Unity 6.3 LTS (6000.3)
 
@@ -26,6 +26,8 @@ Open **Tools > Geurts Game Forge > Scene Loading and Bootstrap** to author retai
 
 New windows prefer 1000 × 760, reduced to fit the main Unity Editor where space permits, subject to a 560 × 440 minimum. Already-open windows keep their size, docking and authoring drafts; windows remain resizable.
 
+Settings reserve a wider label column so full field names remain readable, including nested presentation overrides.
+
 Use the browse button beside a scene field to select a `.unity` file. The picker filters to scenes and fills in the project-relative path, including the extension. This is available for bootstrap, each destination scene, the main scene and presentation overrides. Existing saved paths and manual editing remain supported.
 
 Replacement unloads outgoing gameplay scenes before loading new scenes, reducing peak memory. Scenes retained by the destination remain loaded. Bootstrap is excluded from gameplay targets. Additive loads and individual unloads are silent by default.
@@ -39,6 +41,8 @@ The [Editor Play guide](Documentation~/GettingStarted.md#editor-play-and-unsaved
 Version 0.1.1 published the standalone package with God 0.10.0 support. Version 0.1.2 adds scene-filtered Odin file pickers to the existing path fields without changing their saved format or scene-loading behavior. The following runtime and preservation validation was performed on the 0.1.0 implementation before extraction; it is historical evidence, not a new runtime test run for 0.1.2.
 
 The [0.1.2 authoring validation record](Documentation~/ScenePickerValidation.md) describes the focused Unity checks and their limits.
+
+The [0.1.4 label layout validation](Documentation~/LabelLayoutValidation.md) records the focused authoring checks and rendered review at normal and minimum window widths.
 
 **Editor preservation validated:** the production handler passed all 39 cases: repeated sessions across all four Enter Play Mode reload combinations, absent/open/dirty/active bootstrap states, bootstrap-only Play, disabled behavior, canceled entry and stopping during bootstrap readiness. Checks covered strict bootstrap-first callbacks, original file hashes and timestamps, unsaved values and references, active-scene intent, exact Edit Mode loaded/unloaded arrangement and owned-copy cleanup. Each mixed fixture contained one untitled scene; multiple simultaneous untitled scenes were not tested because the selected native authoring APIs rejected constructing that setup.
 

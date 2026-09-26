@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4 — 2026-09-26
+
+- Give settings labels a wider, scoped Odin column, inherited by nested scene overrides, so full variable names remain readable.
+- Preserve scene pickers, stored settings, the shared window sizing and runtime behavior.
+
 ## 0.1.3 — 2026-09-26
 
 - Open the setup window at a larger shared size, fitted to the main Unity Editor where the 560 × 440 minimum permits. Preserve already-open windows, docking and authoring drafts.
