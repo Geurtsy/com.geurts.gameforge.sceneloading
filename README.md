@@ -2,13 +2,13 @@
 
 **Package:** com.geurts.gameforge.sceneloading
 
-**Version:** 0.1.4
+**Version:** 0.2.0 (unreleased)
 
 **Target:** Unity 6.3 LTS (6000.3)
 
 This reusable brick retains the bootstrap scene while replacing or adding gameplay scenes. It coordinates destination groups, local transitions and loading screens, scene readiness, gameplay input ownership, timeout/draining/recovery, and framework-independent shared-scene orchestration.
 
-God owns discovery, lifecycle, settings and optional cooperation contracts. This package requires **God 0.14.0 or later** for shared Editor window sizing alongside scene cooperation and shared input ownership. Odin Inspector and Quantum Console must be installed separately through their licensed distributions. Input System 1.20.0 is declared in the package manifest. Diagnostics is optional: logging uses God's ForgeLog facade and its Unity fallback.
+God owns discovery, lifecycle, settings and optional cooperation contracts. This package requires **God 0.16.0 or later** for shared Editor window sizing alongside scene cooperation and shared input ownership. Odin Inspector and Quantum Console must be installed separately through their licensed distributions. Input System 1.20.0 is declared in the package manifest. Diagnostics is optional: logging uses God's ForgeLog facade and its Unity fallback.
 
 ## Standalone source repository
 
@@ -51,3 +51,7 @@ The [0.1.4 label layout validation](Documentation~/LabelLayoutValidation.md) rec
 **Multiplayer boundary:** the package supplies testable orchestration and God-owned cooperation contracts. It supplies no transport, authentication, concrete networking adapter or end-to-end multiplayer validation. The game must select its networking framework before those remaining parts can be implemented and tested.
 
 See [CHANGELOG](CHANGELOG.md) for release history.
+
+## Optional pool preparation and unload
+
+Required active IForgePoolScenePreparation declarations are awaited before readiness completes, including a visible failure when the pooling provider is unavailable. UnitySceneBackend closes pool admission before native unload; a settled failed unload can reopen a fresh scope. The cooperation uses God contracts only and adds no Object Pooling assembly or package dependency. See Documentation~/ObjectPoolingCooperation.md. This local source version is unpublished.
