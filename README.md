@@ -8,7 +8,7 @@
 
 This reusable brick retains the bootstrap scene while replacing or adding gameplay scenes. It coordinates destination groups, local transitions and loading screens, scene readiness, gameplay input ownership, timeout/draining/recovery, and framework-independent shared-scene orchestration.
 
-God owns discovery, lifecycle, settings and optional cooperation contracts. This package requires **God 0.20.0 or later** for shared Editor window sizing alongside scene cooperation and shared input ownership. Odin Inspector and Quantum Console must be installed separately through their licensed distributions. Input System 1.20.0 is declared in the package manifest. Diagnostics is optional: logging uses God's ForgeLog facade and its Unity fallback.
+God owns discovery, lifecycle, settings and optional cooperation contracts. This package requires **God 0.22.0 or later** for shared Editor window sizing alongside scene cooperation and shared input ownership. Odin Inspector and Quantum Console must be installed separately through their licensed distributions. Input System 1.20.0 is declared in the package manifest. Diagnostics is optional: logging uses God's ForgeLog facade and its Unity fallback.
 
 ## Standalone source repository
 

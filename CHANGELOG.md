@@ -3,6 +3,7 @@
 ## 0.3.0
 
 - Target Unity 6000.6.3f1, replace deprecated object search and scene root instance IDs with supported EntityId APIs, and retain Play journal safety.
+- Require God 0.22.0 as the Unity 6000.6.3f1-compatible shared brick.
 
 ## 0.2.1
 
