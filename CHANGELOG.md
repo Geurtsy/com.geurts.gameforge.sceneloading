@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1
+
+- Release optional pool preparation and coordinated scene unload against published God 0.20.0.
+
+## 0.2.0 — unreleased
+
+- Await required God-contract pool declarations during readiness; unavailable, failed or cancelled work cannot report ready.
+- Coordinate pool pre-unload before Unity unload and reopen only after an operation has settled unsuccessfully with the scene still loaded.
+- Require God 0.16.0 without an Object Pooling compile/package dependency. Preserve existing scene mappings and bootstrap Play workflow.
+- Validate alongside the isolated Object Pooling fixture; no live scene, profile, package pin or release catalogue change.
+
 ## 0.1.4 — 2026-09-26
 
 - Give settings labels a wider, scoped Odin column, inherited by nested scene overrides, so full variable names remain readable.

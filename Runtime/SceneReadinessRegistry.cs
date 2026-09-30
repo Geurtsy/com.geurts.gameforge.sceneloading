@@ -3,6 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Geurts.GameForge.God;
+using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Geurts.GameForge.SceneLoading
 {
@@ -25,8 +28,8 @@ namespace Geurts.GameForge.SceneLoading
         /// <summary>Runs the current registered hooks once. Registrations made after this call belong to a later request.</summary>
         public async Task PrepareAsync(string scenePath, CancellationToken cancellationToken)
         {
-            if (!_hooks.TryGetValue(scenePath, out List<Registration> hooks)) return;
-            Registration[] snapshot = hooks.ToArray();
+            _hooks.TryGetValue(scenePath, out List<Registration> hooks);
+            Registration[] snapshot = hooks == null ? Array.Empty<Registration>() : hooks.ToArray();
             foreach (Registration hook in snapshot)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -34,6 +37,21 @@ namespace Geurts.GameForge.SceneLoading
                 Task setup = hook.Prepare(cancellationToken);
                 if (setup == null) throw new InvalidOperationException("A scene readiness hook returned a null task: " + scenePath);
                 await setup;
+            }
+            cancellationToken.ThrowIfCancellationRequested();
+            var scene = SceneManager.GetSceneByPath(UnitySceneBackend.RuntimePath(scenePath));
+            if (!scene.IsValid() || !scene.isLoaded) return;
+            // Discover declarations even when no pooling provider exists: required work must fail visibly.
+            var declarations = new List<IForgePoolScenePreparation>();
+            foreach (var root in scene.GetRootGameObjects())
+                foreach (var component in root.GetComponentsInChildren<MonoBehaviour>(true))
+                    if (component.isActiveAndEnabled && component is IForgePoolScenePreparation declaration && declaration.RequiresBlockingPreparation) declarations.Add(declaration);
+            foreach (var declaration in declarations)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var result = await declaration.PreparePoolsAsync(cancellationToken);
+                if (result.Code == FORGE_POOL_RESULT.CANCELLED) throw new OperationCanceledException(cancellationToken);
+                if (!result.Success) throw new InvalidOperationException("Required pool preparation failed: " + result.Code + ". " + result.Message);
             }
             cancellationToken.ThrowIfCancellationRequested();
         }

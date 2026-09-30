@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Geurts.GameForge.God;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -136,11 +137,29 @@ namespace Geurts.GameForge.SceneLoading
 
         private async Task UnloadCore(string path, CancellationToken token)
         {
-            var operation = SceneManager.UnloadSceneAsync(RuntimePath(path));
-            if (operation == null) throw new InvalidOperationException("Unity could not start unloading " + path);
-            while (!operation.isDone) { EnsureCurrentSession(); await Task.Yield(); }
-            EnsureCurrentSession();
-            token.ThrowIfCancellationRequested();
+            var scene = SceneManager.GetSceneByPath(RuntimePath(path));
+            IForgeObjectPooling pooling = null;
+            BrickHost.Current?.TryGet(out pooling);
+            if (pooling != null)
+            {
+                var result = pooling.PrepareForSceneUnload(scene);
+                if (!result.Success) throw new InvalidOperationException("Pool pre-unload failed: " + result.Code + ". " + result.Message);
+            }
+            AsyncOperation operation = null;
+            try
+            {
+                operation = SceneManager.UnloadSceneAsync(scene);
+                if (operation == null) throw new InvalidOperationException("Unity could not start unloading " + path);
+                while (!operation.isDone) { EnsureCurrentSession(); await Task.Yield(); }
+                EnsureCurrentSession();
+                token.ThrowIfCancellationRequested();
+            }
+            catch
+            {
+                // Never reopen while an accepted native unload may still be mutating this scene.
+                if ((operation == null || operation.isDone) && scene.IsValid() && scene.isLoaded) pooling?.ReopenSceneScope(scene);
+                throw;
+            }
         }
 
         /// <summary>Uses the destination's designated main scene for new objects and lighting.</summary>
