@@ -15,7 +15,7 @@ namespace Geurts.GameForge.SceneLoading
     {
         [SerializeField, BoxGroup("Scene change"), Tooltip("Replace gameplay, load extra scenes, or unload scenes. Bootstrap is always retained. Replacement unloads outgoing gameplay before loading missing destination scenes.")]
         private SCENE_LOAD_MODE _mode = SCENE_LOAD_MODE.REPLACE_GAMEPLAY;
-        [SerializeField, BoxGroup("Scene change"), InlineProperty(LabelWidth = 250), HideLabel,
+        [SerializeField, BoxGroup("Scene change"), InlineProperty(LabelWidth = 230), HideLabel,
             ValidateInput(nameof(HasValidDestinationId), "Enter a destination id in lower_snake_case: lowercase letters/digits with single underscores."),
             Tooltip("The scene or group for this action. Set a meaningful lower_snake_case id, choose its .unity files and choose one main scene from that list. No duplicate entry in project Destinations is required.")]
         private SceneDestination _destination = new SceneDestination();

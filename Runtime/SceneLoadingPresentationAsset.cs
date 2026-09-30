@@ -8,7 +8,7 @@ namespace Geurts.GameForge.SceneLoading
     [CreateAssetMenu(fileName = "Loading_Presentation", menuName = "Geurts Game Forge/Scene Loading/Loading Presentation")]
     public sealed class SceneLoadingPresentationAsset : ScriptableObject
     {
-        [SerializeField, InlineProperty(LabelWidth = 250), HideLabel, Tooltip("Complete presentation for this action. It replaces project/main-scene defaults, rather than merging individual fields.")]
+        [SerializeField, InlineProperty(LabelWidth = 230), HideLabel, Tooltip("Complete presentation for this action. It replaces project/main-scene defaults, rather than merging individual fields.")]
         private ScenePresentationSettings _settings = new ScenePresentationSettings();
         [SerializeField, ShowIf(nameof(UsesCustomTransition)), Tooltip("Optional custom transition asset. A direct reference takes precedence over the Resources key and needs no Resources folder.")]
         private SceneTransitionAsset _transition;

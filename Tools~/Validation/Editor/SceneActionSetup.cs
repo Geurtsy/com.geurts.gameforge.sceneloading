@@ -19,13 +19,16 @@ using UnityEngine.SceneManagement;
 public static class SceneActionSetup
 {
     static SceneActionSetup() { EditorApplication.playModeStateChanged += Changed; }
+    /// <summary>Authors the isolated fixture and opens its authorized native inspector review.</summary>
     public static void ReviewInspectors() { Prepare(); SceneActionInspectorReview.Run(); }
+    /// <summary>Authors the isolated fixture and enters Play through the production bootstrap handler.</summary>
     public static void RunEditor() { Prepare(); SessionState.SetBool("SceneActionValidation.Running", true); SessionState.SetBool("SceneActionValidation.Finished", false); EditorApplication.isPlaying = true; }
     private static void Changed(PlayModeStateChange state)
     {
         if (state == PlayModeStateChange.EnteredEditMode && SessionState.GetBool("SceneActionValidation.Running", false) && SessionState.GetBool("SceneActionValidation.Finished", false))
         { SessionState.SetBool("SceneActionValidation.Running", false); EditorApplication.Exit(SessionState.GetBool("SceneActionValidation.Passed", false) ? 0 : 1); }
     }
+    /// <summary>Builds the isolated Windows x64 player with IL2CPP and High stripping.</summary>
     public static void Build()
     {
         Prepare();
@@ -90,4 +93,18 @@ public static class SceneActionSetup
     private static void Folder(string path)
     { var parent = "Assets"; foreach (var name in path.Split('/')) { if (name == "Assets") continue; var next = parent + "/" + name; if (!AssetDatabase.IsValidFolder(next)) { var guid = AssetDatabase.CreateFolder(parent, name); if (AssetDatabase.GUIDToAssetPath(guid) != next) throw new Exception("Folder conflict: " + next); } parent = next; } }
     private static string Argument(string name) { var args = Environment.GetCommandLineArgs(); for (int i = 0; i + 1 < args.Length; i++) if (args[i] == name) return args[i + 1]; throw new Exception("Missing " + name); }
+}
+
+/// <summary>Persists native build evidence before any post-build assembly reload.</summary>
+public sealed class SceneActionBuildReport : IPostprocessBuildWithReport
+{
+    public int callbackOrder => int.MaxValue;
+    /// <summary>Writes the build result beside the isolated output executable.</summary>
+    /// <param name="report">Unity's actual build report.</param>
+    public void OnPostprocessBuild(BuildReport report)
+    {
+        var project = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+        if (!File.Exists(Path.Combine(project, "SCENE_ACTION_VALIDATION_ONLY.txt"))) return;
+        File.WriteAllText(report.summary.outputPath + ".build.txt", report.summary.result + "; errors=" + report.summary.totalErrors + "; warnings=" + report.summary.totalWarnings);
+    }
 }
