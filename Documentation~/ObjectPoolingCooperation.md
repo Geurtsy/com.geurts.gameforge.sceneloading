@@ -9,3 +9,7 @@ Requires God 0.20.0; no Object Pooling assembly or package reference is introduc
 Without a pooling provider and without required declarations, existing scene behavior is unchanged. Raw calls to `SceneManager.UnloadSceneAsync` bypass this cooperative path; native destruction fallback cannot promise reuse of already-destroyed objects.
 
 The isolated Object Pooling fixture exercises real required readiness and the native backend unload, all four Enter Play Mode reload configurations, and this package's existing Editor regression suite. No live project scene/profile/settings or package pins are changed. Follow the Object Pooling `Documentation~/Validation.md` reproduction steps; the packages resolve the published God 0.20.0 Git source and matching Git candidate commits.
+
+## Release verification
+
+Git-installed Scene Loading 0.2.1 at 51f69d26f3b3682546a5dd22f28e95e0e6d568c1 was included in the fresh God 0.20.0 + Pooling 0.2.1 fixture: 179 Editor tests passed, none failed, one existing symbolic-link case was skipped for missing Windows privilege. All four reload configurations passed real readiness/unload behavior. Windows x64 Mono development/Low passed 61 probe checks; IL2CPP nondevelopment/High passed 60 functional checks with no allocation claim. Both builds had zero errors/warnings and both players exited 0. This record does not certify new native Editor visuals; this cooperation changes no Editor layout.
