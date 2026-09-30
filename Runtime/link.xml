@@ -2,5 +2,7 @@
   <assembly fullname="Geurts.GameForge.SceneLoading">
     <type fullname="Geurts.GameForge.SceneLoading.SceneLoadingBrick" preserve="all" />
     <type fullname="Geurts.GameForge.SceneLoading.SceneLoadingCommands" preserve="all" />
+    <type fullname="Geurts.GameForge.SceneLoading.SceneLoadAction" preserve="all" />
+    <type fullname="Geurts.GameForge.SceneLoading.SceneLoadingPresentationAsset" preserve="all" />
   </assembly>
 </linker>

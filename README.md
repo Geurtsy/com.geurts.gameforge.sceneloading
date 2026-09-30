@@ -2,7 +2,7 @@
 
 **Package:** com.geurts.gameforge.sceneloading
 
-**Version:** 0.3.0
+**Version:** 0.4.0
 
 **Target:** Unity 6000.6.3f1
 
@@ -19,6 +19,8 @@ Install or update God first, then install Scene Loading and Bootstrap through Ga
 The first two commits preserve the package history extracted from `Packages/com.geurts.gameforge.sceneloading` in the GeurtsGameForge implementation at `91015c9820e540b09ad2d3e52229e0631c40803b`. Package tests, documentation and samples are included. The integration project's validation tools and detailed evidence remain with that implementation; the verified results are summarized below.
 
 ## Begin here
+
+For a **later scene change from a menu button**, create a **Scene Load Action** asset and an optional **Loading Presentation** asset from **Create > Geurts Game Forge > Scene Loading**. The action selects its scene/group and operation; the presentation selects fade/custom effects, loading screen and input policy. In UI Foundations, add the Scene Load Action asset to a `UiAction`'s **Game callbacks**, select `SceneLoadAction.Invoke`, and assign that UiAction to the button's **Invoke Action** binding. No scene listener or code is needed. See the [step-by-step asset workflow](Documentation~/GettingStarted.md#load-another-scene-from-ui-foundations).
 
 Read [Getting Started](Documentation~/GettingStarted.md) for installation boundaries, authoring, exact runtime APIs, recovery, extensions and multiplayer adapter obligations. The [Custom Presentation sample](Samples~/Custom%20Presentation/README.md) contains a working UI particle-burst transition, a custom screen using the same real progress data, and a cancellable readiness demonstration.
 

@@ -99,7 +99,7 @@ namespace Geurts.GameForge.SceneLoading
             try { validation = Validate(snapshot); }
             catch (Exception exception) { return Task.FromResult(SceneLoadResult.Rejected("Scene validation failed: " + exception.Message)); }
             if (validation != null) return Task.FromResult(SceneLoadResult.Rejected(validation));
-            ScenePresentationSettings presentation = _settings.ResolvePresentation(snapshot.Destination.mainScenePath);
+            ScenePresentationSettings presentation = snapshot.Presentation ?? _settings.ResolvePresentation(snapshot.Destination.mainScenePath);
             validation = ValidatePresentation(presentation);
             if (snapshot.UsePresentation && validation != null) return Task.FromResult(SceneLoadResult.Rejected(validation));
             if (snapshot.UsePresentation && presentation.inputBlocking != SCENE_INPUT_BLOCKING.NONE && _inputBlocker == null)
@@ -372,8 +372,8 @@ namespace Geurts.GameForge.SceneLoading
             if (float.IsNaN(settings.fadeSeconds) || float.IsInfinity(settings.fadeSeconds) || settings.fadeSeconds < 0f
                 || float.IsNaN(settings.loadingScreenDelaySeconds) || float.IsInfinity(settings.loadingScreenDelaySeconds) || settings.loadingScreenDelaySeconds < 0f)
                 return "Transition duration and loading-screen delay must be finite, non-negative values.";
-            if (settings.transition == SCENE_TRANSITION.CUSTOM && string.IsNullOrWhiteSpace(settings.customTransitionResource)) return "Choose a custom transition Resources key or select a built-in transition.";
-            if (settings.inputBlocking == SCENE_INPUT_BLOCKING.CUSTOM && string.IsNullOrWhiteSpace(settings.customInputBlockerResource)) return "Choose a custom input hook Resources key or another input-blocking option.";
+            if (settings.transition == SCENE_TRANSITION.CUSTOM && !settings.TransitionAsset && string.IsNullOrWhiteSpace(settings.customTransitionResource)) return "Choose a custom transition asset or Resources key, or select a built-in transition.";
+            if (settings.inputBlocking == SCENE_INPUT_BLOCKING.CUSTOM && !settings.InputBlockerAsset && string.IsNullOrWhiteSpace(settings.customInputBlockerResource)) return "Choose a custom input hook asset or Resources key, or another input-blocking option.";
             return null;
         }
 

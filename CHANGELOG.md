@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — unreleased
+
+- Add Scene Load Action ScriptableObjects for replacement, additive and unload requests after startup. UI Foundations can invoke them through existing UiAction asset callbacks without a peer dependency or scene listener.
+- Add reusable Loading Presentation ScriptableObjects for fades, loading screens and gameplay input policy, with optional direct references to custom extension assets outside Resources.
+- Snapshot action scenes and complete presentation overrides per operation and retry. Preserve existing project defaults, main-scene overrides, silent background calls and per-operation extension ownership.
+- Document the Inspector workflow and the equivalent runtime calls for later scene changes.
+
 ## 0.3.0
 
 - Target Unity 6000.6.3f1, replace deprecated object search and scene root instance IDs with supported EntityId APIs, and retain Play journal safety.
