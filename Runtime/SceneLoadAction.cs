@@ -27,8 +27,8 @@ namespace Geurts.GameForge.SceneLoading
         private SceneLoadingPresentationAsset _presentation;
 
         private bool IsUnload => _mode == SCENE_LOAD_MODE.UNLOAD;
-        private static bool HasValidDestinationId(SceneDestination destination) => destination != null &&
-            !string.IsNullOrEmpty(destination.id) && Regex.IsMatch(destination.id, "^[a-z0-9]+(?:_[a-z0-9]+)*$");
+        private static bool HasValidDestinationId(SceneDestination value) => value != null &&
+            !string.IsNullOrEmpty(value.id) && Regex.IsMatch(value.id, "^[a-z0-9]+(?:_[a-z0-9]+)*$");
 
         /// <summary>Creates a detached request without starting work or mutating this asset.</summary>
         /// <returns>The action's scene and presentation snapshot.</returns>
