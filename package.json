@@ -1,9 +1,10 @@
 {
   "name": "com.geurts.gameforge.sceneloading",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "displayName": "Geurts Game Forge Scene Loading and Bootstrap",
   "description": "Persistent bootstrap, scene destinations, readiness, transitions and framework-independent shared-scene cooperation. Requires licensed Odin Inspector and Quantum Console.",
-  "unity": "6000.3",
+  "unity": "6000.6",
+  "unityRelease": "3f1",
   "repository": {
     "type": "git",
     "url": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git"

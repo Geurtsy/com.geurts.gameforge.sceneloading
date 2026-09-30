@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- Target Unity 6000.6.3f1, replace deprecated object search and scene root instance IDs with supported EntityId APIs, and retain Play journal safety.
+
 ## 0.2.1
 
 - Release optional pool preparation and coordinated scene unload against published God 0.20.0.

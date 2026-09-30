@@ -78,7 +78,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
                     {
                         original = scene.path, runtime = scene.path, logical = scene.path,
                         loaded = scene.isLoaded, active = scene == SceneManager.GetActiveScene(), dirty = scene.isDirty,
-                        rootIds = scene.isLoaded ? scene.GetRootGameObjects().Select(root => root.GetInstanceID()).ToArray() : Array.Empty<int>()
+                        rootIds = scene.isLoaded ? RootIds(scene) : Array.Empty<string>()
                     });
                 }
                 _plan = plan;
@@ -250,7 +250,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
                 Scene scene = SceneManager.GetSceneAt(index); SceneEntry entry = plan.scenes[index];
                 if (scene.path != entry.original || scene.isLoaded != entry.loaded || scene.isDirty != entry.dirty ||
                     (scene == SceneManager.GetActiveScene()) != entry.active ||
-                    (scene.isLoaded && !scene.GetRootGameObjects().Select(root => root.GetInstanceID()).SequenceEqual(entry.rootIds)))
+                    (scene.isLoaded && !RootIds(scene).SequenceEqual(entry.rootIds)))
                     throw new InvalidOperationException("The original scene setup changed while preparing Play. Entry was cancelled; original scenes remain open.");
             }
         }
@@ -274,6 +274,10 @@ namespace Geurts.GameForge.SceneLoading.Editor
                 parent = path;
             }
         }
+
+        private static string[] RootIds(Scene scene) => scene.GetRootGameObjects()
+            .Select(root => EntityId.ToULong(root.GetEntityId()).ToString("X16"))
+            .ToArray();
 
         private static void Cleanup(PlayPlan plan)
         {
@@ -375,7 +379,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
         {
             public string original, runtime, logical;
             public bool loaded, active, dirty;
-            public int[] rootIds;
+            public string[] rootIds;
         }
         [Serializable] private sealed class OwnedFile { public string path, hash, metaHash; }
         [Serializable] private sealed class OwnedFolder { public string path, guid, metaHash; }

@@ -2,9 +2,9 @@
 
 **Package:** com.geurts.gameforge.sceneloading
 
-**Version:** 0.2.1
+**Version:** 0.3.0
 
-**Target:** Unity 6.3 LTS (6000.3)
+**Target:** Unity 6000.6.3f1
 
 This reusable brick retains the bootstrap scene while replacing or adding gameplay scenes. It coordinates destination groups, local transitions and loading screens, scene readiness, gameplay input ownership, timeout/draining/recovery, and framework-independent shared-scene orchestration.
 

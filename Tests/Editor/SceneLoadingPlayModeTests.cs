@@ -343,7 +343,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             {
                 Scene scene = SceneManager.GetSceneAt(index);
                 return scene.handle + ":" + scene.path + ":" + scene.isLoaded + ":" + scene.isDirty + ":" + (scene == SceneManager.GetActiveScene()) + ":" +
-                    (scene.isLoaded ? string.Join(",", scene.GetRootGameObjects().Select(root => root.GetInstanceID())) : "");
+                    (scene.isLoaded ? string.Join(",", scene.GetRootGameObjects().Select(root => EntityId.ToULong(root.GetEntityId()).ToString("X16"))) : "");
             }).ToArray();
         }
 

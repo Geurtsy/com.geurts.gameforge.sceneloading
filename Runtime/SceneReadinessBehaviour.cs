@@ -23,7 +23,7 @@ namespace Geurts.GameForge.SceneLoading
         // One lifecycle scan also covers Enter Play Mode with both domain and scene reload disabled.
         internal static void RebindExisting()
         {
-            foreach (var behaviour in UnityEngine.Object.FindObjectsByType<SceneReadinessBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (var behaviour in UnityEngine.Object.FindObjectsByType<SceneReadinessBehaviour>(FindObjectsInactive.Include))
             {
                 if (!behaviour.isActiveAndEnabled) continue;
                 SceneLoadingRuntime.ServiceChanged -= behaviour.Register;
