@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Release optional pool preparation and coordinated scene unload against published God 0.20.0.
+
 ## 0.2.0 — unreleased
 
 - Await required God-contract pool declarations during readiness; unavailable, failed or cancelled work cannot report ready.
