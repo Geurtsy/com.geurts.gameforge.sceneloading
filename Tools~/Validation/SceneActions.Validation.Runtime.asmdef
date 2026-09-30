@@ -1,0 +1,5 @@
+{
+  "name": "SceneActions.Validation.Runtime",
+  "references": ["Geurts.GameForge.God", "Geurts.GameForge.SceneLoading", "Geurts.GameForge.UserInterface"],
+  "autoReferenced": true
+}

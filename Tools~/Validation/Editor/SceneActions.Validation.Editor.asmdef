@@ -1,0 +1,6 @@
+{
+  "name": "SceneActions.Validation.Editor",
+  "references": ["SceneActions.Validation.Runtime", "Geurts.GameForge.God", "Geurts.GameForge.SceneLoading", "Geurts.GameForge.UserInterface"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}
