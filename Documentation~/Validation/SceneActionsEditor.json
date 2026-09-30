@@ -1,0 +1,27 @@
+{
+    "unity": "6000.6.3f1",
+    "error": "",
+    "passed": true,
+    "checks": [
+        "Bootstrap starts alone: PASS",
+        "Persistent UI callback target survives native asset reload: PASS",
+        "UI action begins real presented load: PASS",
+        "Repeated click rejected while request is active: PASS",
+        "UI action loaded its native destination: PASS",
+        "Main scene becomes active: PASS",
+        "Bootstrap retained after replacement: PASS",
+        "Direct transition covers and reveals: PASS",
+        "Direct loading screen receives actual progress: PASS",
+        "Owned transition and screen released: PASS",
+        "Direct input hook releases its lease: PASS",
+        "Extension templates remain unchanged: PASS",
+        "Silent additive action succeeds: PASS",
+        "Additive retains existing gameplay: PASS",
+        "Silent action does not acquire effects or input: PASS",
+        "Silent unload action succeeds: PASS",
+        "Unload retains active main scene: PASS",
+        "Repeated presented replacement succeeds: PASS",
+        "Repeated effects have fresh owned instances: PASS",
+        "Asset configuration survives repeated operations: PASS"
+    ]
+}

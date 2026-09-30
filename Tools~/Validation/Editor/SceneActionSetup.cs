@@ -19,24 +19,6 @@ using UnityEngine.SceneManagement;
 public static class SceneActionSetup
 {
     static SceneActionSetup() { EditorApplication.playModeStateChanged += Changed; }
-    public static void GeneratePackageMetadata()
-    {
-        var project = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
-        if (!File.Exists(Path.Combine(project, "SCENE_ACTION_VALIDATION_ONLY.txt"))) throw new Exception("Isolated fixture marker required.");
-        var source = Path.GetFullPath(Argument("-actionSource"));
-        if (!File.Exists(Path.Combine(source, "package.json"))) throw new Exception("Owning source checkout required.");
-        Folder("Assets/_Generated/ScriptMetadata");
-        foreach (var relative in new[] { "Runtime/SceneLoadAction.cs", "Runtime/SceneLoadingPresentationAsset.cs", "Editor/SceneLoadActionEditor.cs", "Tests/Editor/SceneLoadingAssetTests.cs" })
-        {
-            var target = Path.Combine(source, relative + ".meta");
-            if (File.Exists(target)) continue;
-            var stub = "Assets/_Generated/ScriptMetadata/" + Path.GetFileName(relative);
-            File.WriteAllText(stub, "// Native MonoImporter metadata fixture.\r\n");
-            AssetDatabase.ImportAsset(stub, ImportAssetOptions.ForceSynchronousImport);
-            File.Copy(stub + ".meta", target);
-        }
-        EditorApplication.Exit(0);
-    }
     public static void RunEditor() { Prepare(); SessionState.SetBool("SceneActionValidation.Running", true); SessionState.SetBool("SceneActionValidation.Finished", false); EditorApplication.isPlaying = true; }
     private static void Changed(PlayModeStateChange state)
     {
@@ -94,7 +76,9 @@ public static class SceneActionSetup
         var action = Asset<SceneLoadAction>(name); var edit = new SerializedObject(action); var target = edit.FindProperty("_destination");
         target.FindPropertyRelative("id").stringValue = name.ToLowerInvariant(); target.FindPropertyRelative("mainScenePath").stringValue = SceneActionProbe.Root + "/" + scene + ".unity";
         var paths = target.FindPropertyRelative("scenePaths"); paths.arraySize = 1; paths.GetArrayElementAtIndex(0).stringValue = SceneActionProbe.Root + "/" + scene + ".unity";
-        edit.FindProperty("_mode").enumValueIndex = (int)mode; edit.FindProperty("_usePresentation").boolValue = presentation; edit.FindProperty("_presentation").objectReferenceValue = presentation;
+        edit.FindProperty("_mode").enumValueIndex = (int)mode;
+        edit.FindProperty("_setActiveScene").boolValue = mode == SCENE_LOAD_MODE.REPLACE_GAMEPLAY;
+        edit.FindProperty("_usePresentation").boolValue = presentation; edit.FindProperty("_presentation").objectReferenceValue = presentation;
         edit.ApplyModifiedPropertiesWithoutUndo(); return action;
     }
     private static T Asset<T>(string name) where T : ScriptableObject
