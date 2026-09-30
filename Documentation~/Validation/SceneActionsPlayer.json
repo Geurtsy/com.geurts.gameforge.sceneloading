@@ -4,6 +4,7 @@
     "passed": true,
     "checks": [
         "Bootstrap starts alone: PASS",
+        "Invalid authored action id is rejected before any scene change: PASS",
         "Persistent UI callback target survives native asset reload: PASS",
         "UI action begins real presented load: PASS",
         "Repeated click rejected while request is active: PASS",

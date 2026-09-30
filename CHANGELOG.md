@@ -1,11 +1,12 @@
 # Changelog
 
-## 0.4.0 — unreleased
+## 0.4.0
 
 - Add Scene Load Action ScriptableObjects for replacement, additive and unload requests after startup. UI Foundations can invoke them through existing UiAction asset callbacks without a peer dependency or scene listener.
 - Add reusable Loading Presentation ScriptableObjects for fades, loading screens and gameplay input policy, with optional direct references to custom extension assets outside Resources.
 - Snapshot action scenes and complete presentation overrides per operation and retry. Preserve existing project defaults, main-scene overrides, silent background calls and per-operation extension ownership.
 - Document the Inspector workflow and the equivalent runtime calls for later scene changes.
+- Validate newly authored action IDs as lower_snake_case without changing existing project destination IDs, and retain readable labels and reachable selectors in narrow/docked inspectors.
 
 ## 0.3.0
 

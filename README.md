@@ -40,7 +40,7 @@ The [Editor Play guide](Documentation~/GettingStarted.md#editor-play-and-unsaved
 
 ## Validation and remaining limits
 
-The [0.4.0 action/presentation validation record](Documentation~/SceneLoadActionsValidation.md) records 129 passing EditMode tests (one existing Windows symlink skip), 20/20 native Editor Play checks and 20/20 Windows IL2CPP High-stripping player checks. Actual asset-inspector visual review remains a publication gate for this candidate; the live consumer has not been updated.
+The [0.4.0 action/presentation validation record](Documentation~/SceneLoadActionsValidation.md) records 129 passing EditMode tests (one existing Windows symlink skip), 21/21 native Editor Play checks, 21/21 Windows IL2CPP High-stripping player checks and rendered normal/narrow/docked inspector review. Light skin, high display scaling and physical file-dialog/input interactions remain unverified. The live consumer has not been updated.
 
 Version 0.1.1 published the standalone package with God 0.10.0 support. Version 0.1.2 adds scene-filtered Odin file pickers to the existing path fields without changing their saved format or scene-loading behavior. The following runtime and preservation validation was performed on the 0.1.0 implementation before extraction; it is historical evidence, not a new runtime test run for 0.1.2.
 
