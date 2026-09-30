@@ -2,6 +2,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Text.RegularExpressions;
 using Geurts.GameForge.God;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -14,7 +15,9 @@ namespace Geurts.GameForge.SceneLoading
     {
         [SerializeField, BoxGroup("Scene change"), Tooltip("Replace gameplay, load extra scenes, or unload scenes. Bootstrap is always retained. Replacement unloads outgoing gameplay before loading missing destination scenes.")]
         private SCENE_LOAD_MODE _mode = SCENE_LOAD_MODE.REPLACE_GAMEPLAY;
-        [SerializeField, BoxGroup("Scene change"), InlineProperty(LabelWidth = 250), HideLabel, Tooltip("The scene or group for this action. Set a meaningful id, choose its .unity files and choose one main scene from that list. No duplicate entry in project Destinations is required.")]
+        [SerializeField, BoxGroup("Scene change"), InlineProperty(LabelWidth = 250), HideLabel,
+            ValidateInput(nameof(HasValidDestinationId), "Enter a destination id in lower_snake_case: lowercase letters/digits with single underscores."),
+            Tooltip("The scene or group for this action. Set a meaningful lower_snake_case id, choose its .unity files and choose one main scene from that list. No duplicate entry in project Destinations is required.")]
         private SceneDestination _destination = new SceneDestination();
         [SerializeField, BoxGroup("Scene change"), HideIf(nameof(IsUnload)), Tooltip("Make the designated main scene active after loading and readiness finish.")]
         private bool _setActiveScene = true;
@@ -24,6 +27,8 @@ namespace Geurts.GameForge.SceneLoading
         private SceneLoadingPresentationAsset _presentation;
 
         private bool IsUnload => _mode == SCENE_LOAD_MODE.UNLOAD;
+        private static bool HasValidDestinationId(SceneDestination destination) => destination != null &&
+            !string.IsNullOrEmpty(destination.id) && Regex.IsMatch(destination.id, "^[a-z0-9]+(?:_[a-z0-9]+)*$");
 
         /// <summary>Creates a detached request without starting work or mutating this asset.</summary>
         /// <returns>The action's scene and presentation snapshot.</returns>
@@ -37,6 +42,8 @@ namespace Geurts.GameForge.SceneLoading
         {
             if (!Application.isPlaying || !SceneLoadingRuntime.BootstrapReady || SceneLoadingRuntime.Service == null)
                 return Task.FromResult(SceneLoadResult.Rejected(SceneLoadingRuntime.Describe()));
+            if (!HasValidDestinationId(_destination))
+                return Task.FromResult(SceneLoadResult.Rejected("Enter a destination id in lower_snake_case: lowercase letters/digits with single underscores."));
             return SceneLoadingRuntime.Service.ExecuteAsync(CreateRequest(), cancellationToken);
         }
 

@@ -19,6 +19,7 @@ using UnityEngine.SceneManagement;
 public static class SceneActionSetup
 {
     static SceneActionSetup() { EditorApplication.playModeStateChanged += Changed; }
+    public static void ReviewInspectors() { Prepare(); SceneActionInspectorReview.Run(); }
     public static void RunEditor() { Prepare(); SessionState.SetBool("SceneActionValidation.Running", true); SessionState.SetBool("SceneActionValidation.Finished", false); EditorApplication.isPlaying = true; }
     private static void Changed(PlayModeStateChange state)
     {
@@ -54,6 +55,8 @@ public static class SceneActionSetup
         settings.FindPropertyRelative("inputBlocking").enumValueIndex = (int)SCENE_INPUT_BLOCKING.CUSTOM;
         edit.FindProperty("_transition").objectReferenceValue = transition; edit.FindProperty("_loadingScreen").objectReferenceValue = screen; edit.FindProperty("_inputBlocker").objectReferenceValue = input; edit.ApplyModifiedPropertiesWithoutUndo();
         var replace = Action("Replace", "A", SCENE_LOAD_MODE.REPLACE_GAMEPLAY, presentation);
+        var invalid = Action("InvalidId", "A", SCENE_LOAD_MODE.REPLACE_GAMEPLAY, presentation);
+        var invalidEdit = new SerializedObject(invalid); invalidEdit.FindProperty("_destination").FindPropertyRelative("id").stringValue = "invalid-id"; invalidEdit.ApplyModifiedPropertiesWithoutUndo();
         var additive = Action("Additive", "B", SCENE_LOAD_MODE.LOAD_ADDITIVE, null); var unload = Action("Unload", "B", SCENE_LOAD_MODE.UNLOAD, null);
         var ui = Asset<UiAction>("UiAction");
         var callbacks = (UnityEvent)typeof(UiAction).GetField("_onInvoke", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(ui);
@@ -66,6 +69,7 @@ public static class SceneActionSetup
         var probe = new GameObject("Scene Action Validation").AddComponent<SceneActionProbe>();
         probe.UiAction = AssetDatabase.LoadAssetAtPath<UiAction>(SceneActionProbe.Root + "/UiAction.asset"); probe.Replace = replace; probe.Additive = additive; probe.Unload = unload;
         probe.Presentation = presentation; probe.Transition = transition; probe.LoadingScreen = screen; probe.Input = input;
+        probe.InvalidId = invalid;
         EditorSceneManager.SaveScene(boot, SceneActionProbe.Root + "/Bootstrap.unity");
         var store = new BrickSettingsStore(Path.Combine(project, "ProjectSettings/GeurtsGameForge"));
         store.Save(SceneLoadingBrick.PackageId, new SceneLoadingSettings { bootstrapScenePath = SceneActionProbe.Root + "/Bootstrap.unity" }); store.SetEnabled(SceneLoadingBrick.PackageId, true);

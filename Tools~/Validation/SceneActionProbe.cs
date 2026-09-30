@@ -12,7 +12,7 @@ public sealed class SceneActionProbe : MonoBehaviour
 {
     public const string Root = "Assets/_Generated/SceneActionValidation";
     public UiAction UiAction;
-    public SceneLoadAction Replace, Additive, Unload;
+    public SceneLoadAction Replace, Additive, Unload, InvalidId;
     public SceneLoadingPresentationAsset Presentation;
     public ActionProbeTransition Transition;
     public ActionProbeScreen LoadingScreen;
@@ -36,6 +36,8 @@ public sealed class SceneActionProbe : MonoBehaviour
             await Awaitable.NextFrameAsync();
         }
         Check("Bootstrap starts alone", SceneManager.sceneCount == 1);
+        var invalid = await InvalidId.ExecuteAsync();
+        Check("Invalid authored action id is rejected before any scene change", !invalid.Succeeded && invalid.Error.Contains("lower_snake_case") && SceneManager.sceneCount == 1);
         Check("Persistent UI callback target survives native asset reload", UiAction && Replace && Presentation && Transition && LoadingScreen && Input);
         UiAction.Invoke();
         Check("UI action begins real presented load", SceneLoadingRuntime.Service.Busy);
