@@ -1,0 +1,18 @@
+{
+    "unity": "6000.6.3f1",
+    "hostSkin": "dark",
+    "pixelsPerPoint": 1.0,
+    "docked": true,
+    "captures": [
+        "Action-Normal-Top.png",
+        "Action-Normal-Bottom.png",
+        "Action-Narrow-Top.png",
+        "Action-Narrow-Bottom.png",
+        "Presentation-Normal-Top.png",
+        "Presentation-Normal-Bottom.png",
+        "Presentation-Narrow-Top.png",
+        "Presentation-Narrow-Bottom.png",
+        "Presentation-Docked.png",
+        "Action-InvalidId.png"
+    ]
+}

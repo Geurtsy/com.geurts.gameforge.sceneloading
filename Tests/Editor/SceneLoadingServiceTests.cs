@@ -404,6 +404,49 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That((await _service.LoadAdditiveAsync(First)).Succeeded, Is.True);
         }
 
+        [Test]
+        public async Task ExplicitPresentationOverridesProjectSettingsWithoutChangingThem()
+        {
+            var overrideSettings = new ScenePresentationSettings { fadeSeconds = 0.7f, loadingScreenEnabled = false };
+            var request = new SceneLoadRequest(SCENE_LOAD_MODE.REPLACE_GAMEPLAY, Destination("asset", First), true, true,
+                presentation: overrideSettings);
+            Assert.That((await _service.ExecuteAsync(request)).Succeeded, Is.True);
+            Assert.That(_presentation.LastSettings.fadeSeconds, Is.EqualTo(0.7f));
+            Assert.That(_settings.presentationDefaults.fadeSeconds, Is.Zero);
+            Assert.That(_presentation.Actions, Does.Contain("cover").And.Contain("reveal"));
+        }
+
+        [Test]
+        public async Task PresentationSnapshotAndRetryRetainAcceptedConfiguration()
+        {
+            var overrideSettings = new ScenePresentationSettings { fadeSeconds = 0.7f, loadingScreenEnabled = false };
+            bool fail = true;
+            _backend.BeforeLoad = (path, token) =>
+            {
+                overrideSettings.fadeSeconds = 9f;
+                overrideSettings.gameplayActionMaps.Clear();
+                return fail ? Task.FromException(new InvalidOperationException("fixture failure")) : Task.CompletedTask;
+            };
+            var request = new SceneLoadRequest(SCENE_LOAD_MODE.REPLACE_GAMEPLAY, Destination("asset", First), true, true,
+                presentation: overrideSettings);
+            Assert.That((await _service.ExecuteAsync(request)).Succeeded, Is.False);
+            await _service.WhenIdle;
+            fail = false;
+            Assert.That((await _service.RetryAsync()).Succeeded, Is.True);
+            Assert.That(_presentation.LastSettings.fadeSeconds, Is.EqualTo(0.7f));
+            Assert.That(_presentation.LastSettings.gameplayActionMaps, Is.EqualTo(new[] { "Gameplay" }));
+        }
+
+        [Test]
+        public async Task InvalidPresentationOverrideIsRejectedBeforeOutgoingScenesUnload()
+        {
+            var request = new SceneLoadRequest(SCENE_LOAD_MODE.REPLACE_GAMEPLAY, Destination("asset", First), true, true,
+                presentation: new ScenePresentationSettings { fadeSeconds = float.NaN });
+            Assert.That((await _service.ExecuteAsync(request)).Succeeded, Is.False);
+            Assert.That(_backend.Actions, Is.Empty);
+            Assert.That(_backend.IsLoaded(Old), Is.True);
+        }
+
         private static SceneDestination Destination(string id, params string[] paths)
             => new SceneDestination { id = id, scenePaths = new List<string>(paths), mainScenePath = paths[0] };
 
@@ -443,7 +486,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
         private sealed class Presentation : IScenePresentation
         {
             internal readonly List<string> Actions = new List<string>();
-            public Task CoverAsync(ScenePresentationSettings settings, CancellationToken token) { Actions.Add("cover"); return Task.CompletedTask; }
+            internal ScenePresentationSettings LastSettings;
+            public Task CoverAsync(ScenePresentationSettings settings, CancellationToken token) { LastSettings = settings; Actions.Add("cover"); return Task.CompletedTask; }
             public Task RevealAsync(ScenePresentationSettings settings, CancellationToken token) { Actions.Add("reveal"); return Task.CompletedTask; }
             public void ShowLoading(ScenePresentationSettings settings) => Actions.Add("show");
             public void UpdateProgress(SceneLoadProgress progress) { }

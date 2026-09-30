@@ -107,7 +107,7 @@ namespace Geurts.GameForge.SceneLoading
             var context = new SceneTransitionContext(_transition, settings);
             if (settings.transition == SCENE_TRANSITION.CUSTOM)
             {
-                var source = Resources.Load<SceneTransitionAsset>(settings.customTransitionResource);
+                var source = settings.TransitionAsset ? settings.TransitionAsset : Resources.Load<SceneTransitionAsset>(settings.customTransitionResource);
                 if (!source) throw new InvalidOperationException("Custom transition is missing. Select a SceneTransitionAsset in Resources: " + settings.customTransitionResource);
                 _customTransition = UnityEngine.Object.Instantiate(source);
                 await _customTransition.CoverAsync(context, cancellationToken);
@@ -134,9 +134,9 @@ namespace Geurts.GameForge.SceneLoading
             HideLoading();
             _loading.style.backgroundColor = settings.backdropColor;
             _loading.style.display = DisplayStyle.Flex;
-            if (!string.IsNullOrWhiteSpace(settings.customLoadingScreenResource))
+            if (settings.LoadingScreenAsset || !string.IsNullOrWhiteSpace(settings.customLoadingScreenResource))
             {
-                var source = Resources.Load<SceneLoadingScreenAsset>(settings.customLoadingScreenResource);
+                var source = settings.LoadingScreenAsset ? settings.LoadingScreenAsset : Resources.Load<SceneLoadingScreenAsset>(settings.customLoadingScreenResource);
                 if (!source) throw new InvalidOperationException("Custom loading screen is missing. Select a SceneLoadingScreenAsset in Resources: " + settings.customLoadingScreenResource);
                 _customScreen = UnityEngine.Object.Instantiate(source);
                 var view = _customScreen.CreateView(settings);

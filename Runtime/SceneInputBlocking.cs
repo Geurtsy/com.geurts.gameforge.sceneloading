@@ -17,7 +17,7 @@ namespace Geurts.GameForge.SceneLoading
             if (settings.inputBlocking == SCENE_INPUT_BLOCKING.NONE) return new ForgeRegistration(() => { });
             if (settings.inputBlocking == SCENE_INPUT_BLOCKING.CUSTOM)
             {
-                var source = Resources.Load<SceneInputBlockerAsset>(settings.customInputBlockerResource);
+                var source = settings.InputBlockerAsset ? settings.InputBlockerAsset : Resources.Load<SceneInputBlockerAsset>(settings.customInputBlockerResource);
                 if (!source) throw new InvalidOperationException("Custom input blocker is missing. Select a SceneInputBlockerAsset in Resources: " + settings.customInputBlockerResource);
                 var instance = UnityEngine.Object.Instantiate(source);
                 try

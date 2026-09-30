@@ -2,7 +2,7 @@
 
 **Package:** com.geurts.gameforge.sceneloading
 
-**Version:** 0.3.0
+**Version:** 0.4.0
 
 **Target:** Unity 6000.6.3f1
 
@@ -19,6 +19,8 @@ Install or update God first, then install Scene Loading and Bootstrap through Ga
 The first two commits preserve the package history extracted from `Packages/com.geurts.gameforge.sceneloading` in the GeurtsGameForge implementation at `91015c9820e540b09ad2d3e52229e0631c40803b`. Package tests, documentation and samples are included. The integration project's validation tools and detailed evidence remain with that implementation; the verified results are summarized below.
 
 ## Begin here
+
+For a **later scene change from a menu button**, create a **Scene Load Action** asset and an optional **Loading Presentation** asset from **Create > Geurts Game Forge > Scene Loading**. The action selects its scene/group and operation; the presentation selects fade/custom effects, loading screen and input policy. In UI Foundations, add the Scene Load Action asset to a `UiAction`'s **Game callbacks**, select `SceneLoadAction.Invoke`, and assign that UiAction to the button's **Invoke Action** binding. No scene listener or code is needed. See the [step-by-step asset workflow](Documentation~/GettingStarted.md#load-another-scene-from-ui-foundations).
 
 Read [Getting Started](Documentation~/GettingStarted.md) for installation boundaries, authoring, exact runtime APIs, recovery, extensions and multiplayer adapter obligations. The [Custom Presentation sample](Samples~/Custom%20Presentation/README.md) contains a working UI particle-burst transition, a custom screen using the same real progress data, and a cancellable readiness demonstration.
 
@@ -37,6 +39,8 @@ With the brick enabled, Editor Play enters bootstrap first, waits for its readin
 The [Editor Play guide](Documentation~/GettingStarted.md#editor-play-and-unsaved-work) explains temporary scene identity, path mapping, cross-scene reference rejection and preservation of modified generated copies.
 
 ## Validation and remaining limits
+
+The [0.4.0 action/presentation validation record](Documentation~/SceneLoadActionsValidation.md) records 129 passing EditMode tests (one existing Windows symlink skip), 21/21 native Editor Play checks, 21/21 Windows IL2CPP High-stripping player checks and rendered normal/narrow/docked inspector review. Light skin, high display scaling and physical file-dialog/input interactions remain unverified. The live consumer has not been updated.
 
 Version 0.1.1 published the standalone package with God 0.10.0 support. Version 0.1.2 adds scene-filtered Odin file pickers to the existing path fields without changing their saved format or scene-loading behavior. The following runtime and preservation validation was performed on the 0.1.0 implementation before extraction; it is historical evidence, not a new runtime test run for 0.1.2.
 

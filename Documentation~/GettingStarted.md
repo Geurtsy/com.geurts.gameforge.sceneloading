@@ -1,19 +1,19 @@
 # Scene Loading and Bootstrap: Getting Started
 
-**Version 0.1.4**
+**Version 0.4.0**
 
 This guide describes package-specific implementation. It does not replace the authoritative Geurts documentation or define game-specific destinations, menus, saves or networking choices.
 
 ## Dependencies and installation boundary
 
-Use Unity 6.3 LTS. Development checks for this change use Unity 6000.3.24f1. Install licensed Odin Inspector and Quantum Console separately; their assets are not redistributed with this package.
+Use Unity 6000.6.3f1. Install licensed Odin Inspector and Quantum Console separately; their assets are not redistributed with this package.
 
-The manifest requires com.geurts.gameforge.god 0.14.0 and com.unity.inputsystem 1.20.0. God supplies shared Editor window sizing, scene cooperation and input-suspension contracts; an earlier God package does not satisfy these APIs. Install or update God first, then refresh its catalogue and install Scene Loading and Bootstrap.
+The manifest requires com.geurts.gameforge.god 0.22.0 and com.unity.inputsystem 1.20.0. God supplies shared Editor window sizing, scene cooperation and input-suspension contracts. Install or update God first, then refresh its catalogue and install Scene Loading and Bootstrap.
 
 For manual installation, use Unity Package Manager's **Install package from Git URL** in this order:
 
-1. `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.14.0`
-2. `https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#v0.1.4`
+1. `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.23.0`
+2. `https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#v0.4.0` (after publication; a candidate branch is not a release)
 
 Both packages are at their repository roots and need no `?path=` suffix. The repositories are private; the machine running Unity needs authenticated GitHub access. Keep the existing God settings when updating: replace its package source through Package Manager without removing God first. Verify the resolved versions and compilation before configuring scenes. Updating the catalogue alone does not perform these installations.
 
@@ -59,6 +59,22 @@ Both helpers pass through unmapped paths and are unchanged outside an active Edi
 
 The production handler passed all 39 preservation cases on Unity 6000.3.24f1: 32 repeated sessions covering all four Enter Play Mode reload combinations and absent/open/dirty/active bootstrap states, four bootstrap-only cases, disabled behavior, canceled entry and stopping during bootstrap readiness. Assertions verified strict bootstrap-first/readiness ordering, original file hashes and timestamps, unsaved roots/values/references, active-scene intent, exact Edit Mode loaded/unloaded layout, and cleanup of generated copies, the journal and session state. Each mixed fixture included one untitled scene, a dirty saved scene, a clean scene and an unloaded entry. Multiple simultaneous untitled scenes were not tested because the selected native authoring APIs rejected constructing that setup.
 
+## Load another scene from UI Foundations
+
+Bootstrap configuration controls startup. Later scene changes use the same loader, transitions, loading screens, readiness and recovery through an explicit action or API call.
+
+1. In the Project window choose **Create > Geurts Game Forge > Scene Loading > Loading Presentation**. Configure **Transition** (None, Fade or Custom), fade duration, **Loading Screen** enabled/delay, colors, placement and gameplay input policy. For custom effects, drag the transition/screen/input ScriptableObjects into the asset-reference fields. Direct references need no Resources folder and take precedence over legacy Resources keys.
+2. Choose **Create > Geurts Game Forge > Scene Loading > Scene Load Action**. Name it for the button's purpose, such as `LoadGameplay`. Choose **Replace Gameplay** for a normal scene change. Enter a destination id such as `load_gameplay`, choose its `.unity` scene paths, and choose one main scene from that list. A single scene needs that same path as its main scene. Keep bootstrap out of the list. This action owns its destination; you do not also need to add it to project Destinations.
+3. Enable **Use Presentation**, and drag the Loading Presentation asset into **Presentation**. An empty Presentation field selects the main scene's existing project override, then project defaults. A selected asset replaces the complete presentation, without changing saved project settings. Reuse one presentation on any number of actions, or choose different ones per button.
+4. Create or select a UI Foundations **Action** (`UiAction`) asset. In **Game callbacks**, add a persistent callback, drag the Scene Load Action asset into its target, and select **SceneLoadAction > Invoke()**. Assets cannot retain scene-object callbacks; this target is an asset and needs no `UiActionListener`.
+5. In the UI Foundations Screen asset, set the button's operation to **Invoke Action** and assign that UiAction as **Game Action**. Include the target scenes in the selected Windows Build Profile, then enter Play through bootstrap. Pressing the button covers outgoing gameplay, unloads it, loads the destination, waits for its readiness, and reveals it. The loading screen follows the authored enabled/delay settings.
+
+Use **Load Additive** to keep current gameplay and add the selected scenes. **Unload** removes the selected scenes. Turn **Use Presentation** off for a silent background operation. Active-scene changes apply only to load modes. Repeated clicks during a load are rejected with the existing actionable busy explanation; actions do not create a competing queue. Calls before bootstrap is ready, with the brick stopped, or outside Play report a rejection and perform no scene change.
+
+Actions and profiles remain configuration. Each request copies scenes and presentation values; custom extension templates are instantiated for the operation and released on success, failure or stop. Retry retains the accepted configuration. UI Foundations is optional and has no new dependency on Scene Loading; the same `Invoke()` method works with other UnityEvents. Scripts can await `action.ExecuteAsync(cancellationToken)` and inspect its `SceneLoadResult`.
+
+These are local scene operations. Multiplayer shared-scene authority still uses the selected networking adapter and the shared request API.
+
 ## Runtime calls
 
 All scene APIs run on Unity's main thread. Wait for SceneLoadingRuntime.BootstrapReady before requesting gameplay changes. SceneLoadingRuntime.Describe() provides an actionable lifecycle/status explanation.
@@ -75,6 +91,8 @@ The main entry points are:
 | SceneLoadingRuntime.Service.ReturnToSafeDestinationAsync(cancellationToken) | Request the configured safe destination. |
 
 Each task returns SceneLoadResult. Inspect Succeeded and Error; a rejected request may have no Failure object because it never began. Overlapping operations are rejected, not silently queued. The running request owns its presentation and input lease.
+
+For a configured destination, `await SceneLoadingRuntime.LoadDestinationAsync("gameplay")` uses the destination main scene's presentation override or project defaults. To show effects on an additive call, use `await SceneLoadingRuntime.LoadAdditiveAsync("Assets/_Project/Scenes/Gameplay/Additional.unity", withPresentation: true)`. The default additive/unload call is silent. Asset actions use this same service; they do not bypass bootstrap, validation, readiness or entry policy. Advanced requests can pass a complete `presentation:` settings snapshot to `SceneLoadRequest`; omission retains existing project resolution.
 
 Replacement keeps destination scenes already present, unloads other gameplay scenes first, then loads missing destinations additively. Bootstrap is never removed by the service. This intentionally trades continuity of outgoing gameplay for lower peak memory; there is no rollback copy of the outgoing world.
 

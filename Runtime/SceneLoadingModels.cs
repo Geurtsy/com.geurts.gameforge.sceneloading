@@ -86,6 +86,12 @@ namespace Geurts.GameForge.SceneLoading
     [Serializable]
     public sealed class ScenePresentationSettings
     {
+        /// <summary>Optional directly referenced template, used instead of the Resources key. Not part of God's JSON settings.</summary>
+        public SceneTransitionAsset TransitionAsset { get; internal set; }
+        /// <summary>Optional directly referenced screen template. Instances remain operation-owned.</summary>
+        public SceneLoadingScreenAsset LoadingScreenAsset { get; internal set; }
+        /// <summary>Optional directly referenced input template. Instances remain operation-owned.</summary>
+        public SceneInputBlockerAsset InputBlockerAsset { get; internal set; }
         [BoxGroup("Transition"), Tooltip("A built-in fade, no effect, or a developer-provided transition.")]
         public SCENE_TRANSITION transition = SCENE_TRANSITION.FADE;
         [BoxGroup("Transition"), ShowIf("transition", SCENE_TRANSITION.CUSTOM), Tooltip("Resources key for a custom SceneTransitionAsset.")]
@@ -129,10 +135,12 @@ namespace Geurts.GameForge.SceneLoading
         public bool SetActiveScene { get; }
         public Func<CancellationToken, Task> ReadyBarrier { get; }
         public bool AllowRetry { get; }
+        /// <summary>Complete optional presentation override, copied when the service accepts this request.</summary>
+        public ScenePresentationSettings Presentation { get; }
 
         /// <summary>Creates an immutable request snapshot. Destination data is copied on service acceptance.</summary>
         public SceneLoadRequest(SCENE_LOAD_MODE mode, SceneDestination destination, bool usePresentation = false, bool setActiveScene = false,
-            Func<CancellationToken, Task> readyBarrier = null, bool allowRetry = true)
+            Func<CancellationToken, Task> readyBarrier = null, bool allowRetry = true, ScenePresentationSettings presentation = null)
         {
             Mode = mode;
             Destination = destination;
@@ -140,9 +148,10 @@ namespace Geurts.GameForge.SceneLoading
             SetActiveScene = setActiveScene;
             ReadyBarrier = readyBarrier;
             AllowRetry = allowRetry;
+            Presentation = presentation;
         }
 
-        internal SceneLoadRequest Copy() => new SceneLoadRequest(Mode, Destination?.Copy(), UsePresentation, SetActiveScene, ReadyBarrier, AllowRetry);
+        internal SceneLoadRequest Copy() => new SceneLoadRequest(Mode, Destination?.Copy(), UsePresentation, SetActiveScene, ReadyBarrier, AllowRetry, Presentation?.Copy());
     }
 
     /// <summary>Truthful stage data. Fraction measures the current backend operation only, never setup or total time.</summary>
