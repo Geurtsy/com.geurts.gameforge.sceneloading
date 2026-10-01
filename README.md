@@ -2,7 +2,7 @@
 
 **Package:** com.geurts.gameforge.sceneloading
 
-**Version:** 0.4.0
+**Version:** 0.4.2
 
 **Target:** Unity 6000.6.3f1
 
