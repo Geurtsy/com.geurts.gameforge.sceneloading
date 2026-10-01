@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.4.1] - 2026-10-01
+
+- Adopt Commandments guidance names and canonical links; preserve package/API identities, Unity metadata GUIDs and existing consumer content.
+
 ## 0.4.0
 
 - Add Scene Load Action ScriptableObjects for replacement, additive and unload requests after startup. UI Foundations can invoke them through existing UiAction asset callbacks without a peer dependency or scene listener.
