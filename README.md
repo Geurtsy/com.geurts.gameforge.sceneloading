@@ -2,13 +2,13 @@
 
 **Package:** com.geurts.gameforge.sceneloading
 
-**Version:** 0.5.0
+**Version:** 0.6.0
 
 **Target:** Unity 6000.6.3f1
 
 This reusable brick retains the bootstrap scene while replacing or adding gameplay scenes. It coordinates destination groups, local transitions and loading screens, scene readiness, gameplay input ownership, timeout/draining/recovery, and framework-independent shared-scene orchestration.
 
-God owns discovery, lifecycle, settings and optional cooperation contracts. This package requires **God 0.31.0 or later** for ordinary bootstrap-owned hosts alongside shared Editor sizing, scene cooperation and input ownership. Odin Inspector and Quantum Console must be installed separately through their licensed distributions. Input System 1.20.0 is declared in the package manifest. Diagnostics is optional: logging uses God's ForgeLog facade and its Unity fallback.
+God owns discovery, lifecycle, settings and optional cooperation contracts. This package requires **God 0.33.0 or later** for cached authoring findings and nested collapsible sections alongside ordinary bootstrap-owned hosts, shared Editor sizing, scene cooperation and input ownership. Odin Inspector and Quantum Console must be installed separately through their licensed distributions. Input System 1.20.0 is declared in the package manifest. Diagnostics is optional: logging uses God's ForgeLog facade and its Unity fallback.
 
 The runtime host now remains in the ordinary loaded bootstrap scene. Start from the configured retained bootstrap with an enabled Forge Bootstrap; the active content scene never becomes the owner of application-wide work. Stop still drains already-started native operations before releasing its root. Existing scene/catalogue identities are preserved. Isolated native Editor and Windows Mono/IL2CPP integration checks passed; see [the scoped validation report](Documentation~/BootstrapOwnershipValidation.md) for exact evidence and remaining acceptance.
 
@@ -27,6 +27,10 @@ For a **later scene change from a menu button**, create a **Scene Load Action** 
 Read [Getting Started](Documentation~/GettingStarted.md) for installation boundaries, authoring, exact runtime APIs, recovery, extensions and multiplayer adapter obligations. The [Custom Presentation sample](Samples~/Custom%20Presentation/README.md) contains a working UI particle-burst transition, a custom screen using the same real progress data, and a cancellable readiness demonstration.
 
 Open **Tools > Geurts Game Forge > Scene Loading and Bootstrap** to author retained settings and validate the bootstrap and selected Build Profile. The window does not automatically rewrite scenes or profiles. A destination contains one or more scene paths and exactly one designated main scene; that main scene selects the active scene and presentation override.
+
+Settings, actions and presentations use boxed collapsible sections. Their closed headers show the highest applicable finding with severity text and an icon; expanding shows the selected object's field and correction. Checks run against actual selected values, scenes, resources, saved project defaults and the active Build Profile, and refresh after edits, Undo, selection and relevant context changes. Save, Reload, Validate and operation results stay outside collapsed settings. Ordinary invalid drafts explain the issue inline without adding Console entries. Custom extension behavior remains explicitly **Not checked** until the game supplies its own validation.
+
+New action and presentation assets suggest `DATA_SceneLoading_SceneLoadAction` and `DATA_SceneLoading_LoadingPresentation`. Existing filenames, GUIDs, serialized fields and destination identifiers remain supported. See [the authoring validation record](Documentation~/AuthoringValidation.md) for scoped evidence and remaining acceptance.
 
 New windows prefer 1000 × 760, reduced to fit the main Unity Editor where space permits, subject to a 560 × 440 minimum. Already-open windows keep their size, docking and authoring drafts; windows remain resizable.
 

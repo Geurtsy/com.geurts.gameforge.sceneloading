@@ -1,6 +1,6 @@
 # Scene Loading and Bootstrap: Getting Started
 
-**Version 0.5.0**
+**Version 0.6.0**
 
 This guide describes package-specific implementation. It does not replace the authoritative Geurts documentation or define game-specific destinations, menus, saves or networking choices.
 
@@ -8,12 +8,12 @@ This guide describes package-specific implementation. It does not replace the au
 
 Use Unity 6000.6.3f1. Install licensed Odin Inspector and Quantum Console separately; their assets are not redistributed with this package.
 
-The manifest requires com.geurts.gameforge.god 0.31.0 and com.unity.inputsystem 1.20.0. God supplies shared Editor window sizing, scene cooperation and input-suspension contracts. Install or update God first, then refresh its catalogue and install Scene Loading and Bootstrap.
+The manifest requires com.geurts.gameforge.god 0.33.0 and com.unity.inputsystem 1.20.0. God supplies shared authoring validation and collapsible sections, Editor window sizing, scene cooperation and input-suspension contracts. Install or update God first, then refresh its catalogue and install Scene Loading and Bootstrap.
 
 For manual installation, use Unity Package Manager's **Install package from Git URL** in this order:
 
-1. `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.31.0`
-2. `https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#v0.5.0`
+1. `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.33.0`
+2. `https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#v0.6.0`
 
 Both packages are at their repository roots and need no `?path=` suffix. The repositories are private; the machine running Unity needs authenticated GitHub access. Keep the existing God settings when updating: replace its package source through Package Manager without removing God first. Verify the resolved versions and compilation before configuring scenes. Updating the catalogue alone does not perform these installations.
 
@@ -29,6 +29,10 @@ Diagnostics is not a package dependency. The same ForgeLog calls route through a
 6. Save settings and run **Validate setup**. Enable bootstrap first and all required destination scenes in the selected Build Profile yourself when validation identifies missing entries. Validation does not modify profiles or scenes.
 
 God's per-brick JSON store owns settings at ProjectSettings/GeurtsGameForge/com.geurts.gameforge.sceneloading.json. God exports project defaults for players; player overrides use God's normal persistent settings location. Editor authoring changes apply on the next Play session. Disabling retains the package settings and stops its functionality.
+
+Read each closed section's severity text and icon before expanding its boxed controls. The window checks its retained draft, while action and presentation inspectors check every selected asset. Findings identify the owner and field, including missing scene assets, bootstrap destinations, invalid numeric values and required custom resources. Project defaults and the current Build Profile are context for these checks; a successful draft Save still requires explicit Build Profile preparation before a build. Routine invalid input stays inline. Unexpected failures use ForgeLog and show **Unavailable** or an operational error, rather than claiming clear validation.
+
+Save, Reload, Validate and their results remain reachable when settings are collapsed. Closing a window or reloading scripts retains its unsaved draft for this Editor session; quitting Unity still requires Save. Saved settings changed elsewhere invalidate findings and show a warning while preserving the current draft. Reload explicitly replaces the draft after its existing consent prompt. Neither validation nor ordinary redraw creates assets, rewrites scenes, changes Build Profiles or saves settings.
 
 God's ForgeBootstrap first offers startup to the optional IForgeSceneStartup capability. A running Scene Loading provider claims its configured bootstrap and performs setup/startup exactly once. With the brick absent, disabled or stopped, God retains its existing configured initial-scene behavior. This package does not start another God registry, console or diagnostics service.
 
@@ -64,7 +68,7 @@ The production handler passed all 39 preservation cases on Unity 6000.3.24f1: 32
 Bootstrap configuration controls startup. Later scene changes use the same loader, transitions, loading screens, readiness and recovery through an explicit action or API call.
 
 1. In the Project window choose **Create > Geurts Game Forge > Scene Loading > Loading Presentation**. Configure **Transition** (None, Fade or Custom), fade duration, **Loading Screen** enabled/delay, colors, placement and gameplay input policy. For custom effects, drag the transition/screen/input ScriptableObjects into the asset-reference fields. Direct references need no Resources folder and take precedence over legacy Resources keys.
-2. Choose **Create > Geurts Game Forge > Scene Loading > Scene Load Action**. Name it for the button's purpose, such as `LoadGameplay`. Choose **Replace Gameplay** for a normal scene change. Enter a destination id such as `load_gameplay`, choose its `.unity` scene paths, and choose one main scene from that list. A single scene needs that same path as its main scene. Keep bootstrap out of the list. This action owns its destination; you do not also need to add it to project Destinations.
+2. Choose **Create > Geurts Game Forge > Scene Loading > Scene Load Action**. Name it for the button's purpose, such as `DATA_SceneLoading_LoadGameplay`; the default suggestion is `DATA_SceneLoading_SceneLoadAction`. Presentation assets suggest `DATA_SceneLoading_LoadingPresentation`. Choose **Replace Gameplay** for a normal scene change. Enter a destination id such as `load_gameplay`, choose its `.unity` scene paths, and choose one main scene from that list. A single scene needs that same path as its main scene. Keep bootstrap out of the list. This action owns its destination; you do not also need to add it to project Destinations. Existing filenames, GUIDs and identifiers are preserved; legacy project destination identifiers receive naming advice without being rewritten or invalidated solely for naming.
 3. Enable **Use Presentation**, and drag the Loading Presentation asset into **Presentation**. An empty Presentation field selects the main scene's existing project override, then project defaults. A selected asset replaces the complete presentation, without changing saved project settings. Reuse one presentation on any number of actions, or choose different ones per button.
 4. Create or select a UI Foundations **Action** (`UiAction`) asset. In **Game callbacks**, add a persistent callback, drag the Scene Load Action asset into its target, and select **SceneLoadAction > Invoke()**. Assets cannot retain scene-object callbacks; this target is an asset and needs no `UiActionListener`.
 5. In the UI Foundations Screen asset, set the button's operation to **Invoke Action** and assign that UiAction as **Game Action**. Include the target scenes in the selected Windows Build Profile, then enter Play through bootstrap. Pressing the button covers outgoing gameplay, unloads it, loads the destination, waits for its readiness, and reveals it. The loading screen follows the authored enabled/delay settings.
@@ -156,4 +160,4 @@ Record the final Unity patch, dependency versions and actual checks used. Requir
 
 The Editor suite completed 139 cases: 138 passed and one symbolic-link case was skipped for Windows error 1314. The updated handler passed 24 Editor runtime checks. A non-development Windows IL2CPP build with High stripping completed with zero errors or warnings, and the player passed 24 checks. The sample's 24 creation/Undo/Redo checks were also rechecked successfully. These results complement the preservation matrix above; they do not prove every display environment or concrete multiplayer integration.
 
-The released package is available from its standalone Git repository and requires God 0.31.0 or later. Catalogue publication does not upgrade an existing Unity project automatically. Concrete networking adapters and end-to-end multiplayer validation remain deferred until the game selects its networking framework.
+The released package is available from its standalone Git repository and requires God 0.33.0 or later. Catalogue publication does not upgrade an existing Unity project automatically. Concrete networking adapters and end-to-end multiplayer validation remain deferred until the game selects its networking framework. See [Authoring Validation](AuthoringValidation.md) for current automated evidence and the remaining physical/rendered acceptance.

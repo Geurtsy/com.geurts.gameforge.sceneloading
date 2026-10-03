@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- Share read-only destination and presentation rules between runtime admission, authoring, Save and build validation; retain runtime first-failure sequencing and protected-session policy.
+- Add per-selected-object cached findings, severity text/icons before opening boxed collapsible sections, and actual scene/resource/Build Profile context. Refresh relevant edits, Undo, selection and saved-context changes; dispose owner subscriptions with each view.
+- Preserve the window's draft/session, explicit Save/Reload consent and embedded navigation. Keep operation status and actions reachable when settings are collapsed; explain routine invalid drafts inline.
+- Require God 0.33.0 and use compliant filenames for newly created action/presentation assets. Preserve existing asset GUIDs, identifiers and APIs. Scoped validation and remaining acceptance are recorded separately.
+
 ## 0.5.0
 
 - Own the runtime host in the ordinary retained bootstrap scene through God 0.31.0, independent of active content. Keep native operation draining and existing authored scene/catalogue identities.
