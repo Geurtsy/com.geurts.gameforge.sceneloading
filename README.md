@@ -10,7 +10,7 @@ This reusable brick retains the bootstrap scene while replacing or adding gamepl
 
 God owns discovery, lifecycle, settings and optional cooperation contracts. This package requires **God 0.31.0 or later** for ordinary bootstrap-owned hosts alongside shared Editor sizing, scene cooperation and input ownership. Odin Inspector and Quantum Console must be installed separately through their licensed distributions. Input System 1.20.0 is declared in the package manifest. Diagnostics is optional: logging uses God's ForgeLog facade and its Unity fallback.
 
-The runtime host now remains in the ordinary loaded bootstrap scene. Start from the configured retained bootstrap with an enabled Forge Bootstrap; the active content scene never becomes the owner of application-wide work. Stop still drains already-started native operations before releasing its root. Existing scene/catalogue identities are preserved. This candidate is under isolated validation.
+The runtime host now remains in the ordinary loaded bootstrap scene. Start from the configured retained bootstrap with an enabled Forge Bootstrap; the active content scene never becomes the owner of application-wide work. Stop still drains already-started native operations before releasing its root. Existing scene/catalogue identities are preserved. Isolated native Editor and Windows Mono/IL2CPP integration checks passed; see [the scoped validation report](Documentation~/BootstrapOwnershipValidation.md) for exact evidence and remaining acceptance.
 
 ## Standalone source repository
 
