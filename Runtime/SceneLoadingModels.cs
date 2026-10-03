@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Sirenix.OdinInspector;
+using Geurts.GameForge.God;
 using UnityEngine;
 
 namespace Geurts.GameForge.SceneLoading
@@ -18,19 +19,19 @@ namespace Geurts.GameForge.SceneLoading
     [Serializable]
     public sealed class SceneLoadingSettings
     {
-        [BoxGroup("Bootstrap"), FilePath(Extensions = "unity", AbsolutePath = false, UseBackslashes = false, IncludeFileExtension = true), Tooltip("Choose the persistent bootstrap scene (.unity). It is never unloaded by this service.")]
+        [ForgeSection("Bootstrap"), BoxGroup("Bootstrap/Values", false), FilePath(Extensions = "unity", AbsolutePath = false, UseBackslashes = false, IncludeFileExtension = true), Tooltip("Choose the persistent bootstrap scene (.unity). It is never unloaded by this service.")]
         public string bootstrapScenePath = "Assets/_Project/Scenes/Boot/SCN_BigBang.unity";
-        [BoxGroup("Bootstrap"), Tooltip("Destination loaded after bootstrap in a built player. Empty keeps bootstrap only.")]
+        [ForgeSection("Bootstrap"), BoxGroup("Bootstrap/Values", false), Tooltip("Destination loaded after bootstrap in a built player. Empty keeps bootstrap only.")]
         public string startingDestinationId = "";
-        [BoxGroup("Recovery"), Tooltip("Destination offered by the failure screen. Empty disables this recovery action.")]
+        [ForgeSection("Recovery"), BoxGroup("Recovery/Values", false), Tooltip("Destination offered by the failure screen. Empty disables this recovery action.")]
         public string safeDestinationId = "";
-        [BoxGroup("Recovery"), MinValue(0.1), MaxValue(86400), Tooltip("Maximum seconds for the whole operation, up to 24 hours. Unity work already started must still finish before retry.")]
+        [ForgeSection("Recovery"), BoxGroup("Recovery/Values", false), MinValue(0.1), MaxValue(86400), Tooltip("Maximum seconds for the whole operation, up to 24 hours. Unity work already started must still finish before retry.")]
         public float operationTimeoutSeconds = 45f;
-        [BoxGroup("Presentation"), InlineProperty, HideLabel, Tooltip("Defaults used unless the destination's main scene has an override.")]
+        [ForgeSection("Presentation"), BoxGroup("Presentation/Values", false), InlineProperty, HideLabel, Tooltip("Defaults used unless the destination's main scene has an override.")]
         public ScenePresentationSettings presentationDefaults = new ScenePresentationSettings();
-        [BoxGroup("Destinations"), Tooltip("Named single scenes or scene groups. Each group has one main scene included in its paths.")]
+        [ForgeSection("Destinations"), BoxGroup("Destinations/Values", false), Tooltip("Named single scenes or scene groups. Each group has one main scene included in its paths.")]
         public List<SceneDestination> destinations = new List<SceneDestination>();
-        [BoxGroup("Presentation"), Tooltip("One override per scene path. A group selects the override of its designated main scene.")]
+        [ForgeSection("Presentation"), BoxGroup("Presentation/Values", false), Tooltip("One override per scene path. A group selects the override of its designated main scene.")]
         public List<ScenePresentationOverride> sceneOverrides = new List<ScenePresentationOverride>();
 
         /// <summary>Finds the named destination without creating or changing settings.</summary>
@@ -92,29 +93,29 @@ namespace Geurts.GameForge.SceneLoading
         public SceneLoadingScreenAsset LoadingScreenAsset { get; internal set; }
         /// <summary>Optional directly referenced input template. Instances remain operation-owned.</summary>
         public SceneInputBlockerAsset InputBlockerAsset { get; internal set; }
-        [BoxGroup("Transition"), Tooltip("A built-in fade, no effect, or a developer-provided transition.")]
+        [ForgeSection("Transition"), BoxGroup("Transition/Values", false), Tooltip("A built-in fade, no effect, or a developer-provided transition.")]
         public SCENE_TRANSITION transition = SCENE_TRANSITION.FADE;
-        [BoxGroup("Transition"), ShowIf("transition", SCENE_TRANSITION.CUSTOM), Tooltip("Resources key for a custom SceneTransitionAsset.")]
+        [ForgeSection("Transition"), BoxGroup("Transition/Values", false), ShowIf("transition", SCENE_TRANSITION.CUSTOM), Tooltip("Resources key for a custom SceneTransitionAsset.")]
         public string customTransitionResource = "";
-        [BoxGroup("Transition"), MinValue(0), Tooltip("Unscaled seconds for each fade direction.")]
+        [ForgeSection("Transition"), BoxGroup("Transition/Values", false), MinValue(0), Tooltip("Unscaled seconds for each fade direction.")]
         public float fadeSeconds = 0.2f;
-        [BoxGroup("Loading screen"), Tooltip("Enable the loading screen separately from its delay; disabled means never display it.")]
+        [ForgeSection("Loading screen"), BoxGroup("Loading screen/Values", false), Tooltip("Enable the loading screen separately from its delay; disabled means never display it.")]
         public bool loadingScreenEnabled = true;
-        [BoxGroup("Loading screen"), MinValue(0), Tooltip("Unscaled delay after cover; zero displays immediately. Fast operations do not flash a delayed screen.")]
+        [ForgeSection("Loading screen"), BoxGroup("Loading screen/Values", false), MinValue(0), Tooltip("Unscaled delay after cover; zero displays immediately. Fast operations do not flash a delayed screen.")]
         public float loadingScreenDelaySeconds = 0.15f;
-        [BoxGroup("Loading screen"), Tooltip("Optional Resources key for a custom SceneLoadingScreenAsset. Empty selects the built-in screen.")]
+        [ForgeSection("Loading screen"), BoxGroup("Loading screen/Values", false), Tooltip("Optional Resources key for a custom SceneLoadingScreenAsset. Empty selects the built-in screen.")]
         public string customLoadingScreenResource = "";
-        [BoxGroup("Loading screen"), Tooltip("Built-in loading-bar color.")]
+        [ForgeSection("Loading screen"), BoxGroup("Loading screen/Values", false), Tooltip("Built-in loading-bar color.")]
         public Color loadingBarColor = new Color(0.43f, 0.95f, 0.62f, 1f);
-        [BoxGroup("Loading screen"), Tooltip("Built-in loading-screen backdrop color, including opacity.")]
+        [ForgeSection("Loading screen"), BoxGroup("Loading screen/Values", false), Tooltip("Built-in loading-screen backdrop color, including opacity.")]
         public Color backdropColor = new Color(0.04f, 0.06f, 0.07f, 1f);
-        [BoxGroup("Loading screen"), Tooltip("Built-in loading-bar placement.")]
+        [ForgeSection("Loading screen"), BoxGroup("Loading screen/Values", false), Tooltip("Built-in loading-bar placement.")]
         public SCENE_LOADING_BAR_PLACEMENT loadingBarPlacement = SCENE_LOADING_BAR_PLACEMENT.BOTTOM;
-        [BoxGroup("Gameplay input"), Tooltip("Only explicitly configured gameplay maps or a custom hook are suspended; UI and console input remain available.")]
+        [ForgeSection("Gameplay input"), BoxGroup("Gameplay input/Values", false), Tooltip("Only explicitly configured gameplay maps or a custom hook are suspended; UI and console input remain available.")]
         public SCENE_INPUT_BLOCKING inputBlocking = SCENE_INPUT_BLOCKING.CONFIGURED_ACTION_MAPS;
-        [BoxGroup("Gameplay input"), Tooltip("Input System action-map names owned by gameplay. Do not include UI or console maps.")]
+        [ForgeSection("Gameplay input"), BoxGroup("Gameplay input/Values", false), Tooltip("Input System action-map names owned by gameplay. Do not include UI or console maps.")]
         public List<string> gameplayActionMaps = new List<string> { "Gameplay" };
-        [BoxGroup("Gameplay input"), Tooltip("Resources key for a custom SceneInputBlockerAsset when CUSTOM is selected.")]
+        [ForgeSection("Gameplay input"), BoxGroup("Gameplay input/Values", false), Tooltip("Resources key for a custom SceneInputBlockerAsset when CUSTOM is selected.")]
         public string customInputBlockerResource = "";
 
         /// <summary>Copies all presentation data, including the owned action-map list.</summary>

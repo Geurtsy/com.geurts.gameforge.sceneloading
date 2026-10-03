@@ -2,7 +2,6 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Text.RegularExpressions;
 using Geurts.GameForge.God;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -10,25 +9,24 @@ using UnityEngine;
 namespace Geurts.GameForge.SceneLoading
 {
     /// <summary>Asset-authored scene change callable by UnityEvents, UI Foundations actions and game scripts.</summary>
-    [CreateAssetMenu(fileName = "Scene_Load_Action", menuName = "Geurts Game Forge/Scene Loading/Scene Load Action")]
+    [CreateAssetMenu(fileName = "DATA_SceneLoading_SceneLoadAction", menuName = "Geurts Game Forge/Scene Loading/Scene Load Action")]
     public sealed class SceneLoadAction : ScriptableObject
     {
-        [SerializeField, BoxGroup("Scene change"), Tooltip("Replace gameplay, load extra scenes, or unload scenes. Bootstrap is always retained. Replacement unloads outgoing gameplay before loading missing destination scenes.")]
+        [SerializeField, ForgeSection("Scene change"), BoxGroup("Scene change/Values", false), Tooltip("Replace gameplay, load extra scenes, or unload scenes. Bootstrap is always retained. Replacement unloads outgoing gameplay before loading missing destination scenes.")]
         private SCENE_LOAD_MODE _mode = SCENE_LOAD_MODE.REPLACE_GAMEPLAY;
-        [SerializeField, BoxGroup("Scene change"), InlineProperty(LabelWidth = 230), HideLabel,
+        [SerializeField, ForgeSection("Scene change"), BoxGroup("Scene change/Values", false), InlineProperty(LabelWidth = 230), HideLabel,
             ValidateInput(nameof(HasValidDestinationId), "Enter a destination id in lower_snake_case: lowercase letters/digits with single underscores."),
             Tooltip("The scene or group for this action. Set a meaningful lower_snake_case id, choose its .unity files and choose one main scene from that list. No duplicate entry in project Destinations is required.")]
         private SceneDestination _destination = new SceneDestination();
-        [SerializeField, BoxGroup("Scene change"), HideIf(nameof(IsUnload)), Tooltip("Make the designated main scene active after loading and readiness finish.")]
+        [SerializeField, ForgeSection("Scene change"), BoxGroup("Scene change/Values", false), HideIf(nameof(IsUnload)), Tooltip("Make the designated main scene active after loading and readiness finish.")]
         private bool _setActiveScene = true;
-        [SerializeField, BoxGroup("Loading effects"), Tooltip("Run loading effects and the selected input policy. Turn off for a silent background operation.")]
+        [SerializeField, ForgeSection("Loading effects"), BoxGroup("Loading effects/Values", false), Tooltip("Run loading effects and the selected input policy. Turn off for a silent background operation.")]
         private bool _usePresentation = true;
-        [SerializeField, BoxGroup("Loading effects"), ShowIf(nameof(_usePresentation)), Tooltip("Reusable Loading Presentation asset. Empty uses this main scene's project override or project presentation defaults.")]
+        [SerializeField, ForgeSection("Loading effects"), BoxGroup("Loading effects/Values", false), ShowIf(nameof(_usePresentation)), Tooltip("Reusable Loading Presentation asset. Empty uses this main scene's project override or project presentation defaults.")]
         private SceneLoadingPresentationAsset _presentation;
 
         private bool IsUnload => _mode == SCENE_LOAD_MODE.UNLOAD;
-        private static bool HasValidDestinationId(SceneDestination value) => value != null &&
-            !string.IsNullOrEmpty(value.id) && Regex.IsMatch(value.id, "^[a-z0-9]+(?:_[a-z0-9]+)*$");
+        private static bool HasValidDestinationId(SceneDestination value) => SceneLoadingRules.ValidActionIdentifier(value);
 
         /// <summary>Creates a detached request without starting work or mutating this asset.</summary>
         /// <returns>The action's scene and presentation snapshot.</returns>

@@ -1,0 +1,91 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+
+namespace Geurts.GameForge.SceneLoading
+{
+    /// <summary>Immutable field context for shared structural rules. Evaluation never changes authored data or starts a service.</summary>
+    public sealed class SceneLoadingRuleIssue
+    {
+        public string Section { get; }
+        public string Field { get; }
+        public string Message { get; }
+        internal SceneLoadingRuleIssue(string section, string field, string message) { Section = section; Field = field; Message = message; }
+    }
+
+    /// <summary>Shared read-only predicates. Runtime retains first-failure admission; Editor can collect every applicable structural finding.</summary>
+    public static class SceneLoadingRules
+    {
+        public static bool ValidActionIdentifier(SceneDestination value) => value != null && !string.IsNullOrEmpty(value.id) && Regex.IsMatch(value.id, "^[a-z0-9]+(?:_[a-z0-9]+)*$");
+        public static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+        public static bool ValidTimeout(float value) => Finite(value) && value >= 0.1f && value <= 86400f;
+        public static bool CanonicalScenePath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || path.Contains("\\") || !path.EndsWith(".unity", StringComparison.Ordinal)
+                || !(path.StartsWith("Assets/", StringComparison.Ordinal) || path.StartsWith("Packages/", StringComparison.Ordinal))) return false;
+            foreach (string segment in path.Split('/')) if (segment.Length == 0 || segment == "." || segment == "..") return false;
+            return true;
+        }
+        public static string ValidateDestination(SceneDestination destination, SCENE_LOAD_MODE mode, string bootstrap, Func<string, string> loadability = null)
+            => DestinationRules(destination, mode, bootstrap, loadability, null);
+        public static IReadOnlyList<SceneLoadingRuleIssue> DestinationIssues(SceneDestination destination, SCENE_LOAD_MODE mode, string bootstrap, Func<string, string> loadability = null)
+        {
+            var issues = new List<SceneLoadingRuleIssue>(); DestinationRules(destination, mode, bootstrap, loadability, issues); return issues.AsReadOnly();
+        }
+        private static string DestinationRules(SceneDestination destination, SCENE_LOAD_MODE mode, string bootstrap, Func<string, string> loadability, List<SceneLoadingRuleIssue> issues)
+        {
+            if (destination == null) { const string message = "Provide a destination with scene paths and one designated main scene."; Report(issues, "Scene change", "Destination", message); return message; }
+            if (!Enum.IsDefined(typeof(SCENE_LOAD_MODE), mode)) { const string message = "The scene operation mode is invalid."; Report(issues, "Scene change", "Mode", message); return message; }
+            var paths = destination.scenePaths ?? new List<string>();
+            const string empty = "Add at least one scene to the destination.";
+            if (paths.Count == 0 && mode != SCENE_LOAD_MODE.UNLOAD && Report(issues, "Scene change", "scenePaths", empty)) return empty;
+            var unique = new HashSet<string>(StringComparer.Ordinal);
+            for (int index = 0; index < paths.Count; index++)
+            {
+                string path = paths[index], field = "scenePaths[" + index + "]";
+                if (!CanonicalScenePath(path))
+                {
+                    const string message = "Use a canonical Assets/ or Packages/ scene asset path ending in .unity, with forward slashes and no traversal segments.";
+                    if (Report(issues, "Scene change", field, message)) return message; continue;
+                }
+                if (!unique.Add(path)) { string message = "Remove the duplicate scene path: " + path; if (Report(issues, "Scene change", field, message)) return message; continue; }
+                if (path == bootstrap)
+                {
+                    const string message = "Bootstrap is retained separately and cannot be a gameplay load/unload target.";
+                    if (Report(issues, "Scene change", field, message)) return message; continue;
+                }
+                if (mode != SCENE_LOAD_MODE.UNLOAD && loadability != null)
+                {
+                    string message = loadability(path); if (message != null && Report(issues, "Scene change", field, message)) return message;
+                }
+            }
+            const string main = "Select exactly one main scene from the destination's scene paths.";
+            if (unique.Count > 0 && !unique.Contains(destination.mainScenePath) && Report(issues, "Scene change", "mainScenePath", main)) return main;
+            return null;
+        }
+        public static string ValidatePresentation(ScenePresentationSettings settings) => PresentationRules(settings, null);
+        public static IReadOnlyList<SceneLoadingRuleIssue> PresentationIssues(ScenePresentationSettings settings)
+        {
+            var issues = new List<SceneLoadingRuleIssue>(); PresentationRules(settings, issues); return issues.AsReadOnly();
+        }
+        private static string PresentationRules(ScenePresentationSettings settings, List<SceneLoadingRuleIssue> issues)
+        {
+            if (settings == null) { const string missing = "Presentation settings are missing."; Report(issues, "Presentation", "Settings", missing); return missing; }
+            const string option = "Choose valid transition, input-blocking and loading-bar placement options.";
+            if (!Enum.IsDefined(typeof(SCENE_TRANSITION), settings.transition) && Report(issues, "Transition", "transition", option)) return option;
+            if (!Enum.IsDefined(typeof(SCENE_INPUT_BLOCKING), settings.inputBlocking) && Report(issues, "Gameplay input", "inputBlocking", option)) return option;
+            if (!Enum.IsDefined(typeof(SCENE_LOADING_BAR_PLACEMENT), settings.loadingBarPlacement) && Report(issues, "Loading screen", "loadingBarPlacement", option)) return option;
+            const string duration = "Transition duration and loading-screen delay must be finite, non-negative values.";
+            if ((!Finite(settings.fadeSeconds) || settings.fadeSeconds < 0) && Report(issues, "Transition", "fadeSeconds", duration)) return duration;
+            if ((!Finite(settings.loadingScreenDelaySeconds) || settings.loadingScreenDelaySeconds < 0) && Report(issues, "Loading screen", "loadingScreenDelaySeconds", duration)) return duration;
+            const string transition = "Choose a custom transition asset or Resources key, or select a built-in transition.";
+            if (settings.transition == SCENE_TRANSITION.CUSTOM && !settings.TransitionAsset && string.IsNullOrWhiteSpace(settings.customTransitionResource) && Report(issues, "Transition", "customTransitionResource", transition)) return transition;
+            const string input = "Choose a custom input hook asset or Resources key, or another input-blocking option.";
+            if (settings.inputBlocking == SCENE_INPUT_BLOCKING.CUSTOM && !settings.InputBlockerAsset && string.IsNullOrWhiteSpace(settings.customInputBlockerResource) && Report(issues, "Gameplay input", "customInputBlockerResource", input)) return input;
+            return null;
+        }
+        private static bool Report(List<SceneLoadingRuleIssue> issues, string section, string field, string message)
+        { if (issues == null) return true; issues.Add(new SceneLoadingRuleIssue(section, field, message)); return false; }
+    }
+}

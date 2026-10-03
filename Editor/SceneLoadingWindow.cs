@@ -23,17 +23,24 @@ namespace Geurts.GameForge.SceneLoading.Editor
         public SceneLoadingSettings settings = new SceneLoadingSettings();
     }
 
-    [CustomEditor(typeof(SceneLoadingSettingsView))]
-    internal sealed class SceneLoadingSettingsEditor : ForgeThemedEditor { }
+    [CustomEditor(typeof(SceneLoadingSettingsView)), CanEditMultipleObjects]
+    internal sealed class SceneLoadingSettingsEditor : SceneLoadingValidationEditor
+    {
+        protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return SceneLoadingAuthoringRules.Settings(((SceneLoadingSettingsView)item).settings, item.name + " [" + item.GetEntityId() + "]"); }
+    }
 
-    [CustomEditor(typeof(SceneTransitionAsset), true)]
-    internal sealed class SceneTransitionEditor : ForgeThemedEditor { }
-    [CustomEditor(typeof(SceneLoadingScreenAsset), true)]
-    internal sealed class SceneLoadingScreenEditor : ForgeThemedEditor { }
-    [CustomEditor(typeof(SceneInputBlockerAsset), true)]
-    internal sealed class SceneInputBlockerEditor : ForgeThemedEditor { }
-    [CustomEditor(typeof(SceneReadinessBehaviour), true)]
-    internal sealed class SceneReadinessEditor : ForgeThemedEditor { }
+    internal abstract class SceneLoadingExtensionEditor : SceneLoadingValidationEditor
+    {
+        protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return new ForgeAuthoringObjectResult(item ? item.name + " [" + item.GetEntityId() + "]" : "Missing extension", FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "Custom extension fields and behavior need the game's own shared validation; generic scene checks do not certify this implementation."); }
+    }
+    [CustomEditor(typeof(SceneTransitionAsset), true), CanEditMultipleObjects]
+    internal sealed class SceneTransitionEditor : SceneLoadingExtensionEditor { }
+    [CustomEditor(typeof(SceneLoadingScreenAsset), true), CanEditMultipleObjects]
+    internal sealed class SceneLoadingScreenEditor : SceneLoadingExtensionEditor { }
+    [CustomEditor(typeof(SceneInputBlockerAsset), true), CanEditMultipleObjects]
+    internal sealed class SceneInputBlockerEditor : SceneLoadingExtensionEditor { }
+    [CustomEditor(typeof(SceneReadinessBehaviour), true), CanEditMultipleObjects]
+    internal sealed class SceneReadinessEditor : SceneLoadingExtensionEditor { }
 
     /// <summary>UI Toolkit setup shell reuses God's theme and Odin for grouped settings and validation.</summary>
     public sealed class SceneLoadingWindow : EditorWindow
@@ -42,7 +49,9 @@ namespace Geurts.GameForge.SceneLoading.Editor
         private const string BaselineKey = "Geurts.GameForge.SceneLoading.SettingsDraftBaseline";
         private SceneLoadingSettingsView _view;
         private UnityEditor.Editor _inspector;
-        private Label _message, _availability;
+        private HelpBox _message, _availability;
+        private ForgeAuthoringValidation _validation;
+        private ForgeAuthoringSection _settingsSection;
         private Button _save, _validate;
         private string _baselineJson;
         private bool _savedSettingsChanged;
@@ -58,6 +67,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
         /// <summary>Constructs a scoped Forge themed surface without changing open scenes or Build Profiles.</summary>
         public void CreateGUI()
         {
+            _settingsSection?.Dispose(); _settingsSection = null; _validation?.Dispose(); _validation = null;
             rootVisualElement.Clear();
             ForgeEditorTheme.ApplyToolkit(rootVisualElement);
             rootVisualElement.style.paddingLeft = rootVisualElement.style.paddingRight = 12;
@@ -67,20 +77,22 @@ namespace Geurts.GameForge.SceneLoading.Editor
             var summary = new Label("Keep bootstrap running; author single scenes and groups, local presentation and recovery. Settings use God's existing store.");
             summary.style.whiteSpace = WhiteSpace.Normal; summary.style.marginTop = 8; rootVisualElement.Add(summary);
             var actions = new VisualElement(); actions.style.flexDirection = FlexDirection.Row; actions.style.flexWrap = Wrap.Wrap;
-            _save = new Button(Save) { text = "Save settings" };
-            _validate = new Button(Validate) { text = "Validate setup" };
-            actions.Add(_save); actions.Add(new Button(Reload) { text = "Reload settings" }); actions.Add(_validate);
+            _save = new Button(Save) { text = "Save settings", name = "scene-save" };
+            _validate = new Button(Validate) { text = "Validate setup", name = "scene-validate" };
+            actions.Add(_save); actions.Add(new Button(Reload) { text = "Reload settings", name = "scene-reload" }); actions.Add(_validate);
             rootVisualElement.Add(actions);
-            _availability = new Label();
+            _availability = new HelpBox("", HelpBoxMessageType.Info) { name = "scene-availability" };
             _availability.style.whiteSpace = WhiteSpace.Normal;
             _availability.style.marginTop = 8;
             rootVisualElement.Add(_availability);
-            _message = new Label(); _message.style.whiteSpace = WhiteSpace.Normal; _message.style.marginTop = _message.style.marginBottom = 8;
+            _message = new HelpBox("Information · Settings have not been saved by this window.", HelpBoxMessageType.Info) { name = "scene-result" }; _message.style.whiteSpace = WhiteSpace.Normal; _message.style.marginTop = _message.style.marginBottom = 8;
             rootVisualElement.Add(_message);
-            var scroll = new ScrollView(); scroll.style.flexGrow = 1;
-            scroll.Add(new IMGUIContainer(DrawInspector));
+            var scroll = new ScrollView { name = "scene-settings-scroll" }; scroll.style.flexGrow = 1;
             rootVisualElement.Add(scroll);
             if (!_view) RestoreOrLoad();
+            _validation = new ForgeAuthoringValidation(() => new[] { SceneLoadingAuthoringRules.Settings(_view ? _view.settings : null) });
+            _settingsSection = new ForgeAuthoringSection("Scene settings", "", _validation, true, "SceneLoadingSettings");
+            _settingsSection.Root.name = "scene-settings-section"; _settingsSection.Controls.Add(new IMGUIContainer(DrawInspector)); scroll.Add(_settingsSection.Root);
             ExplainAvailability();
         }
 
@@ -90,6 +102,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
             EditorApplication.playModeStateChanged += PlayStateChanged;
             Undo.undoRedoPerformed -= AuthoringChanged;
             Undo.undoRedoPerformed += AuthoringChanged;
+            SceneLoadingAuthoringContext.Changed -= ContextChanged; SceneLoadingAuthoringContext.Changed += ContextChanged;
         }
 
         private static BrickSettingsStore Store => new BrickSettingsStore(Path.Combine(Path.GetDirectoryName(Application.dataPath), "ProjectSettings/GeurtsGameForge"));
@@ -105,9 +118,9 @@ namespace Geurts.GameForge.SceneLoading.Editor
                 SetView(restored);
                 _baselineJson = SessionState.GetString(BaselineKey, "");
                 _savedSettingsChanged = JsonUtility.ToJson(Store.Load<SceneLoadingSettings>(SceneLoadingBrick.PackageId)) != _baselineJson;
-                _message.text = "Restored unsaved edits from this Editor session. Save settings to apply them, or use Reload settings to discard them explicitly.";
+                ShowMessage("Restored unsaved edits from this Editor session. Save settings to apply them, or use Reload settings to discard them explicitly.");
             }
-            catch (Exception error) { _message.text = "Failed to restore settings. The retained draft was not discarded: " + error.Message; }
+            catch (Exception error) { ShowMessage("Failed to restore settings. The retained draft was not discarded: " + error.Message, true); ForgeLog.Exception(error, this, "SceneLoading.Editor"); }
         }
 
         private void SetView(SceneLoadingSettings settings)
@@ -122,6 +135,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
             if (_view) DestroyImmediate(_view);
             _view = nextView;
             _inspector = nextInspector;
+            _validation?.Invalidate();
         }
 
         private void LoadSaved()
@@ -144,8 +158,8 @@ namespace Geurts.GameForge.SceneLoading.Editor
                     "Save and reload", "Keep editing", "Discard and reload");
                 if (choice == 1 || (choice == 0 && !SaveSettings())) return;
             }
-            try { LoadSaved(); _message.text = "Reloaded saved settings. Open scenes and Build Profiles were preserved."; }
-            catch (Exception error) { _message.text = "Failed to reload settings. Your current edits were retained: " + error.Message; }
+            try { LoadSaved(); ShowMessage("Reloaded saved settings. Open scenes and Build Profiles were preserved."); }
+            catch (Exception error) { ShowMessage("Failed to reload settings. Your current edits were retained: " + error.Message, true); ForgeLog.Exception(error, this, "SceneLoading.Editor"); }
             ExplainAvailability();
         }
 
@@ -156,8 +170,8 @@ namespace Geurts.GameForge.SceneLoading.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode || !_view)
             {
                 ExplainAvailability();
-                _message.text = !_view ? "Settings are unavailable. Reload or resolve the reported draft error before saving."
-                    : "Settings were not saved during Play. Stop Play, then Save settings; the authoring draft remains available.";
+                ShowMessage(!_view ? "Settings are unavailable. Reload or resolve the reported draft error before saving."
+                    : "Settings were not saved during Play. Stop Play, then Save settings; the authoring draft remains available.", true);
                 return false;
             }
             try
@@ -166,18 +180,19 @@ namespace Geurts.GameForge.SceneLoading.Editor
                 if (errors.Count != 0)
                 {
                     PersistDraft();
-                    _message.text = "Settings were not saved. Fix the following configuration issues; your edits remain in the draft:\n" + string.Join("\n", errors);
+                    ShowMessage("Settings were not saved. Fix the following configuration issues; your edits remain in the draft:\n" + string.Join("\n", errors), true);
                     return false;
                 }
                 Store.Save(SceneLoadingBrick.PackageId, _view.settings);
                 _baselineJson = JsonUtility.ToJson(_view.settings);
                 _savedSettingsChanged = false;
                 PersistDraft();
-                _message.text = "Saved. Changes apply next Play session; open scenes and Build Profiles were preserved.";
+                SceneLoadingAuthoringContext.SignalChanged();
+                ShowMessage("Saved. Changes apply next Play session; open scenes and Build Profiles were preserved.");
                 ExplainAvailability();
                 return true;
             }
-            catch (Exception error) { _message.text = "Failed to save settings. Your edits remain in the draft: " + error.Message; return false; }
+            catch (Exception error) { ShowMessage("Failed to save settings. Your edits remain in the draft: " + error.Message, true); ForgeLog.Exception(error, this, "SceneLoading.Editor"); return false; }
         }
 
         private void Validate()
@@ -186,9 +201,9 @@ namespace Geurts.GameForge.SceneLoading.Editor
             try
             {
                 var errors = SceneLoadingSetup.Validate(_view.settings, true);
-                _message.text = errors.Count == 0 ? "Configuration checks passed. Runtime, visual and player behavior still require validation." : "Setup needs attention:\n" + string.Join("\n", errors);
+                ShowMessage(errors.Count == 0 ? "Configuration checks passed. Runtime, visual and player behavior still require validation." : "Setup needs attention:\n" + string.Join("\n", errors), errors.Count > 0);
             }
-            catch (Exception error) { _message.text = "Validation could not finish: " + error.Message; }
+            catch (Exception error) { ShowMessage("Validation could not finish: " + error.Message, true); ForgeLog.Exception(error, this, "SceneLoading.Editor"); }
         }
 
         private void DrawInspector()
@@ -203,8 +218,24 @@ namespace Geurts.GameForge.SceneLoading.Editor
 
         private void AuthoringChanged()
         {
+            _validation?.Invalidate();
             PersistDraft();
             ExplainAvailability();
+        }
+        private void ContextChanged()
+        {
+            _validation?.Invalidate();
+            if (_view)
+            {
+                try { _savedSettingsChanged = JsonUtility.ToJson(Store.Load<SceneLoadingSettings>(SceneLoadingBrick.PackageId)) != _baselineJson; }
+                catch (Exception error) { ShowMessage("Saved settings could not be inspected. Your draft is retained: " + error.Message, true); ForgeLog.Exception(error, _view, "SceneLoading.Editor"); }
+            }
+            ExplainAvailability();
+        }
+        private void ShowMessage(string message, bool failed = false)
+        {
+            if (_message == null) return; _message.text = (failed ? "Error · " : "Information · ") + message;
+            _message.messageType = failed ? HelpBoxMessageType.Error : HelpBoxMessageType.Info;
         }
 
         private void PersistDraft()
@@ -230,9 +261,10 @@ namespace Geurts.GameForge.SceneLoading.Editor
             _save?.SetEnabled(!busy && _view);
             _validate?.SetEnabled(_view);
             if (_availability == null) return;
-            _availability.text = !_view ? "Save and Validate are unavailable because settings could not be loaded. Resolve the reported error or explicitly reload saved settings."
+            _availability.messageType = !_view || busy || _savedSettingsChanged ? HelpBoxMessageType.Warning : HelpBoxMessageType.Info;
+            _availability.text = (!_view || busy || _savedSettingsChanged ? "Warning · " : "Information · ") + (!_view ? "Save and Validate are unavailable because settings could not be loaded. Resolve the reported error or explicitly reload saved settings."
                 : busy ? "Save is unavailable during Play. Stop Play to save project defaults. " + SceneLoadingRuntime.Describe()
-                : "Use the browse button beside each scene field to choose a .unity scene file; its project-relative path is filled in automatically. Custom extension keys are paths inside Resources, without a file extension.";
+                : "Use the browse button beside each scene field to choose a .unity scene file; its project-relative path is filled in automatically. Custom extension keys are paths inside Resources, without a file extension.");
             if (HasDraft) _availability.text += "\nUnsaved edits are retained across window closure and script reload for this Editor session. Save before quitting Unity.";
             if (_savedSettingsChanged) _availability.text += "\nSaved settings changed while this draft was retained. Reload to inspect the current saved values, or Save to replace them with this draft.";
         }
@@ -241,6 +273,8 @@ namespace Geurts.GameForge.SceneLoading.Editor
             PersistDraft();
             EditorApplication.playModeStateChanged -= PlayStateChanged;
             Undo.undoRedoPerformed -= AuthoringChanged;
+            SceneLoadingAuthoringContext.Changed -= ContextChanged;
+            _settingsSection?.Dispose(); _settingsSection = null; _validation?.Dispose(); _validation = null;
             if (_inspector) DestroyImmediate(_inspector);
             if (_view) DestroyImmediate(_view);
             _inspector = null; _view = null;
@@ -250,61 +284,50 @@ namespace Geurts.GameForge.SceneLoading.Editor
     /// <summary>Read-only configuration and effective Build Profile validation. It never modifies another profile.</summary>
     public static class SceneLoadingSetup
     {
-        /// <summary>Reports missing scenes, ambiguous groups and unavailable custom extensions before runtime.</summary>
-        public static List<string> Validate(SceneLoadingSettings settings, bool build)
+        /// <summary>Retains the public error-message API; both Save and build validation use these same collected rules.</summary>
+        public static List<string> Validate(SceneLoadingSettings settings, bool build) => ValidateIssues(settings, build)
+            .Where(issue => issue.Severity == FORGE_AUTHORING_SEVERITY.ERROR).Select(issue => issue.Message).ToList();
+
+        /// <summary>Reports all applicable read-only project findings with their actual section and field context.</summary>
+        public static IReadOnlyList<ForgeAuthoringFinding> ValidateIssues(SceneLoadingSettings settings, bool build)
         {
-            var errors = new List<string>();
-            if (settings == null) { errors.Add("Settings are missing. Reload the Scene Loading settings."); return errors; }
-            if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(settings.bootstrapScenePath)) errors.Add("Bootstrap scene is missing. Run Build Forge setup or select the existing SCN_BigBang scene.");
-            if (!IsFinite(settings.operationTimeoutSeconds) || settings.operationTimeoutSeconds < 0.1f || settings.operationTimeoutSeconds > 86400f)
-                errors.Add("Set the operation timeout to a finite value between 0.1 seconds and 24 hours (86400 seconds).");
-            var ids = new HashSet<string>(StringComparer.Ordinal);
+            var findings = new List<ForgeAuthoringFinding>();
+            if (settings == null) { findings.Add(new ForgeAuthoringFinding("Bootstrap", "Settings", "Settings are missing. Reload the Scene Loading settings.")); return findings.AsReadOnly(); }
+            if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(settings.bootstrapScenePath)) findings.Add(new ForgeAuthoringFinding("Bootstrap", "bootstrapScenePath", "Bootstrap scene is missing. Run Build Forge setup or select the existing SCN_BigBang scene."));
+            if (!SceneLoadingRules.ValidTimeout(settings.operationTimeoutSeconds)) findings.Add(new ForgeAuthoringFinding("Recovery", "operationTimeoutSeconds", "Set the operation timeout to a finite value between 0.1 seconds and 24 hours (86400 seconds)."));
+            var ids = new HashSet<string>(StringComparer.Ordinal); int index = 0;
             foreach (var destination in settings.destinations ?? new List<SceneDestination>())
             {
-                if (destination == null || string.IsNullOrWhiteSpace(destination.id) || !ids.Add(destination.id)) { errors.Add("Every destination needs one unique identifier."); continue; }
-                if (destination.scenePaths == null || destination.scenePaths.Count == 0 || !destination.scenePaths.Contains(destination.mainScenePath)) errors.Add(destination.id + ": choose exactly one main scene from the nonempty group.");
-                var paths = new HashSet<string>(StringComparer.Ordinal);
-                foreach (string path in destination.scenePaths ?? new List<string>())
-                    if (path == settings.bootstrapScenePath || !paths.Add(path ?? "") || !AssetDatabase.LoadAssetAtPath<SceneAsset>(path)) errors.Add(destination.id + ": missing, duplicate or bootstrap scene: " + path);
+                string field = "destinations[" + index++ + "]";
+                if (destination == null || string.IsNullOrWhiteSpace(destination.id) || !ids.Add(destination.id)) { findings.Add(new ForgeAuthoringFinding("Destinations", field + ".id", "Every destination needs one unique identifier.")); continue; }
+                foreach (var issue in SceneLoadingRules.DestinationIssues(destination, SCENE_LOAD_MODE.REPLACE_GAMEPLAY, settings.bootstrapScenePath,
+                    path => AssetDatabase.LoadAssetAtPath<SceneAsset>(path) ? null : "Missing scene: " + path))
+                    findings.Add(new ForgeAuthoringFinding("Destinations", field + "." + issue.Field, destination.id + ": " + issue.Message));
+                if (!SceneLoadingRules.ValidActionIdentifier(destination)) findings.Add(new ForgeAuthoringFinding("Destinations", field + ".id",
+                    "Existing identifier '" + destination.id + "' is retained. Use lower_snake_case for newly authored identifiers; review callers before any deliberate rename.", FORGE_AUTHORING_SEVERITY.WARNING));
             }
-            foreach (string id in new[] { settings.startingDestinationId, settings.safeDestinationId })
-                if (!string.IsNullOrWhiteSpace(id) && !ids.Contains(id)) errors.Add("Destination '" + id + "' is not configured. Add it or clear the selection.");
-            CheckPresentation(settings.presentationDefaults, "Defaults", errors);
-            var overrides = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var selection in new[] { (settings.startingDestinationId, "Bootstrap", "startingDestinationId"), (settings.safeDestinationId, "Recovery", "safeDestinationId") })
+                if (!string.IsNullOrWhiteSpace(selection.Item1) && !ids.Contains(selection.Item1)) findings.Add(new ForgeAuthoringFinding(selection.Item2, selection.Item3, "Destination '" + selection.Item1 + "' is not configured. Add it or clear the selection."));
+            findings.AddRange(SceneLoadingAuthoringRules.Presentation(settings.presentationDefaults, "Defaults", "Presentation"));
+            var overrides = new HashSet<string>(StringComparer.Ordinal); index = 0;
             foreach (var entry in settings.sceneOverrides ?? new List<ScenePresentationOverride>())
             {
-                if (entry == null || !overrides.Add(entry.scenePath ?? "") || !AssetDatabase.LoadAssetAtPath<SceneAsset>(entry.scenePath)) { errors.Add("Each presentation override needs a unique existing scene path."); continue; }
-                CheckPresentation(entry.presentation, entry.scenePath, errors);
+                string field = "sceneOverrides[" + index++ + "]";
+                if (entry == null || !overrides.Add(entry.scenePath ?? "") || !AssetDatabase.LoadAssetAtPath<SceneAsset>(entry.scenePath)) { findings.Add(new ForgeAuthoringFinding("Presentation", field + ".scenePath", "Each presentation override needs a unique existing scene path.")); continue; }
+                findings.AddRange(SceneLoadingAuthoringRules.Presentation(entry.presentation, field + " (" + entry.scenePath + ")", "Presentation"));
             }
             if (build)
             {
                 BuildProfile profile = BuildProfile.GetActiveBuildProfile();
                 var scenes = (profile != null && profile.overrideGlobalScenes ? profile.scenes : EditorBuildSettings.globalScenes).Where(scene => scene.enabled).ToArray();
-                if (scenes.Length == 0 || scenes[0].path != settings.bootstrapScenePath) errors.Add("Set bootstrap first in the selected Build Profile's enabled scene list.");
+                if (scenes.Length == 0 || scenes[0].path != settings.bootstrapScenePath) findings.Add(new ForgeAuthoringFinding("Bootstrap", "Build Profile", "Set bootstrap first in the selected Build Profile's enabled scene list."));
                 foreach (var destination in settings.destinations ?? new List<SceneDestination>())
                     foreach (string path in destination?.scenePaths ?? new List<string>())
-                        if (!scenes.Any(scene => scene.path == path)) errors.Add("Enable destination scene in the selected Build Profile: " + path);
+                        if (!scenes.Any(scene => scene.path == path)) findings.Add(new ForgeAuthoringFinding("Destinations", destination.id + " / Build Profile", "Enable destination scene in the selected Build Profile: " + path));
             }
-            return errors;
+            return findings.AsReadOnly();
         }
-
-        private static void CheckPresentation(ScenePresentationSettings settings, string owner, List<string> errors)
-        {
-            if (settings == null) { errors.Add(owner + ": presentation settings are missing."); return; }
-            if (!Enum.IsDefined(typeof(SCENE_TRANSITION), settings.transition)
-                || !Enum.IsDefined(typeof(SCENE_INPUT_BLOCKING), settings.inputBlocking)
-                || !Enum.IsDefined(typeof(SCENE_LOADING_BAR_PLACEMENT), settings.loadingBarPlacement))
-                errors.Add(owner + ": select valid transition, input-blocking and loading-bar placement options.");
-            if (!IsFinite(settings.fadeSeconds) || !IsFinite(settings.loadingScreenDelaySeconds) || settings.fadeSeconds < 0 || settings.loadingScreenDelaySeconds < 0)
-                errors.Add(owner + ": transition duration and loading-screen delay must be finite, non-negative values. Zero delay means immediate; use the separate switch to disable screens.");
-            if (settings.transition == SCENE_TRANSITION.CUSTOM && !Resources.Load<SceneTransitionAsset>(settings.customTransitionResource)) errors.Add(owner + ": choose an existing Resources SceneTransitionAsset for the custom transition.");
-            if (!string.IsNullOrWhiteSpace(settings.customLoadingScreenResource) && !Resources.Load<SceneLoadingScreenAsset>(settings.customLoadingScreenResource)) errors.Add(owner + ": choose an existing Resources SceneLoadingScreenAsset.");
-            if (settings.inputBlocking == SCENE_INPUT_BLOCKING.CUSTOM && !Resources.Load<SceneInputBlockerAsset>(settings.customInputBlockerResource)) errors.Add(owner + ": choose an existing Resources SceneInputBlockerAsset.");
-        }
-
-        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
     }
-
     internal sealed class SceneLoadingBuildValidation : IPreprocessBuildWithReport
     {
         public int callbackOrder => 100;

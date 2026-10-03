@@ -336,19 +336,13 @@ namespace Geurts.GameForge.SceneLoading
             if (request?.Destination == null) return "Provide a destination with scene paths and one designated main scene.";
             if (!Enum.IsDefined(typeof(SCENE_LOAD_MODE), request.Mode)) return "The scene operation mode is invalid.";
             if (!_backend.IsLoaded(_bootstrapScenePath)) return "Bootstrap must finish loading before a gameplay scene request can start.";
-            if (float.IsNaN(_settings.operationTimeoutSeconds) || float.IsInfinity(_settings.operationTimeoutSeconds) || _settings.operationTimeoutSeconds < 0.1f || _settings.operationTimeoutSeconds > 86400f)
+            if (!SceneLoadingRules.ValidTimeout(_settings.operationTimeoutSeconds))
                 return "Set the operation timeout to a finite value between 0.1 seconds and 24 hours.";
             SceneDestination destination = request.Destination;
-            if (destination.scenePaths.Count == 0 && request.Mode != SCENE_LOAD_MODE.UNLOAD) return "Add at least one scene to the destination.";
-            var unique = new HashSet<string>(StringComparer.Ordinal);
-            foreach (string path in destination.scenePaths)
-            {
-                if (!IsCanonicalScenePath(path)) return "Use a canonical Assets/ or Packages/ scene asset path ending in .unity, with forward slashes and no traversal segments.";
-                if (!unique.Add(path)) return "Remove the duplicate scene path: " + path;
-                if (path == _bootstrapScenePath) return "Bootstrap is retained separately and cannot be a gameplay load/unload target.";
-                if (request.Mode != SCENE_LOAD_MODE.UNLOAD && !_backend.CanLoadScene(path, out string reason)) return reason ?? "Scene cannot be loaded: " + path;
-            }
-            if (unique.Count > 0 && !unique.Contains(destination.mainScenePath)) return "Select exactly one main scene from the destination's scene paths.";
+            string structural = SceneLoadingRules.ValidateDestination(destination, request.Mode, _bootstrapScenePath,
+                path => _backend.CanLoadScene(path, out string reason) ? null : reason ?? "Scene cannot be loaded: " + path);
+            if (structural != null) return structural;
+            var unique = new HashSet<string>(destination.scenePaths, StringComparer.Ordinal);
             // Explicit scene requests cannot weaken configured protected destinations. Additive work also
             // preserves restrictions belonging to gameplay scenes which remain loaded.
             if (request.Mode != SCENE_LOAD_MODE.UNLOAD && _settings.destinations != null)
@@ -363,19 +357,7 @@ namespace Geurts.GameForge.SceneLoading
             return null;
         }
 
-        private static string ValidatePresentation(ScenePresentationSettings settings)
-        {
-            if (!Enum.IsDefined(typeof(SCENE_TRANSITION), settings.transition)
-                || !Enum.IsDefined(typeof(SCENE_INPUT_BLOCKING), settings.inputBlocking)
-                || !Enum.IsDefined(typeof(SCENE_LOADING_BAR_PLACEMENT), settings.loadingBarPlacement))
-                return "Choose valid transition, input-blocking and loading-bar placement options.";
-            if (float.IsNaN(settings.fadeSeconds) || float.IsInfinity(settings.fadeSeconds) || settings.fadeSeconds < 0f
-                || float.IsNaN(settings.loadingScreenDelaySeconds) || float.IsInfinity(settings.loadingScreenDelaySeconds) || settings.loadingScreenDelaySeconds < 0f)
-                return "Transition duration and loading-screen delay must be finite, non-negative values.";
-            if (settings.transition == SCENE_TRANSITION.CUSTOM && !settings.TransitionAsset && string.IsNullOrWhiteSpace(settings.customTransitionResource)) return "Choose a custom transition asset or Resources key, or select a built-in transition.";
-            if (settings.inputBlocking == SCENE_INPUT_BLOCKING.CUSTOM && !settings.InputBlockerAsset && string.IsNullOrWhiteSpace(settings.customInputBlockerResource)) return "Choose a custom input hook asset or Resources key, or another input-blocking option.";
-            return null;
-        }
+        private static string ValidatePresentation(ScenePresentationSettings settings) => SceneLoadingRules.ValidatePresentation(settings);
 
         private void SetFailure(SceneLoadRequest request, Exception exception, bool timedOut, bool draining)
         {
@@ -418,15 +400,6 @@ namespace Geurts.GameForge.SceneLoading
         private static void CancelSafely(CancellationTokenSource source)
         {
             try { source?.Cancel(); } catch (Exception exception) { LogExtensionFailure(exception); }
-        }
-
-        private static bool IsCanonicalScenePath(string path)
-        {
-            if (string.IsNullOrWhiteSpace(path) || path.Contains("\\") || !path.EndsWith(".unity", StringComparison.Ordinal)
-                || !(path.StartsWith("Assets/", StringComparison.Ordinal) || path.StartsWith("Packages/", StringComparison.Ordinal))) return false;
-            foreach (string segment in path.Split('/'))
-                if (segment.Length == 0 || segment == "." || segment == "..") return false;
-            return true;
         }
 
         private static SceneDestination SingleScene(string path) => new SceneDestination { id = path, mainScenePath = path, scenePaths = new List<string> { path } };

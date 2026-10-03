@@ -37,10 +37,10 @@ namespace Geurts.GameForge.SceneLoading
         {
             var theme = Resources.Load<ThemeStyleSheet>("GeurtsSceneLoading");
             if (!theme) throw new InvalidOperationException("The Scene Loading runtime theme is missing. Reimport the Scene Loading package's Resources assets.");
-            _owner = new GameObject("Scene loading presentation", typeof(UIDocument));
+            _owner = new GameObject("UI_SceneLoading_Presentation", typeof(UIDocument));
             _owner.transform.SetParent(parent, false);
             _panel = ScriptableObject.CreateInstance<PanelSettings>();
-            _panel.name = "Scene loading runtime panel";
+            _panel.name = "DATA_SceneLoading_RuntimePanel";
             _panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
             _panel.referenceResolution = new Vector2Int(1920, 1080);
             _panel.themeStyleSheet = theme;

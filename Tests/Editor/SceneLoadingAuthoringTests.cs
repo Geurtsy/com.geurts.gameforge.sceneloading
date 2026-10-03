@@ -6,6 +6,8 @@ using System.Linq;
 using System.Reflection;
 using System.Security.Cryptography;
 using Geurts.GameForge.SceneLoading.Editor;
+using Geurts.GameForge.God.Editor;
+using UnityEngine.TestTools;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -62,6 +64,51 @@ namespace Geurts.GameForge.SceneLoading.Tests
             var errors = SceneLoadingSetup.Validate(settings, false);
             Assert.That(errors.Any(error => error.Contains("operation timeout")), Is.EqualTo(rejected),
                 "An invalid operation deadline can make loading fail immediately or never time out. Other scene setup errors are independent.");
+        }
+        [Test]
+        public void SharedSettingsFindingsKeepIndependentHiddenErrorsAndPublicValidationConsistent()
+        {
+            var settings = new SceneLoadingSettings { bootstrapScenePath = "Assets/DefinitelyMissing.unity", operationTimeoutSeconds = -1, safeDestinationId = "missing_recovery" };
+            settings.presentationDefaults.fadeSeconds = float.NaN;
+            settings.presentationDefaults.loadingScreenDelaySeconds = -1;
+            string before = JsonUtility.ToJson(settings);
+            var result = SceneLoadingAuthoringRules.Settings(settings, "Actual fixture", false);
+            using (var cache = new ForgeAuthoringValidation(() => new[] { result }))
+            {
+                foreach (string section in new[] { "Bootstrap", "Recovery", "Presentation/Transition", "Presentation/Loading screen" })
+                    Assert.That(cache.Summary(section).Severity, Is.EqualTo(FORGE_AUTHORING_SEVERITY.ERROR), section);
+                Assert.That(SceneLoadingSetup.Validate(settings, false), Is.EqualTo(result.Findings.Where(f => f.Severity == FORGE_AUTHORING_SEVERITY.ERROR).Select(f => f.Message)));
+                Assert.That(JsonUtility.ToJson(settings), Is.EqualTo(before)); LogAssert.NoUnexpectedReceived();
+            }
+        }
+        [Test]
+        public void ClosedWindowSectionRetainsDraftControlsAndFailureWithoutSavingOrLogging()
+        {
+            _window = NewWindow(); var settings = Settings(_window); settings.operationTimeoutSeconds = -1;
+            typeof(SceneLoadingWindow).GetMethod("AuthoringChanged", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(_window, null);
+            var cache = (ForgeAuthoringValidation)typeof(SceneLoadingWindow).GetField("_validation", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(_window);
+            var section = (ForgeAuthoringSection)typeof(SceneLoadingWindow).GetField("_settingsSection", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(_window);
+            section.Root.SetValueWithoutNotify(false); section.Refresh(); StringAssert.Contains("Error", section.Root.text);
+            var inspector = section.Controls.Q<IMGUIContainer>(); Assert.That(inspector, Is.Not.Null);
+            Assert.That(_window.rootVisualElement.Q<Button>("scene-save").GetFirstAncestorOfType<Foldout>(), Is.Null);
+            Assert.That(_window.rootVisualElement.Q<HelpBox>("scene-result").GetFirstAncestorOfType<Foldout>(), Is.Null);
+            bool saved = (bool)typeof(SceneLoadingWindow).GetMethod("SaveSettings", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(_window, null);
+            Assert.That(saved, Is.False); Assert.That(_window.rootVisualElement.Q<HelpBox>("scene-result").text, Does.Contain("Error"));
+            settings.operationTimeoutSeconds = 45; cache.Invalidate(); section.Refresh();
+            Assert.That(cache.Summary("Recovery").FindingCount, Is.Zero); Assert.That(section.Root.value, Is.False); Assert.That(section.Controls.Q<IMGUIContainer>(), Is.SameAs(inspector));
+            LogAssert.NoUnexpectedReceived();
+        }
+        [Test]
+        public void SharedDestinationRulesPreserveFirstFailureAndNeverMutateProtectedIntent()
+        {
+            var destination = new SceneDestination { id = "gameplay", noCheats = false, mainScenePath = "Assets/Missing.unity", scenePaths = new List<string> { "Assets/../Invalid.unity", "Assets/Good.unity", "Assets/Good.unity" } };
+            int availabilityCalls = 0;
+            var issues = SceneLoadingRules.DestinationIssues(destination, SCENE_LOAD_MODE.REPLACE_GAMEPLAY, "Assets/Boot.unity", path => { availabilityCalls++; return "Unavailable " + path; });
+            Assert.That(issues.Count, Is.EqualTo(4), "Canonical path, availability, duplicate and main-scene issues all remain visible.");
+            Assert.That(availabilityCalls, Is.EqualTo(1), "Invalid/duplicate paths never trigger unrelated availability work.");
+            Assert.That(SceneLoadingRules.ValidateDestination(destination, SCENE_LOAD_MODE.REPLACE_GAMEPLAY, "Assets/Boot.unity"), Is.EqualTo(issues[0].Message));
+            Assert.That(destination.noCheats, Is.False, "Protected-destination policy remains runtime admission's responsibility.");
+            Assert.That(SceneLoadingRules.ValidateDestination(new SceneDestination(), SCENE_LOAD_MODE.UNLOAD, "Assets/Boot.unity"), Is.Null, "Preserve the existing empty unload request behavior.");
         }
 
         [TestCase(-0.01f, true)]
