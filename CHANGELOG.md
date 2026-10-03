@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 (candidate)
+
+- Own the runtime host in the ordinary retained bootstrap scene through God 0.31.0, independent of active content. Keep native operation draining and existing authored scene/catalogue identities.
+- Track the root before component initialization so partial startup can release it; align current prerequisite and installation guidance. Native validation and publication remain pending.
+
 ## 0.4.2 - 2026-10-01
 
 - Align current package guide version and supported immutable installation example with the coordinated Commandments release. No behavior, API or Unity GUID changes.

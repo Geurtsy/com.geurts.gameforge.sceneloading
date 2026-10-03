@@ -16,9 +16,10 @@ namespace Geurts.GameForge.SceneLoading
     {
         public const string PackageId = "com.geurts.gameforge.sceneloading";
         private SceneRuntimeHost _host;
+        private GameObject _owner;
         public string Id => PackageId;
         public string DisplayName => "Geurts Game Forge Scene Loading and Bootstrap";
-        public string Version => "0.4.2";
+        public string Version => "0.5.0";
         public string[] Dependencies => new[] { BrickHost.GodId };
 
         /// <summary>Loads God's retained settings and creates one runtime service only during Play.</summary>
@@ -26,9 +27,8 @@ namespace Geurts.GameForge.SceneLoading
         {
             ForgeLog.RegisterTopics("SceneLoading");
             if (!Application.isPlaying) return;
-            var owner = new GameObject("Geurts Scene Loading and Bootstrap");
-            UnityEngine.Object.DontDestroyOnLoad(owner);
-            _host = owner.AddComponent<SceneRuntimeHost>();
+            _owner = ForgeBootstrap.CreateRuntimeHost("CTRL_SceneLoading_Runtime");
+            _host = _owner.AddComponent<SceneRuntimeHost>();
             _host.Initialize(context, context.Settings.Load<SceneLoadingSettings>(PackageId));
             context.Provide<IForgeSceneStartup>(_host);
             context.Own(ForgeDiagnostics.Register(new ForgeInspection
@@ -45,7 +45,12 @@ namespace Geurts.GameForge.SceneLoading
         }
 
         /// <summary>Immediately withdraws public access and starts safe native-operation draining and resource cleanup.</summary>
-        public void Stop() { if (_host) _host.StopOwnedWork(); _host = null; }
+        public void Stop()
+        {
+            if (_host) _host.StopOwnedWork();
+            else if (_owner) UnityEngine.Object.Destroy(_owner);
+            _host = null; _owner = null;
+        }
     }
 
     /// <summary>The running optional service. Gameplay calls require completed bootstrap initialization.</summary>

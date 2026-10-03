@@ -2,13 +2,15 @@
 
 **Package:** com.geurts.gameforge.sceneloading
 
-**Version:** 0.4.2
+**Version:** 0.5.0
 
 **Target:** Unity 6000.6.3f1
 
 This reusable brick retains the bootstrap scene while replacing or adding gameplay scenes. It coordinates destination groups, local transitions and loading screens, scene readiness, gameplay input ownership, timeout/draining/recovery, and framework-independent shared-scene orchestration.
 
-God owns discovery, lifecycle, settings and optional cooperation contracts. This package requires **God 0.22.0 or later** for shared Editor window sizing alongside scene cooperation and shared input ownership. Odin Inspector and Quantum Console must be installed separately through their licensed distributions. Input System 1.20.0 is declared in the package manifest. Diagnostics is optional: logging uses God's ForgeLog facade and its Unity fallback.
+God owns discovery, lifecycle, settings and optional cooperation contracts. This package requires **God 0.31.0 or later** for ordinary bootstrap-owned hosts alongside shared Editor sizing, scene cooperation and input ownership. Odin Inspector and Quantum Console must be installed separately through their licensed distributions. Input System 1.20.0 is declared in the package manifest. Diagnostics is optional: logging uses God's ForgeLog facade and its Unity fallback.
+
+The runtime host now remains in the ordinary loaded bootstrap scene. Start from the configured retained bootstrap with an enabled Forge Bootstrap; the active content scene never becomes the owner of application-wide work. Stop still drains already-started native operations before releasing its root. Existing scene/catalogue identities are preserved. This candidate is under isolated validation.
 
 ## Standalone source repository
 
