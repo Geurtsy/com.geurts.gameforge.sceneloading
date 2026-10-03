@@ -1,11 +1,14 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System.Collections.Generic;
 using System;
+using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
 using UnityEditor;
 using Geurts.GameForge.SceneLoading.Editor;
+using Geurts.GameForge.God.Editor;
 using UnityEngine.UIElements;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
@@ -135,6 +138,46 @@ namespace Geurts.GameForge.SceneLoading.Tests
                 LogAssert.NoUnexpectedReceived();
             }
             finally { Object.DestroyImmediate(transition); Object.DestroyImmediate(screen); Object.DestroyImmediate(input); }
+        }
+        [Test]
+        public void NativeSelectedInspectorCachesAllObjectsAndReleasesContextAndUndoSubscriptions()
+        {
+            var second = ScriptableObject.CreateInstance<SceneLoadingPresentationAsset>();
+            UnityEditor.Editor inspector = null; ForgeAuthoringValidation cache = null;
+            try
+            {
+                _profile.name = "DATA_SceneLoading_First"; second.name = "DATA_SceneLoading_Second";
+                var secondData = new SerializedObject(second);
+                secondData.FindProperty("_settings").FindPropertyRelative("fadeSeconds").floatValue = -2;
+                secondData.ApplyModifiedPropertiesWithoutUndo();
+                inspector = UnityEditor.Editor.CreateEditor(new Object[] { _profile, second });
+                Assert.That(inspector.GetType().Name, Is.EqualTo("SceneLoadingPresentationAssetEditor"));
+                var owner = inspector; int evaluations = 0;
+                var evaluate = inspector.GetType().GetMethod("EvaluateAuthoring", BindingFlags.Instance | BindingFlags.NonPublic);
+                cache = new ForgeAuthoringValidation(() => { evaluations++; return (IEnumerable<ForgeAuthoringObjectResult>)evaluate.Invoke(owner, null); });
+                inspector.GetType().BaseType.GetField("_validation", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(inspector, cache);
+                Assert.That(cache.Results.Count, Is.EqualTo(2));
+                Assert.That(cache.Results.Single(r => r.Owner.Contains(_profile.name)).Findings, Is.Empty);
+                Assert.That(cache.Results.Single(r => r.Owner.Contains(second.name)).Findings.Count, Is.EqualTo(1));
+                cache.Summary("Presentation/Transition"); Assert.That(evaluations, Is.EqualTo(1), "Hidden headers reuse actual selected-object results.");
+                var data = new SerializedObject(_profile);
+                data.FindProperty("_settings").FindPropertyRelative("fadeSeconds").floatValue = -1;
+                data.ApplyModifiedPropertiesWithoutUndo();
+                var context = inspector.GetType().Assembly.GetType("Geurts.GameForge.SceneLoading.Editor.SceneLoadingAuthoringContext");
+                context.GetMethod("SignalChanged", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
+                Assert.That(cache.Summary("Presentation/Transition").FindingCount, Is.EqualTo(2));
+                Assert.That(evaluations, Is.EqualTo(2), "The owner's saved-settings/build-context signal refreshes every selected object.");
+                Undo.RecordObject(_profile, "Scene presentation validation fixture");
+                data.Update(); data.FindProperty("_settings").FindPropertyRelative("fadeSeconds").floatValue = .25f;
+                data.ApplyModifiedPropertiesWithoutUndo(); Undo.FlushUndoRecordObjects();
+                cache.Invalidate(); Assert.That(cache.Summary().FindingCount, Is.EqualTo(1));
+                Undo.PerformUndo(); Assert.That(cache.Summary().FindingCount, Is.EqualTo(2), "Undo refreshes the actual authored values.");
+                Object.DestroyImmediate(inspector); inspector = null;
+                context.GetMethod("SignalChanged", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
+                Assert.Throws<ObjectDisposedException>(() => cache.Refresh());
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally { if (inspector) Object.DestroyImmediate(inspector); cache?.Dispose(); Undo.ClearUndo(_profile); Object.DestroyImmediate(second); }
         }
         [Test]
         public void ActionFindingsInspectActualSelectedDataAndRespectSilentPresentation()
