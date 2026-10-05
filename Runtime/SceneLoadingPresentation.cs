@@ -26,6 +26,8 @@ namespace Geurts.GameForge.SceneLoading
         private QuantumConsole _console;
         private Label _recoveryResult;
         private bool _disposed;
+        /// <summary>Retained presentation cleanup failure, also shown in recovery, even when logging is unavailable.</summary>
+        public string CleanupFailure { get; private set; }
         public Func<bool> CanRetry;
         public Func<bool> CanReturnSafely;
         public Func<string> RecoveryUnavailableReason;
@@ -204,7 +206,7 @@ namespace Geurts.GameForge.SceneLoading
             _error.style.justifyContent = Justify.Center; _error.style.alignItems = Align.Center;
             var card = new VisualElement(); card.style.width = Length.Percent(75); card.style.maxWidth = 1000;
             var title = new Label("Scene loading failed"); title.style.fontSize = 34;
-            var details = new Label(failure.Message); details.style.whiteSpace = WhiteSpace.Normal; details.style.marginTop = 18;
+            var details = new Label(failure.Message + (CleanupFailure == null ? "" : "\nPresentation cleanup: " + CleanupFailure)); details.style.whiteSpace = WhiteSpace.Normal; details.style.marginTop = 18;
             var reason = new Label(); reason.style.whiteSpace = WhiteSpace.Normal; reason.style.marginTop = 18;
             _recoveryResult = new Label(); _recoveryResult.style.whiteSpace = WhiteSpace.Normal; _recoveryResult.style.marginTop = 18;
             var retry = RecoveryButton("Retry", () => RunRecovery(Retry));
@@ -292,6 +294,6 @@ namespace Geurts.GameForge.SceneLoading
             else UnityEngine.Object.DestroyImmediate(value);
         }
 
-        private static void LogCleanupFailure(Exception error) => ForgeLog.Exception(error, null, "SceneLoading");
+        private void LogCleanupFailure(Exception error) { CleanupFailure = error.GetBaseException().Message; ForgeLog.Exception(error, null, "SceneLoading"); }
     }
 }

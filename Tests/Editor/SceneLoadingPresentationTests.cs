@@ -46,8 +46,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             SetField("_customScreen", screen);
             SetField("_customTransition", transition);
             CountingReleaseTransition.Releases = 0;
-            LogAssert.Expect(LogType.Exception, new Regex("InvalidOperationException: Screen release failed"));
             _presentation.ShowError(new SceneLoadFailure("Load failed.", null, false, false, ""));
+            Assert.That(_presentation.CleanupFailure, Does.Contain("Screen release failed"));
             Assert.That(CountingReleaseTransition.Releases, Is.EqualTo(1));
             Assert.That(screen == null, Is.True);
             Assert.That(transition == null, Is.True);

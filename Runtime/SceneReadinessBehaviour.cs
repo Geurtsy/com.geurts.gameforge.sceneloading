@@ -4,12 +4,16 @@ using System.Threading;
 using System.Threading.Tasks;
 using Geurts.GameForge.God;
 using UnityEngine;
+using Sirenix.OdinInspector;
 
 namespace Geurts.GameForge.SceneLoading
 {
     /// <summary>Derive in a game to restore saves, spawn players or perform other setup before the destination is revealed.</summary>
     public abstract class SceneReadinessBehaviour : MonoBehaviour
     {
+        /// <summary>Retains the most recent owned cancellation/cleanup failure independently of optional logging.</summary>
+        [ShowInInspector, ReadOnly, FoldoutGroup("Lifecycle diagnostics")]
+        public string CancellationFailure { get; private set; }
         private IDisposable _registration;
         private CancellationTokenSource _enabledLifetime;
 
@@ -45,11 +49,12 @@ namespace Geurts.GameForge.SceneLoading
             _registration = null;
             _enabledLifetime = null;
             try { lifetime?.Cancel(); }
-            catch (Exception error) { ForgeLog.Exception(error, null, "SceneLoading"); }
+            catch (Exception error) { CancellationFailure = error.GetBaseException().Message; ForgeLog.Exception(error, null, "SceneLoading"); }
             finally
             {
-                registration?.Dispose();
-                lifetime?.Dispose();
+                try { registration?.Dispose(); }
+                catch (Exception error) { CancellationFailure = (CancellationFailure == null ? "" : CancellationFailure + " ") + error.GetBaseException().Message; ForgeLog.Exception(error, null, "SceneLoading"); }
+                finally { lifetime?.Dispose(); }
             }
         }
         private void Register()

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+
+Retain cancellation and presentation cleanup failures independently of optional Diagnostics capture, preserve remaining cleanup after a fault, and update tests to the capture-only God 0.34.0 contract.
+
 ## 0.6.0
 
 - Share read-only destination and presentation rules between runtime admission, authoring, Save and build validation; retain runtime first-failure sequencing and protected-session policy.

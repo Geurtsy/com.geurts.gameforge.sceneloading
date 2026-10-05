@@ -105,8 +105,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
                 return _pending.Task;
             };
             Task running = BeginPreparation();
-            LogAssert.Expect(LogType.Exception, new Regex("Readiness cancellation callback failed"));
             _probe.enabled = false;
+            Assert.That(_probe.CancellationFailure, Does.Contain("Readiness cancellation callback failed"));
             Assert.That(running.IsCompleted, Is.False);
             _probe.enabled = true;
             _probe.Preparation = token => Task.CompletedTask;

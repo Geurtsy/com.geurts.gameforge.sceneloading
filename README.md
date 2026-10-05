@@ -2,7 +2,7 @@
 
 **Package:** com.geurts.gameforge.sceneloading
 
-**Version:** 0.6.0
+**Version:** 0.6.1
 
 **Target:** Unity 6000.6.3f1
 
@@ -65,3 +65,7 @@ See [CHANGELOG](CHANGELOG.md) for release history.
 ## Optional pool preparation and unload
 
 Required active IForgePoolScenePreparation declarations are awaited before readiness completes, including a visible failure when the pooling provider is unavailable. UnitySceneBackend closes pool admission before native unload; a settled failed unload can reopen a fresh scope. The cooperation uses God contracts only and adds no Object Pooling assembly or package dependency. See Documentation~/ObjectPoolingCooperation.md. All package installations use immutable Git sources.
+
+## Help: lifecycle failure inspection
+
+God 0.34.0 supplies optional capture without a Unity logging fallback. Inspect SceneReadinessBehaviour.CancellationFailure and SceneLoadingPresentation.CleanupFailure when callbacks or presentation cleanup fail. For example, correct a throwing readiness cancellation callback, re-enable its owner and retry through the normal recovery controls. Remaining cleanup still runs; recovery shows a presentation cleanup failure inline. No automatic retry or scene mutation is introduced.
