@@ -8,11 +8,11 @@ This guide describes package-specific implementation. It does not replace the au
 
 Use Unity 6000.6.3f1. Install licensed Odin Inspector and Quantum Console separately; their assets are not redistributed with this package.
 
-The manifest requires com.geurts.gameforge.god 0.33.0 and com.unity.inputsystem 1.20.0. God supplies shared authoring validation and collapsible sections, Editor window sizing, scene cooperation and input-suspension contracts. Install or update God first, then refresh its catalogue and install Scene Loading and Bootstrap.
+The manifest requires com.geurts.gameforge.god 0.34.0 and com.unity.inputsystem 1.20.0. God supplies shared authoring validation and collapsible sections, Editor window sizing, scene cooperation and input-suspension contracts. Install or update God first, then refresh its catalogue and install Scene Loading and Bootstrap.
 
 For manual installation, use Unity Package Manager's **Install package from Git URL** in this order:
 
-1. `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.33.0`
+1. `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.34.0`
 2. `https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#v0.6.0`
 
 Both packages are at their repository roots and need no `?path=` suffix. The repositories are private; the machine running Unity needs authenticated GitHub access. Keep the existing God settings when updating: replace its package source through Package Manager without removing God first. Verify the resolved versions and compilation before configuring scenes. Updating the catalogue alone does not perform these installations.
@@ -160,4 +160,4 @@ Record the final Unity patch, dependency versions and actual checks used. Requir
 
 The Editor suite completed 139 cases: 138 passed and one symbolic-link case was skipped for Windows error 1314. The updated handler passed 24 Editor runtime checks. A non-development Windows IL2CPP build with High stripping completed with zero errors or warnings, and the player passed 24 checks. The sample's 24 creation/Undo/Redo checks were also rechecked successfully. These results complement the preservation matrix above; they do not prove every display environment or concrete multiplayer integration.
 
-The released package is available from its standalone Git repository and requires God 0.33.0 or later. Catalogue publication does not upgrade an existing Unity project automatically. Concrete networking adapters and end-to-end multiplayer validation remain deferred until the game selects its networking framework. See [Authoring Validation](AuthoringValidation.md) for current automated evidence and the remaining physical/rendered acceptance.
+The released package is available from its standalone Git repository and requires God 0.34.0 or later. Catalogue publication does not upgrade an existing Unity project automatically. Concrete networking adapters and end-to-end multiplayer validation remain deferred until the game selects its networking framework. See [Authoring Validation](AuthoringValidation.md) for current automated evidence and the remaining physical/rendered acceptance.
