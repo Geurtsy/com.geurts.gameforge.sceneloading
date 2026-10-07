@@ -8,7 +8,7 @@ This guide describes package-specific implementation. It does not replace the au
 
 Use Unity 6000.6.3f1. Install licensed Odin Inspector and Quantum Console separately; their assets are not redistributed with this package.
 
-The manifest requires com.geurts.gameforge.god 0.34.0 and com.unity.inputsystem 1.20.0. God supplies shared authoring validation and collapsible sections, Editor window sizing, scene cooperation and input-suspension contracts. Install or update God first, then refresh its catalogue and install Scene Loading and Bootstrap.
+The manifest requires com.geurts.gameforge.god 0.35.0 and com.unity.inputsystem 1.20.0. God supplies shared authoring validation and collapsible sections, Editor window sizing, scene cooperation and input-suspension contracts. Install or update God first, then refresh its catalogue and install Scene Loading and Bootstrap.
 
 For manual installation, use Unity Package Manager's **Install package from Git URL** in this order:
 

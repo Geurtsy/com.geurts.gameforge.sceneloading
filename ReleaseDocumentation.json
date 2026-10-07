@@ -6,7 +6,6 @@
   "currentDocuments": [
     "Documentation~/AIUsability.md",
     "Documentation~/GettingStarted.md",
-    "Documentation~/IntegratedSetup.md",
     "Documentation~/ObjectPoolingCooperation.md",
     "README.md"
   ],
@@ -15,7 +14,8 @@
     "Documentation~/BootstrapOwnershipValidation.md",
     "Documentation~/LabelLayoutValidation.md",
     "Documentation~/SceneLoadActionsValidation.md",
-    "Documentation~/ScenePickerValidation.md"
+    "Documentation~/ScenePickerValidation.md",
+    "Documentation~/IntegratedSetup.md"
   ],
   "examples": [
     {

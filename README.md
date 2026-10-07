@@ -1,5 +1,9 @@
 # Geurts Game Forge Scene Loading and Bootstrap
 
+See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
+
+This release requires **God 0.35.0**. Optional peer integrations retain their existing boundaries.
+
 **Package:** com.geurts.gameforge.sceneloading
 
 **Version:** 0.7.0
@@ -8,7 +12,7 @@
 
 This reusable brick retains the bootstrap scene while replacing or adding gameplay scenes. It coordinates destination groups, local transitions and loading screens, scene readiness, gameplay input ownership, timeout/draining/recovery, and framework-independent shared-scene orchestration.
 
-God owns discovery, lifecycle, settings and optional cooperation contracts. This package requires **God 0.34.0 or later** for cached authoring findings and nested collapsible sections alongside ordinary bootstrap-owned hosts, shared Editor sizing, scene cooperation and input ownership. Odin Inspector and Quantum Console must be installed separately through their licensed distributions. Input System 1.20.0 is declared in the package manifest. Diagnostics is optional: logging uses God's optional capture facade without Unity mirroring or fallback.
+God owns discovery, lifecycle, settings and optional cooperation contracts. This package requires **God 0.35.0 or later** for cached authoring findings and nested collapsible sections alongside ordinary bootstrap-owned hosts, shared Editor sizing, scene cooperation and input ownership. Odin Inspector and Quantum Console must be installed separately through their licensed distributions. Input System 1.20.0 is declared in the package manifest. Diagnostics is optional: logging uses God's optional capture facade without Unity mirroring or fallback.
 
 The runtime host now remains in the ordinary loaded bootstrap scene. Start from the configured retained bootstrap with an enabled Forge Bootstrap; the active content scene never becomes the owner of application-wide work. Stop still drains already-started native operations before releasing its root. Existing scene/catalogue identities are preserved. Isolated native Editor and Windows Mono/IL2CPP integration checks passed; see [the scoped validation report](Documentation~/BootstrapOwnershipValidation.md) for exact evidence and remaining acceptance.
 
@@ -68,7 +72,7 @@ Required active IForgePoolScenePreparation declarations are awaited before readi
 
 ## Help: lifecycle failure inspection
 
-God 0.34.0 supplies optional capture without a Unity logging fallback. Inspect SceneReadinessBehaviour.CancellationFailure and SceneLoadingPresentation.CleanupFailure when callbacks or presentation cleanup fail. For example, correct a throwing readiness cancellation callback, re-enable its owner and retry through the normal recovery controls. Remaining cleanup still runs; recovery shows a presentation cleanup failure inline. No automatic retry or scene mutation is introduced.
+God 0.35.0 supplies optional capture without a Unity logging fallback. Inspect SceneReadinessBehaviour.CancellationFailure and SceneLoadingPresentation.CleanupFailure when callbacks or presentation cleanup fail. For example, correct a throwing readiness cancellation callback, re-enable its owner and retry through the normal recovery controls. Remaining cleanup still runs; recovery shows a presentation cleanup failure inline. No automatic retry or scene mutation is introduced.
 
 See [integrated setup and current validation](Documentation~/IntegratedSetup.md) for the compatible cohort and manual update route.
 
