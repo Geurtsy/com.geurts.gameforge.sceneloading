@@ -11,6 +11,16 @@ Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(req
 - `inspect_sources`: Read-only supported owner source rules. No deep/runtime checks.
 - `save_settings`: Validate and save an explicit Scene Loading settings draft through the same owner service as the window.
 
+## Operation inputs
+
+Omit `targets` for an owner-wide source inspection. An explicitly empty collection checks no objects. `Inspect` reports admission or source findings; only a separate execution request may change state. Every argument is a string in the request dictionary. Typed payloads remain caller-owned. An inspection result with findings is not a clean-health claim.
+
+| Operation | Explicit input | Dispatch |
+|---|---|---|
+| `save_settings` | Payload: explicit `SceneLoadingSettings` draft. Runtime changes take effect at the existing next-Play boundary. | Execute |
+
+The [owner adapter](../Editor/SceneLoadingAutomationProvider.cs) defines the supported payload types and delegates to the existing owner services. Check `Status`, `Verification`, `Findings` and actual `Targets`; unknown verification never implies rollback. Read-only project reports do not execute any of these actions.
+
 ## Compile-checked example
 
 The source below is copied into the isolated Unity Editor fixture and compiled before release.
