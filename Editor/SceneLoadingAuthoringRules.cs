@@ -11,10 +11,12 @@ namespace Geurts.GameForge.SceneLoading.Editor
     /// <summary>Read-only owner adapters shared by inspectors, setup validation and the retained draft window.</summary>
     public static class SceneLoadingAuthoringRules
     {
+        /// <summary>Reads the supplied pool settings draft and reports validation issues without saving it.</summary>
         public static ForgeAuthoringObjectResult Settings(SceneLoadingSettings settings, string owner = "Scene Loading settings", bool build = true)
             => new ForgeAuthoringObjectResult(owner, settings == null ? FORGE_AUTHORING_STATE.UNAVAILABLE : FORGE_AUTHORING_STATE.CHECKED,
                 SceneLoadingSetup.ValidateIssues(settings, build), settings == null ? "Settings are missing." : "");
 
+        /// <summary>Checks the authored scene-loading destination without loading or unloading scenes.</summary>
         public static ForgeAuthoringObjectResult Action(SceneLoadAction asset, SceneLoadingSettings settings)
         {
             if (!asset) return new ForgeAuthoringObjectResult("Missing scene action", FORGE_AUTHORING_STATE.UNAVAILABLE);
@@ -31,6 +33,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
             }
             return ForgeAuthoringObjectResult.Checked(asset, findings.Select(finding => finding.ForObject(asset, finding.Field == "Destination id" ? "_destination.id" : "")).ToArray());
         }
+        /// <summary>Inspects the supplied presentation asset source using the owner rules without applying changes.</summary>
         public static ForgeAuthoringObjectResult PresentationAsset(SceneLoadingPresentationAsset asset) => !asset
             ? new ForgeAuthoringObjectResult("Missing presentation asset", FORGE_AUTHORING_STATE.UNAVAILABLE)
             : ForgeAuthoringObjectResult.Checked(asset, Presentation(asset.CreateSettings(), asset.name, "Presentation").ToArray());

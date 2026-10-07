@@ -384,11 +384,13 @@ namespace Geurts.GameForge.SceneLoading
         {
             private readonly BrickContext _context;
             internal SessionPolicy(BrickContext context) { _context = context; }
+            /// <summary>Inspects the supplied try enter source using the owner rules without applying changes.</summary>
             public bool TryEnter(SceneDestination destination, out string reason)
             {
                 reason = "";
                 return !_context.TryGet<IForgeGameplaySession>(out var session) || !session.Active || session.TryEnter(destination.id, destination.noCheats, out reason);
             }
+            /// <summary>Inspects the supplied commit entry source using the owner rules without applying changes.</summary>
             public bool CommitEntry(SceneDestination destination, out string reason)
             {
                 reason = "";

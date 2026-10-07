@@ -332,6 +332,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
     internal sealed class SceneLoadingBuildValidation : IPreprocessBuildWithReport
     {
         public int callbackOrder => 100;
+        /// <summary>Inspects the supplied on preprocess build source using the owner rules without applying changes.</summary>
         public void OnPreprocessBuild(BuildReport report)
         {
             var store = new BrickSettingsStore(Path.Combine(Path.GetDirectoryName(Application.dataPath), "ProjectSettings/GeurtsGameForge"));
