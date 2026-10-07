@@ -2,7 +2,7 @@
 
 **Package:** com.geurts.gameforge.sceneloading
 
-**Version:** 0.6.1
+**Version:** 0.7.0
 
 **Target:** Unity 6000.6.3f1
 
@@ -71,3 +71,16 @@ Required active IForgePoolScenePreparation declarations are awaited before readi
 God 0.34.0 supplies optional capture without a Unity logging fallback. Inspect SceneReadinessBehaviour.CancellationFailure and SceneLoadingPresentation.CleanupFailure when callbacks or presentation cleanup fail. For example, correct a throwing readiness cancellation callback, re-enable its owner and retry through the normal recovery controls. Remaining cleanup still runs; recovery shows a presentation cleanup failure inline. No automatic retry or scene mutation is introduced.
 
 See [integrated setup and current validation](Documentation~/IntegratedSetup.md) for the compatible cohort and manual update route.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.sceneloading",
+  "packageVersion": "0.7.0",
+  "dependencies": {
+    "com.geurts.gameforge.god": "0.35.0",
+    "com.unity.inputsystem": "1.20.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->

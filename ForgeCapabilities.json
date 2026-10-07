@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.sceneloading",
+  "packageVersion": "0.7.0",
+  "maturity": "pre_release",
+  "prerequisites": [
+    {
+      "id": "com.geurts.gameforge.god",
+      "kind": "package",
+      "minimumVersion": "0.35.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "com.unity.inputsystem",
+      "kind": "package",
+      "minimumVersion": "1.20.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "odin_inspector",
+      "kind": "licensed_integration",
+      "minimumVersion": "",
+      "required": true,
+      "detail": "Import licensed Odin Inspector through its supported distribution; declaration does not prove vendor readiness."
+    },
+    {
+      "id": "quantum_console",
+      "kind": "licensed_integration",
+      "minimumVersion": "",
+      "required": true,
+      "detail": "Import licensed Quantum Console through its supported distribution; declaration does not prove vendor readiness."
+    }
+  ],
+  "features": [
+    {
+      "id": "scene_authoring",
+      "description": "Saved settings and source-asset validation with effective Build Profile checks.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "editor",
+      "operations": [
+        "inspect_sources",
+        "save_settings"
+      ],
+      "validation": [
+        "editor_source_and_contracts"
+      ]
+    },
+    {
+      "id": "scene_loading",
+      "description": "Retained-bootstrap content scene orchestration and recovery.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "runtime",
+      "operations": [],
+      "validation": [
+        "existing_runtime_contracts_not_feature_execution"
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "id": "inspect_sources",
+      "description": "Read-only supported owner source rules. No deep/runtime checks.",
+      "source": "Editor/SceneLoadingAutomationProvider.cs",
+      "symbol": "SceneLoadingAutomationProvider",
+      "confirmationRequired": false
+    },
+    {
+      "id": "save_settings",
+      "description": "Validate and save an explicit Scene Loading settings draft through the same owner service as the window.",
+      "source": "Editor/SceneLoadingAutomationProvider.cs",
+      "symbol": "SceneLoadingAutomationProvider",
+      "confirmationRequired": false
+    }
+  ],
+  "validation": {
+    "unityVersion": "6000.6.3f1",
+    "scope": "Editor APIs, owner source rules, metadata and supported examples. See matching release evidence.",
+    "unverified": [
+      "Interactive desktop and physical input acceptance.",
+      "Declared runtime features have not been exercised by merely capturing a report."
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.sceneloading",
+  "packageVersion": "0.7.0",
+  "previousVersion": "0.6.1",
+  "currentDocuments": [
+    "Documentation~/AIUsability.md",
+    "Documentation~/GettingStarted.md",
+    "Documentation~/IntegratedSetup.md",
+    "Documentation~/ObjectPoolingCooperation.md",
+    "README.md"
+  ],
+  "historicalDocuments": [
+    "Documentation~/AuthoringValidation.md",
+    "Documentation~/BootstrapOwnershipValidation.md",
+    "Documentation~/LabelLayoutValidation.md",
+    "Documentation~/SceneLoadActionsValidation.md",
+    "Documentation~/ScenePickerValidation.md"
+  ],
+  "examples": [
+    {
+      "source": "Tools~/Examples/AutomationExample.cs",
+      "symbol": "GeurtsGameForgeSceneLoadingandBootstrapAutomationExample"
+    }
+  ]
+}

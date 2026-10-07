@@ -160,4 +160,17 @@ Record the final Unity patch, dependency versions and actual checks used. Requir
 
 The Editor suite completed 139 cases: 138 passed and one symbolic-link case was skipped for Windows error 1314. The updated handler passed 24 Editor runtime checks. A non-development Windows IL2CPP build with High stripping completed with zero errors or warnings, and the player passed 24 checks. The sample's 24 creation/Undo/Redo checks were also rechecked successfully. These results complement the preservation matrix above; they do not prove every display environment or concrete multiplayer integration.
 
-The released package is available from its standalone Git repository and requires God 0.34.0 or later. Catalogue publication does not upgrade an existing Unity project automatically. Concrete networking adapters and end-to-end multiplayer validation remain deferred until the game selects its networking framework. See [Authoring Validation](AuthoringValidation.md) for current automated evidence and the remaining physical/rendered acceptance.
+The released package is available from its standalone Git repository and requires God 0.35.0 or later. Catalogue publication does not upgrade an existing Unity project automatically. Concrete networking adapters and end-to-end multiplayer validation remain deferred until the game selects its networking framework. See [Authoring Validation](AuthoringValidation.md) for current automated evidence and the remaining physical/rendered acceptance.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.sceneloading",
+  "packageVersion": "0.7.0",
+  "dependencies": {
+    "com.geurts.gameforge.god": "0.35.0",
+    "com.unity.inputsystem": "1.20.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->

@@ -183,7 +183,8 @@ namespace Geurts.GameForge.SceneLoading.Editor
                     ShowMessage("Settings were not saved. Fix the following configuration issues; your edits remain in the draft:\n" + string.Join("\n", errors), true);
                     return false;
                 }
-                Store.Save(SceneLoadingBrick.PackageId, _view.settings);
+                var outcome = SceneLoadingAutomationProvider.SaveSettings(new ForgeOperationRequest(SceneLoadingBrick.PackageId, "save_settings"), _view.settings);
+                if (outcome.Status != FORGE_OPERATION_STATUS.SUCCEEDED) { ShowMessage(outcome.Detail, true); return false; }
                 _baselineJson = JsonUtility.ToJson(_view.settings);
                 _savedSettingsChanged = false;
                 PersistDraft();
@@ -292,38 +293,38 @@ namespace Geurts.GameForge.SceneLoading.Editor
         public static IReadOnlyList<ForgeAuthoringFinding> ValidateIssues(SceneLoadingSettings settings, bool build)
         {
             var findings = new List<ForgeAuthoringFinding>();
-            if (settings == null) { findings.Add(new ForgeAuthoringFinding("Bootstrap", "Settings", "Settings are missing. Reload the Scene Loading settings.")); return findings.AsReadOnly(); }
-            if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(settings.bootstrapScenePath)) findings.Add(new ForgeAuthoringFinding("Bootstrap", "bootstrapScenePath", "Bootstrap scene is missing. Run Build Forge setup or select the existing SCN_BigBang scene."));
-            if (!SceneLoadingRules.ValidTimeout(settings.operationTimeoutSeconds)) findings.Add(new ForgeAuthoringFinding("Recovery", "operationTimeoutSeconds", "Set the operation timeout to a finite value between 0.1 seconds and 24 hours (86400 seconds)."));
+            if (settings == null) { findings.Add(ForgeAuthoringFinding.Detailed("Bootstrap", "Settings", "Settings are missing. Reload the Scene Loading settings.", ruleId: "settings_missing", ownerPackageId: "com.geurts.gameforge.sceneloading", remedy: "Correct the reported configuration in the Scene Loading draft and review before saving.")); return findings.AsReadOnly(); }
+            if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(settings.bootstrapScenePath)) findings.Add(ForgeAuthoringFinding.Detailed("Bootstrap", "bootstrapScenePath", "Bootstrap scene is missing. Run Build Forge setup or select the existing SCN_BigBang scene.", ruleId: "bootstrap_scene", ownerPackageId: "com.geurts.gameforge.sceneloading", remedy: "Correct the reported configuration in the Scene Loading draft and review before saving."));
+            if (!SceneLoadingRules.ValidTimeout(settings.operationTimeoutSeconds)) findings.Add(ForgeAuthoringFinding.Detailed("Recovery", "operationTimeoutSeconds", "Set the operation timeout to a finite value between 0.1 seconds and 24 hours (86400 seconds).", ruleId: "operation_timeout", ownerPackageId: "com.geurts.gameforge.sceneloading", remedy: "Correct the reported configuration in the Scene Loading draft and review before saving."));
             var ids = new HashSet<string>(StringComparer.Ordinal); int index = 0;
             foreach (var destination in settings.destinations ?? new List<SceneDestination>())
             {
                 string field = "destinations[" + index++ + "]";
-                if (destination == null || string.IsNullOrWhiteSpace(destination.id) || !ids.Add(destination.id)) { findings.Add(new ForgeAuthoringFinding("Destinations", field + ".id", "Every destination needs one unique identifier.")); continue; }
+                if (destination == null || string.IsNullOrWhiteSpace(destination.id) || !ids.Add(destination.id)) { findings.Add(ForgeAuthoringFinding.Detailed("Destinations", field + ".id", "Every destination needs one unique identifier.", ruleId: "destination_identity", ownerPackageId: "com.geurts.gameforge.sceneloading", remedy: "Correct the reported configuration in the Scene Loading draft and review before saving.")); continue; }
                 foreach (var issue in SceneLoadingRules.DestinationIssues(destination, SCENE_LOAD_MODE.REPLACE_GAMEPLAY, settings.bootstrapScenePath,
                     path => AssetDatabase.LoadAssetAtPath<SceneAsset>(path) ? null : "Missing scene: " + path))
-                    findings.Add(new ForgeAuthoringFinding("Destinations", field + "." + issue.Field, destination.id + ": " + issue.Message));
-                if (!SceneLoadingRules.ValidActionIdentifier(destination)) findings.Add(new ForgeAuthoringFinding("Destinations", field + ".id",
-                    "Existing identifier '" + destination.id + "' is retained. Use lower_snake_case for newly authored identifiers; review callers before any deliberate rename.", FORGE_AUTHORING_SEVERITY.WARNING));
+                    findings.Add(ForgeAuthoringFinding.Detailed("Destinations", field + "." + issue.Field, destination.id + ": " + issue.Message, ruleId: "destination_scenes", ownerPackageId: "com.geurts.gameforge.sceneloading", remedy: "Correct the reported configuration in the Scene Loading draft and review before saving."));
+                if (!SceneLoadingRules.ValidActionIdentifier(destination)) findings.Add(ForgeAuthoringFinding.Detailed("Destinations", field + ".id",
+                    "Existing identifier '" + destination.id + "' is retained. Use lower_snake_case for newly authored identifiers; review callers before any deliberate rename.", FORGE_AUTHORING_SEVERITY.WARNING, ruleId: "legacy_destination_identity", ownerPackageId: "com.geurts.gameforge.sceneloading", remedy: "Correct the reported configuration in the Scene Loading draft and review before saving."));
             }
             foreach (var selection in new[] { (settings.startingDestinationId, "Bootstrap", "startingDestinationId"), (settings.safeDestinationId, "Recovery", "safeDestinationId") })
-                if (!string.IsNullOrWhiteSpace(selection.Item1) && !ids.Contains(selection.Item1)) findings.Add(new ForgeAuthoringFinding(selection.Item2, selection.Item3, "Destination '" + selection.Item1 + "' is not configured. Add it or clear the selection."));
+                if (!string.IsNullOrWhiteSpace(selection.Item1) && !ids.Contains(selection.Item1)) findings.Add(ForgeAuthoringFinding.Detailed(selection.Item2, selection.Item3, "Destination '" + selection.Item1 + "' is not configured. Add it or clear the selection.", ruleId: "selected_destination", ownerPackageId: "com.geurts.gameforge.sceneloading", remedy: "Correct the reported configuration in the Scene Loading draft and review before saving."));
             findings.AddRange(SceneLoadingAuthoringRules.Presentation(settings.presentationDefaults, "Defaults", "Presentation"));
             var overrides = new HashSet<string>(StringComparer.Ordinal); index = 0;
             foreach (var entry in settings.sceneOverrides ?? new List<ScenePresentationOverride>())
             {
                 string field = "sceneOverrides[" + index++ + "]";
-                if (entry == null || !overrides.Add(entry.scenePath ?? "") || !AssetDatabase.LoadAssetAtPath<SceneAsset>(entry.scenePath)) { findings.Add(new ForgeAuthoringFinding("Presentation", field + ".scenePath", "Each presentation override needs a unique existing scene path.")); continue; }
+                if (entry == null || !overrides.Add(entry.scenePath ?? "") || !AssetDatabase.LoadAssetAtPath<SceneAsset>(entry.scenePath)) { findings.Add(ForgeAuthoringFinding.Detailed("Presentation", field + ".scenePath", "Each presentation override needs a unique existing scene path.", ruleId: "presentation_override", ownerPackageId: "com.geurts.gameforge.sceneloading", remedy: "Correct the reported configuration in the Scene Loading draft and review before saving.")); continue; }
                 findings.AddRange(SceneLoadingAuthoringRules.Presentation(entry.presentation, field + " (" + entry.scenePath + ")", "Presentation"));
             }
             if (build)
             {
                 BuildProfile profile = BuildProfile.GetActiveBuildProfile();
                 var scenes = (profile != null && profile.overrideGlobalScenes ? profile.scenes : EditorBuildSettings.globalScenes).Where(scene => scene.enabled).ToArray();
-                if (scenes.Length == 0 || scenes[0].path != settings.bootstrapScenePath) findings.Add(new ForgeAuthoringFinding("Bootstrap", "Build Profile", "Set bootstrap first in the selected Build Profile's enabled scene list."));
+                if (scenes.Length == 0 || scenes[0].path != settings.bootstrapScenePath) findings.Add(ForgeAuthoringFinding.Detailed("Bootstrap", "Build Profile", "Set bootstrap first in the selected Build Profile's enabled scene list.", ruleId: "bootstrap_build_order", ownerPackageId: "com.geurts.gameforge.sceneloading", remedy: "Correct the reported configuration in the Scene Loading draft and review before saving."));
                 foreach (var destination in settings.destinations ?? new List<SceneDestination>())
                     foreach (string path in destination?.scenePaths ?? new List<string>())
-                        if (!scenes.Any(scene => scene.path == path)) findings.Add(new ForgeAuthoringFinding("Destinations", destination.id + " / Build Profile", "Enable destination scene in the selected Build Profile: " + path));
+                        if (!scenes.Any(scene => scene.path == path)) findings.Add(ForgeAuthoringFinding.Detailed("Destinations", destination.id + " / Build Profile", "Enable destination scene in the selected Build Profile: " + path, ruleId: "destination_build_inclusion", ownerPackageId: "com.geurts.gameforge.sceneloading", remedy: "Correct the reported configuration in the Scene Loading draft and review before saving."));
             }
             return findings.AsReadOnly();
         }

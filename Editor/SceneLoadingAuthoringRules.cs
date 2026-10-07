@@ -20,16 +20,16 @@ namespace Geurts.GameForge.SceneLoading.Editor
             if (!asset) return new ForgeAuthoringObjectResult("Missing scene action", FORGE_AUTHORING_STATE.UNAVAILABLE);
             if (settings == null) return new ForgeAuthoringObjectResult(asset.name, FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "Project settings could not be read.");
             var request = asset.CreateRequest(); var findings = new List<ForgeAuthoringFinding>();
-            if (!SceneLoadingRules.ValidActionIdentifier(request.Destination)) findings.Add(new ForgeAuthoringFinding("Scene change", "Destination id", "Enter a destination id in lower_snake_case: lowercase letters/digits with single underscores."));
+            if (!SceneLoadingRules.ValidActionIdentifier(request.Destination)) findings.Add(ForgeAuthoringFinding.Detailed("Scene change", "Destination id", "Enter a destination id in lower_snake_case: lowercase letters/digits with single underscores.", ruleId: "destination_identity", ownerPackageId: "com.geurts.gameforge.sceneloading", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
             foreach (var issue in SceneLoadingRules.DestinationIssues(request.Destination, request.Mode, settings.bootstrapScenePath,
                 path => AssetDatabase.LoadAssetAtPath<SceneAsset>(path) ? null : "Scene is unavailable: " + path + ". Choose an existing scene asset."))
-                findings.Add(new ForgeAuthoringFinding(issue.Section, issue.Field, issue.Message));
+                findings.Add(ForgeAuthoringFinding.Detailed(issue.Section, issue.Field, issue.Message, ruleId: "destination_configuration", ownerPackageId: "com.geurts.gameforge.sceneloading", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
             if (request.UsePresentation)
             {
                 var presentation = request.Presentation ?? settings.ResolvePresentation(request.Destination?.mainScenePath);
                 foreach (var finding in Presentation(presentation, "Action loading effects", "Loading effects")) findings.Add(finding);
             }
-            return ForgeAuthoringObjectResult.Checked(asset, findings.ToArray());
+            return ForgeAuthoringObjectResult.Checked(asset, findings.Select(finding => finding.ForObject(asset, finding.Field == "Destination id" ? "_destination.id" : "")).ToArray());
         }
         public static ForgeAuthoringObjectResult PresentationAsset(SceneLoadingPresentationAsset asset) => !asset
             ? new ForgeAuthoringObjectResult("Missing presentation asset", FORGE_AUTHORING_STATE.UNAVAILABLE)
@@ -43,15 +43,15 @@ namespace Geurts.GameForge.SceneLoading.Editor
             {
                 string path = issue.Section == "Presentation" ? section : section + "/" + issue.Section;
                 string message = issue.Message; if (message.Length > 0) message = char.ToLowerInvariant(message[0]) + message.Substring(1);
-                findings.Add(new ForgeAuthoringFinding(path, owner + " / " + issue.Field, owner + ": " + message));
+                findings.Add(ForgeAuthoringFinding.Detailed(path, owner + " / " + issue.Field, owner + ": " + message, ruleId: "presentation_configuration", ownerPackageId: "com.geurts.gameforge.sceneloading", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
             }
             if (settings == null) return findings.AsReadOnly();
             if (settings.transition == SCENE_TRANSITION.CUSTOM && !settings.TransitionAsset && !string.IsNullOrWhiteSpace(settings.customTransitionResource) && !Resources.Load<SceneTransitionAsset>(settings.customTransitionResource))
-                findings.Add(new ForgeAuthoringFinding(section + "/Transition", owner + " / customTransitionResource", owner + ": choose an existing Resources SceneTransitionAsset for the custom transition."));
+                findings.Add(ForgeAuthoringFinding.Detailed(section + "/Transition", owner + " / customTransitionResource", owner + ": choose an existing Resources SceneTransitionAsset for the custom transition.", ruleId: "transition_resource", ownerPackageId: "com.geurts.gameforge.sceneloading", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
             if (settings.loadingScreenEnabled && !settings.LoadingScreenAsset && !string.IsNullOrWhiteSpace(settings.customLoadingScreenResource) && !Resources.Load<SceneLoadingScreenAsset>(settings.customLoadingScreenResource))
-                findings.Add(new ForgeAuthoringFinding(section + "/Loading screen", owner + " / customLoadingScreenResource", owner + ": choose an existing Resources SceneLoadingScreenAsset."));
+                findings.Add(ForgeAuthoringFinding.Detailed(section + "/Loading screen", owner + " / customLoadingScreenResource", owner + ": choose an existing Resources SceneLoadingScreenAsset.", ruleId: "loading_screen_resource", ownerPackageId: "com.geurts.gameforge.sceneloading", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
             if (settings.inputBlocking == SCENE_INPUT_BLOCKING.CUSTOM && !settings.InputBlockerAsset && !string.IsNullOrWhiteSpace(settings.customInputBlockerResource) && !Resources.Load<SceneInputBlockerAsset>(settings.customInputBlockerResource))
-                findings.Add(new ForgeAuthoringFinding(section + "/Gameplay input", owner + " / customInputBlockerResource", owner + ": choose an existing Resources SceneInputBlockerAsset."));
+                findings.Add(ForgeAuthoringFinding.Detailed(section + "/Gameplay input", owner + " / customInputBlockerResource", owner + ": choose an existing Resources SceneInputBlockerAsset.", ruleId: "input_blocker_resource", ownerPackageId: "com.geurts.gameforge.sceneloading", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
             return findings.AsReadOnly();
         }
     }
