@@ -88,3 +88,5 @@ See [integrated setup and current validation](Documentation~/IntegratedSetup.md)
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
+
+Use [practical game integration](Documentation~/GameIntegration.md) for setup, use, failure handling and cleanup.

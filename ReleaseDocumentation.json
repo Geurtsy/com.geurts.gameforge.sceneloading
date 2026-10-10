@@ -7,7 +7,8 @@
     "Documentation~/AIUsability.md",
     "Documentation~/GettingStarted.md",
     "Documentation~/ObjectPoolingCooperation.md",
-    "README.md"
+    "README.md",
+    "Documentation~/GameIntegration.md"
   ],
   "historicalDocuments": [
     "Documentation~/AuthoringValidation.md",
@@ -21,6 +22,19 @@
     {
       "source": "Tools~/Examples/AutomationExample.cs",
       "symbol": "GeurtsGameForgeSceneLoadingandBootstrapAutomationExample"
+    },
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "symbol": "GameDestinationFlow"
+    }
+  ],
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "tests": [
+        "Geurts.GameForge.Examples.Tests.SceneIntegrationRecipeTests.DestinationReplacementRetainsBootstrap"
+      ]
     }
   ]
 }
