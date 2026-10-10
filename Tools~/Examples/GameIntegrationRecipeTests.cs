@@ -19,6 +19,12 @@ namespace Geurts.GameForge.Examples.Tests
             const string first = "Assets/_Project/Scenes/Test/SCN_Recipe_First.unity";
             const string second = "Assets/_Project/Scenes/Test/SCN_Recipe_Second.unity";
             EditorSceneManager.OpenScene(boot); yield return new EnterPlayMode();
+            yield return ExerciseLoadedScenes(boot, first, second);
+            yield return new ExitPlayMode();
+        }
+        private static IEnumerator ExerciseLoadedScenes(string boot, string first, string second)
+        {
+            // Allocate captured observations after EnterPlayMode's domain reload.
             var settings = new SceneLoadingSettings { bootstrapScenePath = boot };
             settings.destinations.Add(new SceneDestination { id = "first_level", mainScenePath = first, scenePaths = new System.Collections.Generic.List<string> { first } });
             settings.destinations.Add(new SceneDestination { id = "second_level", mainScenePath = second, scenePaths = new System.Collections.Generic.List<string> { second } });
@@ -41,7 +47,6 @@ namespace Geurts.GameForge.Examples.Tests
                 Assert.That(missing.Result.Succeeded, Is.False); Assert.That(SceneManager.GetSceneByPath(second).isLoaded, Is.True);
             }
             finally { service.StopAsync(); UnityEngine.Object.DestroyImmediate(host); }
-            yield return new ExitPlayMode();
         }
         /// <summary>Always releases the isolated Play session.</summary>
         [UnityTearDown] public IEnumerator Cleanup() { if (EditorApplication.isPlaying) yield return new ExitPlayMode(); }
