@@ -12,8 +12,12 @@ namespace Geurts.GameForge.SceneLoading
 {
     /// <summary>God discovers and owns this optional brick; constructors never create runtime objects.</summary>
     [Brick, Preserve]
-    public sealed class SceneLoadingBrick : IBrick
+    public sealed class SceneLoadingBrick : IBrick, IBrickSettingsValidation
     {
+        /// <summary>Checks supported saved configuration while disabled or running, without starting services or repairing stored values.</summary>
+        /// <param name="json">The complete object payload from this owner's settings envelope.</param>
+        public void ValidateSettingsJson(string json) => BrickSettingsStore.ValidateJson<SceneLoadingSettings>(json);
+
         public const string PackageId = "com.geurts.gameforge.sceneloading";
         private SceneRuntimeHost _host;
         private GameObject _owner;
