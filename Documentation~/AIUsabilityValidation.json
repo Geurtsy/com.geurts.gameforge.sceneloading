@@ -2,28 +2,92 @@
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.sceneloading",
   "packageVersion": "0.7.1",
+  "sourceFingerprint": "045b48c5134337662712d7555d9d3201ba1daa54dca2d60ccbd9f36d07efeff6",
+  "testedCandidateCommit": "a6679353a0b5a945f839da23a342eb2c0e1ef9ff",
   "unityVersion": "6000.6.3f1",
-  "sourceFingerprint": "47d7dc786a68b328f37ec15969647c4e00d4d21bcd11c1d6c96dd1fb2f9ca6b4",
-  "testedCandidateCommit": "1f9583977a88e39551e6bfb51174760dfafbb2ab",
-  "recordedUtc": "2026-10-07T07:33:06.872555+00:00",
-  "passed": 0,
+  "recordedUtc": "2026-10-10T23:14:12.382771+00:00",
+  "publicationReady": true,
+  "passed": 135,
   "failed": 0,
   "skipped": 1,
-  "examplesCompiled": false,
+  "examplesCompiled": true,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "scope": "Pending fresh validation of the compliance-17 candidate. Historical acceptance is not reused as current evidence.",
-  "resultFileSha256": "841d9e31fe50cea58500d8ce41e643207016d644288eb65551019e6ca75ce3fa",
+  "commandmentsBaseline": {
+    "version": "0.59.0",
+    "commit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+    "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git"
+  },
+  "scope": "Demonstrated compliance corrections only; source-matched Editor/Play checks and separately scoped native evidence. Counts are actual successful executions across the named runs, including repeated independent/bootstrap checks.",
+  "findings": [
+    {
+      "id": "GF-R3-006",
+      "title": "Public classes still lack meaningful XML descriptions",
+      "requirementReferences": [
+        {
+          "file": "GeurtsTechniques/GeurtsCodeTechnique.md",
+          "section": "Public Classes",
+          "version": "0.1.1",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsCodeTechnique.md"
+        }
+      ]
+    },
+    {
+      "id": "GF-R3-007",
+      "title": "Public methods have incomplete XML summaries and parameter/return contracts",
+      "requirementReferences": [
+        {
+          "file": "GeurtsTechniques/GeurtsCodeTechnique.md",
+          "section": "Public Methods",
+          "version": "0.1.1",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsCodeTechnique.md"
+        }
+      ]
+    }
+  ],
+  "validationDependencies": {
+    "unmodifiedLicensedAssets": {
+      "Sirenix": {
+        "files": 99,
+        "treeSha256": "8e644e4845688597ad3f2eb19f6707afad960fa7196b4059d0afd64f84ec4a40",
+        "unmodifiedVendorSourceVerified": true
+      },
+      "QFSW": {
+        "files": 587,
+        "treeSha256": "80b5eb444a2ab188f25e7fa5f72ecc6a4b864f9613a284140d432795244d18b2",
+        "unmodifiedVendorSourceVerified": true
+      }
+    },
+    "allOwnerGitSourcesAndExamplesVerified": true
+  },
+  "runs": [
+    {
+      "kind": "full",
+      "passed": 135,
+      "failed": 0,
+      "skipped": 1,
+      "wholeRunResultSha256": "1bcc013974f88ebbe44fb29ed39a1a4baa06965e0ff39a02acef115ef4ebecbd",
+      "resultFile": "Documentation~/Validation/Compliance17/fullResults.json"
+    }
+  ],
   "conditionalChecks": [
     {
-      "test": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.ALinkedStorageParentIsRejectedWithoutInspectingItsTarget",
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.ALinkedStorageParentIsRejectedWithoutInspectingItsTarget",
+      "result": "Skipped",
       "reason": "Windows symbolic-link creation is unavailable (error 1314). This is skipped coverage."
     }
   ],
   "unverified": [
-    "Physical input and visual acceptance on the user desktop",
-    "Vendor devices, native backend playback and real player behavior",
-    "Unopened scenes and game-design content",
-    "Conditions explicitly skipped by the recorded fixture"
+    "Physical keyboard/mouse, alternate skin, high-DPI and device acceptance were not performed. Native dark-skin Inspector captures are scoped to the recorded panels and widths.",
+    "Windows batch players validate APIs, persistence and ordinary bootstrap ownership. They do not certify visual console layout, physical input, audible output, native Steam sessions or every product capability.",
+    "FMOD has separately recorded real licensed compilation and native NOSOUND_NRT checks. Audible/device acceptance and unchanged vendor RuntimeManager behavior remain outside this correction.",
+    "Real paid model naming accuracy was not tested. Synthetic audio/filtering and controlled late/cancelled request tests do not certify semantic naming accuracy.",
+    "BigBang remains exempt from dependency compliance and dependency-driven changes. Consumer installation is manual; unfinished SaveLoad and Steam features were not implemented."
   ],
-  "publicationReady": false
+  "historicalEvidence": "Earlier evidence remains under Documentation~/History and is not used as validation for this release.",
+  "bigBangDependencyExempt": false,
+  "windowsPlayerValidation": "Documentation~/Validation/Compliance17/WindowsPlayers.json",
+  "ordinalSourceTreeSha256": "045b48c5134337662712d7555d9d3201ba1daa54dca2d60ccbd9f36d07efeff6",
+  "sourceFingerprintAlgorithm": "The owning Validate-Release.ps1 algorithm; independent ordinal source hashes additionally match the Git-resolved fixture byte for byte after newline normalization."
 }

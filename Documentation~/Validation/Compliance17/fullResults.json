@@ -1,0 +1,693 @@
+{
+  "kind": "full",
+  "unityVersion": "6000.6.3f1",
+  "testedCandidateCommit": "a6679353a0b5a945f839da23a342eb2c0e1ef9ff",
+  "startUtc": "2026-10-10 23:10:15Z",
+  "endUtc": "2026-10-10 23:10:54Z",
+  "wholeRunResultSha256": "1bcc013974f88ebbe44fb29ed39a1a4baa06965e0ff39a02acef115ef4ebecbd",
+  "passed": 135,
+  "failed": 0,
+  "skipped": 1,
+  "cases": [
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.ActionFindingsInspectActualSelectedDataAndRespectSilentPresentation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.AssetProfilesDoNotChangeExistingJsonSettingsShape",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.DefaultsDescribePresentedReplacementAndHaveNoRuntimeState",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.DestinationAndProfileAreCopiedForEachInvocation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.DirectTemplatesOverrideMissingKeysAndDisabledScreenNeedsNoResource",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.EditModeInvocationReturnsActionableRejection",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.ModesPreserveActiveIntentExceptUnload(REPLACE_GAMEPLAY,True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.ModesPreserveActiveIntentExceptUnload(LOAD_ADDITIVE,True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.ModesPreserveActiveIntentExceptUnload(UNLOAD,False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.NativeSelectedInspectorCachesAllObjectsAndReleasesContextAndUndoSubscriptions",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.SilentActionDoesNotReadOrApplyProfile",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.ClosedWindowSectionRetainsDraftControlsAndFailureWithoutSavingOrLogging",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.ClosingAndReopeningTheWindowRetainsUnsavedNestedAuthoring",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.FadeAndLoadingDelayRejectInvalidDurationsIndependently(-0.01f,True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.FadeAndLoadingDelayRejectInvalidDurationsIndependently(0.0f,False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.FadeAndLoadingDelayRejectInvalidDurationsIndependently(0.2f,False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.FadeAndLoadingDelayRejectInvalidDurationsIndependently(float.NaN,True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.FadeAndLoadingDelayRejectInvalidDurationsIndependently(float.PositiveInfinity,True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.FadeAndLoadingDelayRejectInvalidDurationsIndependently(float.NegativeInfinity,True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.FreshWindowRecoversSessionDraftWithItsBaselineAndNoExistingView",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.SharedDestinationRulesPreserveFirstFailureAndNeverMutateProtectedIntent",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.SharedSettingsFindingsKeepIndependentHiddenErrorsAndPublicValidationConsistent",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.TimeoutValidationAcceptsOnlyTheSupportedFiniteRange(0.0f,True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.TimeoutValidationAcceptsOnlyTheSupportedFiniteRange(0.09f,True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.TimeoutValidationAcceptsOnlyTheSupportedFiniteRange(0.1f,False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.TimeoutValidationAcceptsOnlyTheSupportedFiniteRange(86400.0f,False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.TimeoutValidationAcceptsOnlyTheSupportedFiniteRange(86401.0f,True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.TimeoutValidationAcceptsOnlyTheSupportedFiniteRange(float.NaN,True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.TimeoutValidationAcceptsOnlyTheSupportedFiniteRange(float.PositiveInfinity,True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.TimeoutValidationAcceptsOnlyTheSupportedFiniteRange(float.NegativeInfinity,True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.BootstrapRetentionCannotBeBypassedWithAMappedPath(\"Assets/_Project/Scenes/Boot/SCN_BigBang.unity\",\"Assets/_Project/Scenes/Boot/SCN_BigBang.unity\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.BootstrapRetentionCannotBeBypassedWithAMappedPath(\"Assets/_Project/Scenes/Boot/SCN_BigBang.unity\",\"Assets/_Generated/SceneLoading/Session/Bootstrap.unity\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.BootstrapRetentionCannotBeBypassedWithAMappedPath(\"Assets/_Generated/SceneLoading/Session/Bootstrap.unity\",\"Assets/_Project/Scenes/Boot/SCN_BigBang.unity\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.BootstrapRetentionCannotBeBypassedWithAMappedPath(\"Assets/_Generated/SceneLoading/Session/Bootstrap.unity\",\"Assets/_Generated/SceneLoading/Session/Bootstrap.unity\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.NoEditorPlanLeavesPathsUnchanged",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.OriginalAndPlayCopyPathsResolveToOneSceneIdentity",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.SceneMutationsAreRejectedBeforePathResolutionOutsidePlay(\"load\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.SceneMutationsAreRejectedBeforePathResolutionOutsidePlay(\"unload\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.SceneMutationsAreRejectedBeforePathResolutionOutsidePlay(\"activate\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.ALinkedStorageParentIsRejectedWithoutInspectingItsTarget",
+      "result": "Skipped",
+      "reason": "Windows symbolic-link creation is unavailable (error 1314). This is skipped coverage."
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.AlteredCleanupTargetsAreRejectedBeforeAnOwnedAssetIsDeleted(\"outside\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.AlteredCleanupTargetsAreRejectedBeforeAnOwnedAssetIsDeleted(\"nested\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.AlteredCleanupTargetsAreRejectedBeforeAnOwnedAssetIsDeleted(\"traversal\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.ChangedFolderIdentityPreventsItsRemoval",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.ChangedFolderMetadataPreventsItsRemoval",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.MismatchedOrIncompletePlayOwnershipPreservesAssetsForManualInspection(\"asset-hash\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.MismatchedOrIncompletePlayOwnershipPreservesAssetsForManualInspection(\"metadata\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.MismatchedOrIncompletePlayOwnershipPreservesAssetsForManualInspection(\"incomplete\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.MissingStorageInsideTheProjectIsAllowedWithoutCreatingIt",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.ScenePathsAreCanonicalAssetPaths(\"Assets/Scenes/Gameplay.unity\",True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.ScenePathsAreCanonicalAssetPaths(\"Packages/com.example.scenes/Scene.unity\",True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.ScenePathsAreCanonicalAssetPaths(\"Assets/Scene With Spaces.unity\",True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.ScenePathsAreCanonicalAssetPaths(\"Assets/../Outside.unity\",False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.ScenePathsAreCanonicalAssetPaths(\"Assets/./Scene.unity\",False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.ScenePathsAreCanonicalAssetPaths(\"Assets//Scene.unity\",False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.ScenePathsAreCanonicalAssetPaths(\"Assets\\\\Scene.unity\",False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.ScenePathsAreCanonicalAssetPaths(\"/Assets/Scene.unity\",False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.ScenePathsAreCanonicalAssetPaths(\"Assets/Scene.unity/\",False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.ScenePathsAreCanonicalAssetPaths(\"Assets/Scene.prefab\",False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.ScenePathsAreCanonicalAssetPaths(null,False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.SerializedRecoveryPlanRetainsExactOwnershipForCleanupAfterReload",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.StartSceneRecoveryRestoresAnOriginallyUnsetOverride",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.StartSceneRecoveryRestoresOnlyTheSettingStillOwnedByTheSession(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.StartSceneRecoveryRestoresOnlyTheSettingStillOwnedByTheSession(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.StorageCannotEscapeTheProjectThroughTraversalOrPrefixSimilarity(\"parent\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.StorageCannotEscapeTheProjectThroughTraversalOrPrefixSimilarity(\"sibling\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.StorageCannotEscapeTheProjectThroughTraversalOrPrefixSimilarity(\"root\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.UnchangedOwnedAssetsAndEmptyOwnedFoldersAreRemovedIdempotently",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.UnknownContentPreventsOwnedFolderRemoval",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPresentationTests.DisposalIsIdempotentAndRemovesOwnedDocumentAndPanel",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPresentationTests.EachTransitionStartsWithItsOwnUnmodifiedLayer",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPresentationTests.RecoveryRejectionAppearsInTheExistingErrorView",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPresentationTests.RuntimePanelHasThePackagedThemeBeforeUse",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPresentationTests.ThrowingScreenCleanupStillReleasesTransitionAndKeepsRecoveryUsable",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.AcceptedDestinationIsIndependentOfLaterAuthoringMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.AdditiveDefaultIsSilentNonblockingAndPreservesActiveScene",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.BackgroundUnloadDoesNotChangeOtherActiveScene",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.BootstrapAndDuplicateDestinationRequestsAreRejectedBeforeMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.BootstrapIdentityCannotChangeDuringSettingsEditing",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.CanonicalPathValidationRejectsAliasesBeforeMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.CommitDenialCleansLoadedScenesWithoutReveal",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.EntryPolicyIsPureBeforeLoadingAndCommitWaitsForReadiness",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ExistingIncomingSceneIsRetainedWithoutDuplicateNativeLoad",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ExplicitAdditiveCannotWeakenConfiguredOrRetainedNoCheatsContent",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ExplicitPresentationOverridesProjectSettingsWithoutChangingThem",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.FailedReadinessCleansPartialLoadsThenRetryAndSafeDestinationWork",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.FastLoadDoesNotFlashPositiveDelayScreen",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.GroupSelectsMainSceneOverrideAndCopiesMutablePresentation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.InvalidPresentationOverrideIsRejectedBeforeOutgoingScenesUnload",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.LongSetupShowsDelayedScreenWithIndeterminateReadiness",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.MissingMainSceneIsRejectedWithoutMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.OrdinarySceneReadinessDoesNotNeedRegistrationsAndReportsMeasuredProgressOnly",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.OverlappingOperationIsRejectedWithoutCompetingEffects",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.PartialUnloadFailureIsReportedAndNextAttemptRepeatsCleanupBeforeLoading",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.PhysicalBootstrapPresenceCannotBypassInitializationAdmission",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.PresentationSnapshotAndRetryRetainAcceptedConfiguration",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ReadinessRegisteredDuringSceneLoadHoldsRevealAndActiveScene",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ReplacementUnloadsOutgoingBeforeFirstIncomingAndRetainsBootstrap",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.RetainedScenesDoNotRepeatSetupDuringDuplicateAdditiveOrGroupLoads",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.SharedEmptyUnloadStillWaitsForPlayersAndCannotReuseFailedAuthorization",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.SharedReadinessBarrierFollowsLocalHooksAndPrecedesActiveSceneAndReveal",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.StopReleasesInputAndPresentationBeforeUncancelableNativeDrain",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.TimeoutRetainsLockUntilLateNativeCompletionAndCleansPartialScene",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.UnavailableDestinationIsRejectedBeforeOutgoingSceneUnloads",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.UnloadingActiveGameplayFallsBackToRetainedBootstrap",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ZeroDelayShowsImmediatelyAndDisabledScreenIsSeparate",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.AuthorityIsRequiredBeforeAnyRequestOrMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.DisposeCancelsNonCooperativeBarrierAndLateCompletionCannotReveal",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.DisposeSettlesQueuedWorkWhenAdapterCleanupCallbacksThrow(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.DisposeSettlesQueuedWorkWhenAdapterCleanupCallbacksThrow(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.DuplicateTicketsShareOneLoadAndBarrierHoldsRevealUntilPlayersReady",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.EmptySnapshotAndPendingRemovalRetainOnlyBootstrap",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.HugeTimeoutCannotStrandAnIncomingTicketOrConsumeItsRevision",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.InvalidTimeoutRejectsRequestAndJoinWithoutStrandingAdmission(float.NaN)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.InvalidTimeoutRejectsRequestAndJoinWithoutStrandingAdmission(float.PositiveInfinity)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.InvalidTimeoutRejectsRequestAndJoinWithoutStrandingAdmission(-1.0f)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.InvalidTimeoutRejectsRequestAndJoinWithoutStrandingAdmission(0.09f)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.InvalidTimeoutRejectsRequestAndJoinWithoutStrandingAdmission(86401.0f)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.InvalidTimeoutRejectsRequestAndJoinWithoutStrandingAdmission(3000000.0f)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.InvalidTimeoutRejectsRequestAndJoinWithoutStrandingAdmission(float.MaxValue)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.JoinAdmissionIsConfirmedBeforeLocalReveal",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.JoinCombinesSnapshotAndPendingChangeWithoutIntermediateReveal",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.RequestAndBroadcastOfSameTicketDoNotCompete",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.SharedBackgroundOperationsSkipEffectsAndRemovalStillReportsReadiness",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.SnapshotRaceQueuesAuthorizedChangeUntilSessionEstablished",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.SnapshotTimeoutIgnoresLateAdapterCompletion",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.StaleConflictingAndOtherSessionTicketsCannotMutateScenes",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.SupportedTimeoutEndpointsPermitRequests(0.1f)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.SupportedTimeoutEndpointsPermitRequests(86400.0f)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneNetworkTests.TimeoutChangedDuringSnapshotUnwindsSynchronizationAndCanBeCorrected",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneReadinessBehaviourTests.DestroyingTheOwnerCancelsItsRunningPreparation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneReadinessBehaviourTests.DisablingTheOwnerCancelsItsRunningPreparation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneReadinessBehaviourTests.IgnoredOwnerCancellationStillWaitsForTheOriginalWorkToDrain",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneReadinessBehaviourTests.OperationCancellationAlsoReachesTheOwnerHook",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneReadinessBehaviourTests.ReenablingStartsAFreshLifetimeWithoutRevivingThePreviousOne",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SceneLoading.Tests.SceneReadinessBehaviourTests.ThrowingCancellationCallbacksCannotPreventAFreshEnableLifetime",
+      "result": "Passed",
+      "reason": null
+    }
+  ]
+}
