@@ -6,7 +6,7 @@ This release requires **God 0.35.0**. Optional peer integrations retain their ex
 
 **Package:** com.geurts.gameforge.sceneloading
 
-**Version:** 0.7.0
+**Version:** 0.7.1
 
 **Target:** Unity 6000.6.3f1
 
@@ -80,7 +80,7 @@ See [integrated setup and current validation](Documentation~/IntegratedSetup.md)
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.0",
+  "packageVersion": "0.7.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.35.0",
     "com.unity.inputsystem": "1.20.0"
@@ -88,3 +88,5 @@ See [integrated setup and current validation](Documentation~/IntegratedSetup.md)
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
+
+Use [practical game integration](Documentation~/GameIntegration.md) for setup, use, failure handling and cleanup.

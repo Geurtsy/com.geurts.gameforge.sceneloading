@@ -1,0 +1,49 @@
+// IMPORTANT: Follow the current Commandments Technical and Folder Structure Techniques.
+using System.Collections;
+using Geurts.GameForge.SceneLoading;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+namespace Geurts.GameForge.Examples.Tests
+{
+    /// <summary>Exercises real additive Unity loading and replacement through the production Scene Loading service.</summary>
+    public sealed class SceneIntegrationRecipeTests
+    {
+        /// <summary>Verifies configured transitions retain bootstrap and missing destinations do not unload content.</summary>
+        [UnityTest] public IEnumerator DestinationReplacementRetainsBootstrap()
+        {
+            const string boot = "Assets/_Project/Scenes/Boot/SCN_Recipe_Bootstrap.unity";
+            const string first = "Assets/_Project/Scenes/Test/SCN_Recipe_First.unity";
+            const string second = "Assets/_Project/Scenes/Test/SCN_Recipe_Second.unity";
+            EditorSceneManager.OpenScene(boot); yield return new EnterPlayMode();
+            var settings = new SceneLoadingSettings { bootstrapScenePath = boot };
+            settings.destinations.Add(new SceneDestination { id = "first_level", mainScenePath = first, scenePaths = new System.Collections.Generic.List<string> { first } });
+            settings.destinations.Add(new SceneDestination { id = "second_level", mainScenePath = second, scenePaths = new System.Collections.Generic.List<string> { second } });
+            settings.presentationDefaults.transition = SCENE_TRANSITION.NONE; settings.presentationDefaults.loadingScreenEnabled = false;
+            settings.presentationDefaults.inputBlocking = SCENE_INPUT_BLOCKING.NONE;
+            var host = new GameObject("CTRL_Recipe_SceneLoading");
+            using var presentation = new SceneLoadingPresentation(host.transform);
+            var service = new SceneLoadingService(settings, new UnitySceneBackend(boot), presentation, null);
+            int observations = 0;
+            try
+            {
+                var load = GameDestinationFlow.EnterAsync(service, "first_level", _ => observations++); while (!load.IsCompleted) yield return null;
+                Assert.That(load.Result.Succeeded, Is.True, load.Result.Error); Assert.That(SceneManager.GetSceneByPath(first).isLoaded, Is.True);
+                int after = observations;
+                var next = GameDestinationFlow.EnterAsync(service, "second_level", _ => { }); while (!next.IsCompleted) yield return null;
+                Assert.That(next.Result.Succeeded, Is.True, next.Result.Error); Assert.That(SceneManager.GetSceneByPath(first).isLoaded, Is.False);
+                Assert.That(SceneManager.GetSceneByPath(second).isLoaded, Is.True); Assert.That(SceneManager.GetSceneByPath(boot).isLoaded, Is.True);
+                Assert.That(observations, Is.EqualTo(after), "First request's observer must have been released.");
+                var missing = GameDestinationFlow.EnterAsync(service, "missing_level", _ => { }); while (!missing.IsCompleted) yield return null;
+                Assert.That(missing.Result.Succeeded, Is.False); Assert.That(SceneManager.GetSceneByPath(second).isLoaded, Is.True);
+            }
+            finally { service.StopAsync(); UnityEngine.Object.DestroyImmediate(host); }
+            yield return new ExitPlayMode();
+        }
+        /// <summary>Always releases the isolated Play session.</summary>
+        [UnityTearDown] public IEnumerator Cleanup() { if (EditorApplication.isPlaying) yield return new ExitPlayMode(); }
+    }
+}

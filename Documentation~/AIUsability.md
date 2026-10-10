@@ -51,7 +51,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.0",
+  "packageVersion": "0.7.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.35.0",
     "com.unity.inputsystem": "1.20.0"
@@ -59,3 +59,5 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
+
+Continue to the [checked practical integration](GameIntegration.md) when implementing game behavior; source inspection alone is not a successful integration.
