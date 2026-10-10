@@ -13,6 +13,7 @@ namespace Geurts.GameForge.Examples.Tests
     public sealed class SceneIntegrationRecipeTests
     {
         /// <summary>Verifies configured transitions retain bootstrap and missing destinations do not unload content.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator DestinationReplacementRetainsBootstrap()
         {
             const string boot = "Assets/_Project/Scenes/Boot/SCN_Recipe_Bootstrap.unity";
@@ -49,6 +50,7 @@ namespace Geurts.GameForge.Examples.Tests
             finally { service.StopAsync(); UnityEngine.Object.DestroyImmediate(host); }
         }
         /// <summary>Always releases the isolated Play session.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTearDown] public IEnumerator Cleanup() { if (EditorApplication.isPlaying) yield return new ExitPlayMode(); }
     }
 }

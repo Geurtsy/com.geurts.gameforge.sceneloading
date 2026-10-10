@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge Scene Loading and Bootstrap
 
-Release 0.7.1. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
+Release 0.7.2. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -53,9 +53,9 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.1",
+  "packageVersion": "0.7.2",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.38.2",
+    "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0"
   }
 }
@@ -66,7 +66,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 
 This release supports God's legacy `{id, enabled, json}` envelope and optional integer `formatVersion: 1` markers in the envelope or object payload. Malformed JSON, wrong identities, unsupported versions and incompatible known field types/values block configuration-dependent use or writes with the exact file and reason. No automatic migration/reset occurs. Supported unknown members are retained; edits to collections containing unknown element fields are blocked when safe identity retention cannot be established. Older packages may discard newer fields, so use the owning newer package for those files.
 
-Supported payload: SceneLoadingSettings: ordinary bootstrap/content paths and authored destination IDs, finite operationTimeoutSeconds from 0.1â€“86400, nonnull destination/override collections and default presentation. Each destination/presentation uses the existing shared validation rules before its operation.
+Supported payload: SceneLoadingSettings: ordinary bootstrap/content paths and authored destination IDs, finite operationTimeoutSeconds from 0.1–86400, nonnull destination/override collections and default presentation. Each destination/presentation uses the existing shared validation rules before its operation.
 
 The Editor file is `ProjectSettings/GeurtsGameForge/com.geurts.gameforge.sceneloading.json`; distributed-player overrides stay in their separate persistent-data directory. For manual repair, stop the affected module and close Unity, inspect only this owner's file and the fields above, optionally preserve your own copy outside the managed directory, then repair supported values or deliberately remove that exact file to request defaults. Removing it loses only this module's configuration. Reopen Unity and verify the module before enabling/saving. Other module files and gameplay saves are unaffected.
 

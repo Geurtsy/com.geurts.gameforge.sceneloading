@@ -1,13 +1,13 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.1",
+  "packageVersion": "0.7.2",
   "maturity": "pre_release",
   "prerequisites": [
     {
       "id": "com.geurts.gameforge.god",
       "kind": "package",
-      "minimumVersion": "0.38.2",
+      "minimumVersion": "0.38.3",
       "required": true,
       "detail": "Exact minimum dependency declared by this release."
     },
