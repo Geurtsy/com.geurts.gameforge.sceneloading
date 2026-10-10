@@ -15,6 +15,9 @@ namespace Geurts.GameForge.SceneLoading
         private readonly Dictionary<string, List<Registration>> _hooks = new Dictionary<string, List<Registration>>(StringComparer.Ordinal);
 
         /// <summary>Registers setup invoked after its scene finishes loading and before reveal. An ordinary scene needs no hook.</summary>
+        /// <param name="scenePath">Caller-supplied string input selecting the scene path for this operation.</param>
+        /// <param name="prepare">Caller-supplied Func&lt;CancellationToken, Task&gt; input selecting the prepare for this operation.</param>
+        /// <returns>The IDisposable result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public IDisposable Register(string scenePath, Func<CancellationToken, Task> prepare)
         {
             if (string.IsNullOrWhiteSpace(scenePath)) throw new ArgumentException("A canonical scene path is required.", nameof(scenePath));
@@ -26,6 +29,9 @@ namespace Geurts.GameForge.SceneLoading
         }
 
         /// <summary>Runs the current registered hooks once. Registrations made after this call belong to a later request.</summary>
+        /// <param name="scenePath">Caller-supplied string input selecting the scene path for this operation.</param>
+        /// <param name="cancellationToken">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public async Task PrepareAsync(string scenePath, CancellationToken cancellationToken)
         {
             _hooks.TryGetValue(scenePath, out List<Registration> hooks);

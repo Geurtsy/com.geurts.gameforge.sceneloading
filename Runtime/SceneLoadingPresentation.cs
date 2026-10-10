@@ -94,6 +94,9 @@ namespace Geurts.GameForge.SceneLoading
         }
 
         /// <summary>Runs the selected cover before outgoing scenes are removed.</summary>
+        /// <param name="settings">Caller-supplied ScenePresentationSettings input selecting the settings for this operation.</param>
+        /// <param name="cancellationToken">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public async Task CoverAsync(ScenePresentationSettings settings, CancellationToken cancellationToken)
         {
             ThrowIfDisposed();
@@ -118,6 +121,9 @@ namespace Geurts.GameForge.SceneLoading
         }
 
         /// <summary>Runs the selected reveal only after the service completes readiness.</summary>
+        /// <param name="settings">Caller-supplied ScenePresentationSettings input selecting the settings for this operation.</param>
+        /// <param name="cancellationToken">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public async Task RevealAsync(ScenePresentationSettings settings, CancellationToken cancellationToken)
         {
             ThrowIfDisposed();
@@ -129,6 +135,7 @@ namespace Geurts.GameForge.SceneLoading
         }
 
         /// <summary>Shows the loading screen only when the service's separate delay policy permits it.</summary>
+        /// <param name="settings">Caller-supplied ScenePresentationSettings input selecting the settings for this operation.</param>
         public void ShowLoading(ScenePresentationSettings settings)
         {
             ThrowIfDisposed();
@@ -168,6 +175,7 @@ namespace Geurts.GameForge.SceneLoading
         }
 
         /// <summary>Displays percentages only for a measured native scene load; setup remains a named stage.</summary>
+        /// <param name="progress">Caller-supplied SceneLoadProgress input selecting the progress for this operation.</param>
         public void UpdateProgress(SceneLoadProgress progress)
         {
             if (_disposed) return;
@@ -196,6 +204,7 @@ namespace Geurts.GameForge.SceneLoading
         }
 
         /// <summary>Retains a usable error screen while native work drains and explains disabled recovery.</summary>
+        /// <param name="failure">Caller-supplied SceneLoadFailure input selecting the failure for this operation.</param>
         public void ShowError(SceneLoadFailure failure)
         {
             if (_disposed) return;

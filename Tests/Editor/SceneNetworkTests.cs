@@ -8,6 +8,7 @@ using NUnit.Framework;
 
 namespace Geurts.GameForge.SceneLoading.Tests
 {
+    /// <summary>Exercises Scene Network behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class SceneNetworkTests
     {
         private const string Boot = "Assets/Boot.unity", Main = "Assets/Main.unity", Additional = "Assets/Additional.unity";
@@ -34,6 +35,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
         }
 
         /// <summary>Releases adapter subscriptions and accepted local operation work after every test.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [TearDown]
         public async Task TearDown()
         {
@@ -44,6 +46,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
         }
 
         /// <summary>Connected status alone never grants authority or promotes local intent into shared work.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task AuthorityIsRequiredBeforeAnyRequestOrMutation()
         {
@@ -61,6 +64,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
         }
 
         /// <summary>Local hooks complete before reporting readiness, and duplicate tickets cannot repeat a load or reveal.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task DuplicateTicketsShareOneLoadAndBarrierHoldsRevealUntilPlayersReady()
         {
@@ -90,6 +94,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
         }
 
         /// <summary>The initiating adapter event and request result use the same operation, even if both arrive synchronously.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task RequestAndBroadcastOfSameTicketDoNotCompete()
         {
@@ -101,6 +106,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
         }
 
         /// <summary>Session, revision and operation identity validation rejects unrelated or altered approvals.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task StaleConflictingAndOtherSessionTicketsCannotMutateScenes()
         {
@@ -116,6 +122,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
         }
 
         /// <summary>Shared additive/removal operations stay visually silent while still participating in readiness.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task SharedBackgroundOperationsSkipEffectsAndRemovalStillReportsReadiness()
         {
@@ -131,6 +138,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
         }
 
         /// <summary>A joining player applies committed plus pending additive state once and acknowledges actual setup before admission.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task JoinCombinesSnapshotAndPendingChangeWithoutIntermediateReveal()
         {
@@ -152,6 +160,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
         }
 
         /// <summary>Joining bootstrap-only authority unloads local gameplay and pending removals still reach the normal barrier.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task EmptySnapshotAndPendingRemovalRetainOnlyBootstrap()
         {
@@ -165,6 +174,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
         }
 
         /// <summary>An idle-session join remains covered until authority admits the prepared snapshot.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task JoinAdmissionIsConfirmedBeforeLocalReveal()
         {
@@ -180,6 +190,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
         }
 
         /// <summary>Removing the adapter during a noncooperative barrier releases the network wait and rejects late reveal.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task DisposeCancelsNonCooperativeBarrierAndLateCompletionCannotReveal()
         {
@@ -200,6 +211,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
         }
 
         /// <summary>Configured deadlines bound noncooperative adapter waits and never create local scene work after timing out.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task SnapshotTimeoutIgnoresLateAdapterCompletion()
         {
@@ -214,6 +226,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
         }
 
         /// <summary>Invalid timeout configuration rejects admission without sending requests or retaining a busy flag.</summary>
+        /// <param name="timeout">Caller-supplied float input selecting the timeout for this operation.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [TestCase(float.NaN)]
         [TestCase(float.PositiveInfinity)]
         [TestCase(-1f)]
@@ -238,6 +252,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
         }
 
         /// <summary>Both supported timeout endpoints create valid timers and finish ordinary synchronous work.</summary>
+        /// <param name="timeout">Caller-supplied float input selecting the timeout for this operation.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [TestCase(0.1f)]
         [TestCase(86400f)]
         public async Task SupportedTimeoutEndpointsPermitRequests(float timeout)
@@ -248,6 +264,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
         }
 
         /// <summary>An incoming ticket rejected for invalid configuration leaves its revision available after correction.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task HugeTimeoutCannotStrandAnIncomingTicketOrConsumeItsRevision()
         {
@@ -265,6 +282,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
         }
 
         /// <summary>Settings edited during adapter work cannot strand synchronization or break failure reporting cleanup.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task TimeoutChangedDuringSnapshotUnwindsSynchronizationAndCanBeCorrected()
         {
@@ -284,6 +302,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
         }
 
         /// <summary>Adapter cancellation/unsubscription exceptions cannot retain tickets, subscriptions or admission ownership on stop.</summary>
+        /// <param name="unsubscribeThrows">Caller-supplied bool input selecting the unsubscribe throws for this operation.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [TestCase(false)]
         [TestCase(true)]
         public async Task DisposeSettlesQueuedWorkWhenAdapterCleanupCallbacksThrow(bool unsubscribeThrows)
@@ -312,6 +332,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
         }
 
         /// <summary>Tickets arriving during snapshot acquisition wait for trusted session identity and are then applied once.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task SnapshotRaceQueuesAuthorizedChangeUntilSessionEstablished()
         {

@@ -15,6 +15,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 
+/// <summary>Supplies the isolated scene action setup validation workflow; it is not imported as ordinary package functionality.</summary>
 [InitializeOnLoad]
 public static class SceneActionSetup
 {

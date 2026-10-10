@@ -83,6 +83,8 @@ namespace Geurts.GameForge.SceneLoading
 
         /// <summary>Completes when this scene is ready. The supplied token cancels on operation cancellation, disable or destruction.
         /// Honor cancellation; work that ignores it must still finish before scene cleanup can drain safely.</summary>
+        /// <param name="cancellationToken">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public abstract Task PrepareAsync(CancellationToken cancellationToken);
     }
 }

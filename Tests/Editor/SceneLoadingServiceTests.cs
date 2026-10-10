@@ -8,6 +8,7 @@ using UnityEngine;
 
 namespace Geurts.GameForge.SceneLoading.Tests
 {
+    /// <summary>Exercises Scene Loading Service behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class SceneLoadingServiceTests
     {
         private const string Bootstrap = "Assets/Bootstrap.unity";
@@ -20,6 +21,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
         private InputBlocker _input;
         private SceneLoadingService _service;
 
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
         [SetUp]
         public void SetUp()
         {
@@ -34,9 +36,13 @@ namespace Geurts.GameForge.SceneLoading.Tests
             _service = new SceneLoadingService(_settings, _backend, _presentation, _input);
         }
 
+        /// <summary>Restores retained fixture state and removes only resources created by this test.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [TearDown]
         public async Task TearDown() { await _service.StopAsync(); }
 
+        /// <summary>Asserts replacement Unloads Outgoing Before First Incoming And Retains Bootstrap using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task ReplacementUnloadsOutgoingBeforeFirstIncomingAndRetainsBootstrap()
         {
@@ -50,6 +56,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_service.Busy, Is.False);
         }
 
+        /// <summary>Asserts existing Incoming Scene Is Retained Without Duplicate Native Load using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task ExistingIncomingSceneIsRetainedWithoutDuplicateNativeLoad()
         {
@@ -59,6 +67,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_backend.Actions, Does.Not.Contain("unload:" + First));
         }
 
+        /// <summary>Asserts additive Default Is Silent Nonblocking And Preserves Active Scene using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task AdditiveDefaultIsSilentNonblockingAndPreservesActiveScene()
         {
@@ -71,6 +81,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_backend.Actions.FindAll(action => action == "load:" + First).Count, Is.EqualTo(1));
         }
 
+        /// <summary>Asserts background Unload Does Not Change Other Active Scene using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task BackgroundUnloadDoesNotChangeOtherActiveScene()
         {
@@ -81,6 +93,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_input.Acquisitions, Is.Zero);
         }
 
+        /// <summary>Asserts unloading Active Gameplay Falls Back To Retained Bootstrap using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task UnloadingActiveGameplayFallsBackToRetainedBootstrap()
         {
@@ -89,6 +103,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_backend.IsLoaded(Bootstrap), Is.True);
         }
 
+        /// <summary>Asserts bootstrap And Duplicate Destination Requests Are Rejected Before Mutation using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task BootstrapAndDuplicateDestinationRequestsAreRejectedBeforeMutation()
         {
@@ -97,6 +113,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_backend.Actions, Is.Empty);
         }
 
+        /// <summary>Asserts unavailable Destination Is Rejected Before Outgoing Scene Unloads using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task UnavailableDestinationIsRejectedBeforeOutgoingSceneUnloads()
         {
@@ -108,6 +126,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_backend.Actions, Is.Empty);
         }
 
+        /// <summary>Asserts missing Main Scene Is Rejected Without Mutation using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task MissingMainSceneIsRejectedWithoutMutation()
         {
@@ -117,6 +137,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_backend.Actions, Is.Empty);
         }
 
+        /// <summary>Asserts group Selects Main Scene Override And Copies Mutable Presentation using isolated fixture state.</summary>
         [Test]
         public void GroupSelectsMainSceneOverrideAndCopiesMutablePresentation()
         {
@@ -133,6 +154,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_settings.ResolvePresentation(Second).transition, Is.EqualTo(SCENE_TRANSITION.FADE));
         }
 
+        /// <summary>Asserts zero Delay Shows Immediately And Disabled Screen Is Separate using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task ZeroDelayShowsImmediatelyAndDisabledScreenIsSeparate()
         {
@@ -145,6 +168,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_presentation.Actions, Does.Not.Contain("show"));
         }
 
+        /// <summary>Asserts fast Load Does Not Flash Positive Delay Screen using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task FastLoadDoesNotFlashPositiveDelayScreen()
         {
@@ -153,6 +178,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_presentation.Actions, Does.Not.Contain("show"));
         }
 
+        /// <summary>Asserts long Setup Shows Delayed Screen With Indeterminate Readiness using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task LongSetupShowsDelayedScreenWithIndeterminateReadiness()
         {
@@ -171,6 +198,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             }
         }
 
+        /// <summary>Asserts readiness Registered During Scene Load Holds Reveal And Active Scene using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task ReadinessRegisteredDuringSceneLoadHoldsRevealAndActiveScene()
         {
@@ -187,6 +216,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             registration?.Dispose();
         }
 
+        /// <summary>Asserts overlapping Operation Is Rejected Without Competing Effects using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task OverlappingOperationIsRejectedWithoutCompetingEffects()
         {
@@ -201,6 +232,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That((await first).Succeeded, Is.True);
         }
 
+        /// <summary>Asserts timeout Retains Lock Until Late Native Completion And Cleans Partial Scene using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task TimeoutRetainsLockUntilLateNativeCompletionAndCleansPartialScene()
         {
@@ -222,6 +255,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_input.Active, Is.Zero);
         }
 
+        /// <summary>Asserts failed Readiness Cleans Partial Loads Then Retry And Safe Destination Work using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task FailedReadinessCleansPartialLoadsThenRetryAndSafeDestinationWork()
         {
@@ -236,6 +271,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_backend.ActiveScenePath, Is.EqualTo(Old));
         }
 
+        /// <summary>Asserts stop Releases Input And Presentation Before Uncancelable Native Drain using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task StopReleasesInputAndPresentationBeforeUncancelableNativeDrain()
         {
@@ -255,6 +292,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_input.Disposals, Is.EqualTo(1));
         }
 
+        /// <summary>Asserts entry Policy Is Pure Before Loading And Commit Waits For Readiness using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task EntryPolicyIsPureBeforeLoadingAndCommitWaitsForReadiness()
         {
@@ -269,6 +308,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(policy.Commits, Is.EqualTo(1));
         }
 
+        /// <summary>Asserts shared Readiness Barrier Follows Local Hooks And Precedes Active Scene And Reveal using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task SharedReadinessBarrierFollowsLocalHooksAndPrecedesActiveSceneAndReveal()
         {
@@ -284,6 +325,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That((await operation).Succeeded, Is.True);
         }
 
+        /// <summary>Asserts accepted Destination Is Independent Of Later Authoring Mutation using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task AcceptedDestinationIsIndependentOfLaterAuthoringMutation()
         {
@@ -299,6 +342,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_backend.ActiveScenePath, Is.EqualTo(First));
         }
 
+        /// <summary>Asserts shared Empty Unload Still Waits For Players And Cannot Reuse Failed Authorization using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task SharedEmptyUnloadStillWaitsForPlayersAndCannotReuseFailedAuthorization()
         {
@@ -311,6 +356,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_backend.Actions, Is.Empty);
         }
 
+        /// <summary>Asserts commit Denial Cleans Loaded Scenes Without Reveal using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task CommitDenialCleansLoadedScenesWithoutReveal()
         {
@@ -324,6 +371,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_presentation.Actions, Does.Not.Contain("reveal"));
         }
 
+        /// <summary>Asserts explicit Additive Cannot Weaken Configured Or Retained No Cheats Content using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task ExplicitAdditiveCannotWeakenConfiguredOrRetainedNoCheatsContent()
         {
@@ -337,6 +386,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(policy.LastNoCheats, Is.True);
         }
 
+        /// <summary>Asserts partial Unload Failure Is Reported And Next Attempt Repeats Cleanup Before Loading using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task PartialUnloadFailureIsReportedAndNextAttemptRepeatsCleanupBeforeLoading()
         {
@@ -352,6 +403,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_backend.Actions.IndexOf("unload:" + First), Is.LessThan(_backend.Actions.IndexOf("load:" + First)));
         }
 
+        /// <summary>Asserts bootstrap Identity Cannot Change During Settings Editing using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task BootstrapIdentityCannotChangeDuringSettingsEditing()
         {
@@ -361,6 +414,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_backend.IsLoaded(Old), Is.False);
         }
 
+        /// <summary>Asserts canonical Path Validation Rejects Aliases Before Mutation using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task CanonicalPathValidationRejectsAliasesBeforeMutation()
         {
@@ -370,6 +425,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_backend.Actions, Is.Empty);
         }
 
+        /// <summary>Asserts ordinary Scene Readiness Does Not Need Registrations And Reports Measured Progress Only using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task OrdinarySceneReadinessDoesNotNeedRegistrationsAndReportsMeasuredProgressOnly()
         {
@@ -381,6 +438,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(new SceneLoadProgress(SCENE_LOAD_STAGE.LOADING, "Unknown measurement", fraction: float.NaN).Fraction, Is.Null);
         }
 
+        /// <summary>Asserts retained Scenes Do Not Repeat Setup During Duplicate Additive Or Group Loads using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task RetainedScenesDoNotRepeatSetupDuringDuplicateAdditiveOrGroupLoads()
         {
@@ -392,6 +451,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(setups, Is.EqualTo(1));
         }
 
+        /// <summary>Asserts physical Bootstrap Presence Cannot Bypass Initialization Admission using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task PhysicalBootstrapPresenceCannotBypassInitializationAdmission()
         {
@@ -404,6 +465,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That((await _service.LoadAdditiveAsync(First)).Succeeded, Is.True);
         }
 
+        /// <summary>Asserts explicit Presentation Overrides Project Settings Without Changing Them using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task ExplicitPresentationOverridesProjectSettingsWithoutChangingThem()
         {
@@ -416,6 +479,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_presentation.Actions, Does.Contain("cover").And.Contain("reveal"));
         }
 
+        /// <summary>Asserts presentation Snapshot And Retry Retain Accepted Configuration using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task PresentationSnapshotAndRetryRetainAcceptedConfiguration()
         {
@@ -437,6 +502,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_presentation.LastSettings.gameplayActionMaps, Is.EqualTo(new[] { "Gameplay" }));
         }
 
+        /// <summary>Asserts invalid Presentation Override Is Rejected Before Outgoing Scenes Unload using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task InvalidPresentationOverrideIsRejectedBeforeOutgoingScenesUnload()
         {

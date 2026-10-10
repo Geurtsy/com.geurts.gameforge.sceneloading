@@ -8,6 +8,7 @@ using Geurts.GameForge.UserInterface;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+/// <summary>Supplies the isolated scene action probe validation workflow; it is not imported as ordinary package functionality.</summary>
 public sealed class SceneActionProbe : MonoBehaviour
 {
     public const string Root = "Assets/_Generated/SceneActionValidation";

@@ -15,6 +15,8 @@ namespace Geurts.GameForge.SceneLoading.Editor
         public override string OwnerPackageId => SceneLoadingBrick.PackageId;
         private static BrickSettingsStore Store => new BrickSettingsStore(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Application.dataPath), "ProjectSettings/GeurtsGameForge"));
         /// <summary>Reads saved configuration and source assets; does not open scenes or start scene operations.</summary>
+        /// <param name="targets">Caller-supplied IEnumerable&lt;Object&gt; input selecting the targets for this operation.</param>
+        /// <returns>The IEnumerable&lt;ForgeAuthoringObjectResult&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public override IEnumerable<ForgeAuthoringObjectResult> Inspect(IEnumerable<Object> targets)
         {
             var settings = Store.Load<SceneLoadingSettings>(OwnerPackageId);
@@ -29,6 +31,9 @@ namespace Geurts.GameForge.SceneLoading.Editor
                 r => SaveSettings(r, r.RequirePayload<SceneLoadingSettings>()));
         }
         /// <summary>Validates the selected draft before saving, retaining the window's next-Play application boundary.</summary>
+        /// <param name="request">Explicit selected inputs and arguments for this operation; no implicit project-wide scope is added.</param>
+        /// <param name="settings">Caller-supplied SceneLoadingSettings input selecting the settings for this operation.</param>
+        /// <returns>The ForgeOperationResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeOperationResult SaveSettings(ForgeOperationRequest request, SceneLoadingSettings settings)
         {
             var issue = ForgeSettingsAuthoring.MutationIssue(); if (issue != null) return ForgeOperationResult.For(request, FORGE_OPERATION_STATUS.BLOCKED, issue.ToString());

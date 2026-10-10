@@ -20,7 +20,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
     public sealed class SceneLoadingPlayModeTests
     {
         private const string CopyParent = "Assets/_Generated/GeurtsSceneLoadingPlay";
-        private static readonly Type Handler = typeof(SceneLoadingWindow).Assembly.GetType("Geurts.GameForge.SceneLoading.Editor.SceneLoadingPlayMode", true);
+        private static readonly Type _handler = typeof(SceneLoadingWindow).Assembly.GetType("Geurts.GameForge.SceneLoading.Editor.SceneLoadingPlayMode", true);
         private readonly List<string> _assets = new List<string>();
         private readonly List<(string path, string guid)> _folders = new List<(string, string)>();
         private string _root;
@@ -30,11 +30,12 @@ namespace Geurts.GameForge.SceneLoading.Tests
         private string[] _originalScenes;
         private string _link;
 
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
         [SetUp]
         public void SetUp()
         {
             Assert.That(EditorApplication.isPlayingOrWillChangePlaymode, Is.False, "These ownership checks run only in Edit Mode.");
-            _previousPlan = Handler.GetField("_plan", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
+            _previousPlan = _handler.GetField("_plan", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
             Assert.That(_previousPlan, Is.Null, "Do not interfere with a pending user Play session or cleanup recovery.");
             _previousStart = EditorSceneManager.playModeStartScene;
             _originalScenes = SceneSnapshot();
@@ -48,10 +49,11 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Set(_plan, "previousStartScene", "");
         }
 
+        /// <summary>Restores retained fixture state and removes only resources created by this test.</summary>
         [TearDown]
         public void TearDown()
         {
-            Handler.GetField("_plan", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, _previousPlan);
+            _handler.GetField("_plan", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, _previousPlan);
             EditorSceneManager.playModeStartScene = _previousStart;
             // Remove only fixture-created paths. Never recursively delete a generated hierarchy.
             if (!string.IsNullOrEmpty(_link) && Directory.Exists(_link)) Directory.Delete(_link);
@@ -74,6 +76,9 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(SceneSnapshot(), Is.EqualTo(_originalScenes), "Tests must preserve the user's original scene paths, order, active state, dirty state and root identities.");
         }
 
+        /// <summary>Asserts scene Paths Are Canonical Asset Paths using isolated fixture state.</summary>
+        /// <param name="path">Explicit destination or lookup path interpreted by this owner&apos;s documented asset or filesystem contract.</param>
+        /// <param name="accepted">Caller-supplied bool input selecting the accepted for this operation.</param>
         [TestCase("Assets/Scenes/Gameplay.unity", true)]
         [TestCase("Packages/com.example.scenes/Scene.unity", true)]
         [TestCase("Assets/Scene With Spaces.unity", true)]
@@ -90,6 +95,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That((bool)Invoke("ValidScenePath", path), Is.EqualTo(accepted));
         }
 
+        /// <summary>Asserts storage Cannot Escape The Project Through Traversal Or Prefix Similarity using isolated fixture state.</summary>
+        /// <param name="target">Caller-supplied string input selecting the target for this operation.</param>
         [TestCase("parent")]
         [TestCase("sibling")]
         [TestCase("root")]
@@ -101,6 +108,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.Throws<IOException>(() => Invoke("RequireSafePath", path));
         }
 
+        /// <summary>Asserts missing Storage Inside The Project Is Allowed Without Creating It using isolated fixture state.</summary>
         [Test]
         public void MissingStorageInsideTheProjectIsAllowedWithoutCreatingIt()
         {
@@ -109,6 +117,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(Directory.Exists(_root), Is.False);
         }
 
+        /// <summary>Asserts altered Cleanup Targets Are Rejected Before An Owned Asset Is Deleted using isolated fixture state.</summary>
+        /// <param name="invalid">Caller-supplied string input selecting the invalid for this operation.</param>
         [TestCase("outside")]
         [TestCase("nested")]
         [TestCase("traversal")]
@@ -126,6 +136,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(File.Exists(asset), Is.True, "The complete journal must validate before any file deletion begins.");
         }
 
+        /// <summary>Asserts unchanged Owned Assets And Empty Owned Folders Are Removed Idempotently using isolated fixture state.</summary>
         [Test]
         public void UnchangedOwnedAssetsAndEmptyOwnedFoldersAreRemovedIdempotently()
         {
@@ -141,6 +152,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(Directory.Exists(_root), Is.False);
         }
 
+        /// <summary>Asserts serialized Recovery Plan Retains Exact Ownership For Cleanup After Reload using isolated fixture state.</summary>
         [Test]
         public void SerializedRecoveryPlanRetainsExactOwnershipForCleanupAfterReload()
         {
@@ -156,6 +168,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(Directory.Exists(_root), Is.False, "Recovery must retain folder GUID and metadata ownership across serialization.");
         }
 
+        /// <summary>Asserts mismatched Or Incomplete Play Ownership Preserves Assets For Manual Inspection using isolated fixture state.</summary>
+        /// <param name="change">Caller-supplied string input selecting the change for this operation.</param>
         [TestCase("asset-hash")]
         [TestCase("metadata")]
         [TestCase("incomplete")]
@@ -184,6 +198,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(Hash(asset + ".meta"), Is.EqualTo(meta));
         }
 
+        /// <summary>Asserts unknown Content Prevents Owned Folder Removal using isolated fixture state.</summary>
         [Test]
         public void UnknownContentPreventsOwnedFolderRemoval()
         {
@@ -202,6 +217,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(Hash(unknown), Is.EqualTo(before));
         }
 
+        /// <summary>Asserts changed Folder Identity Prevents Its Removal using isolated fixture state.</summary>
         [Test]
         public void ChangedFolderIdentityPreventsItsRemoval()
         {
@@ -214,6 +230,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(Directory.Exists(_root), Is.True, "A path alone is not folder ownership.");
         }
 
+        /// <summary>Asserts changed Folder Metadata Prevents Its Removal using isolated fixture state.</summary>
         [Test]
         public void ChangedFolderMetadataPreventsItsRemoval()
         {
@@ -229,6 +246,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(Hash(_root + ".meta"), Is.EqualTo(before));
         }
 
+        /// <summary>Asserts start Scene Recovery Restores Only The Setting Still Owned By The Session using isolated fixture state.</summary>
+        /// <param name="anotherToolChangedIt">Caller-supplied bool input selecting the another tool changed it for this operation.</param>
         [TestCase(false)]
         [TestCase(true)]
         public void StartSceneRecoveryRestoresOnlyTheSettingStillOwnedByTheSession(bool anotherToolChangedIt)
@@ -236,7 +255,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             string previous = CreateScene("Previous"), owned = CreateScene("OwnedBootstrap"), other = CreateScene("OtherTool");
             Set(_plan, "previousStartScene", previous);
             Set(_plan, "runtimeBootstrap", owned);
-            Handler.GetField("_plan", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, _plan);
+            _handler.GetField("_plan", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, _plan);
             EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(anotherToolChangedIt ? other : owned);
 
             Invoke("RestoreStartScene");
@@ -244,12 +263,13 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene), Is.EqualTo(anotherToolChangedIt ? other : previous));
         }
 
+        /// <summary>Asserts start Scene Recovery Restores An Originally Unset Override using isolated fixture state.</summary>
         [Test]
         public void StartSceneRecoveryRestoresAnOriginallyUnsetOverride()
         {
             string owned = CreateScene("OwnedBootstrap");
             Set(_plan, "runtimeBootstrap", owned);
-            Handler.GetField("_plan", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, _plan);
+            _handler.GetField("_plan", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, _plan);
             EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(owned);
 
             Invoke("RestoreStartScene");
@@ -257,6 +277,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(EditorSceneManager.playModeStartScene, Is.Null);
         }
 
+        /// <summary>Asserts a Linked Storage Parent Is Rejected Without Inspecting Its Target using isolated fixture state.</summary>
         [Test]
         public void ALinkedStorageParentIsRejectedWithoutInspectingItsTarget()
         {
@@ -321,13 +342,13 @@ namespace Geurts.GameForge.SceneLoading.Tests
             return folder;
         }
 
-        private static object New(string name) => Activator.CreateInstance(Handler.GetNestedType(name, BindingFlags.NonPublic), true);
+        private static object New(string name) => Activator.CreateInstance(_handler.GetNestedType(name, BindingFlags.NonPublic), true);
         private static void Set(object value, string name, object fieldValue) => value.GetType().GetField(name).SetValue(value, fieldValue);
         private static IList List(object value, string name) => (IList)value.GetType().GetField(name).GetValue(value);
 
         private static object Invoke(string name, params object[] arguments)
         {
-            try { return Handler.GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, arguments); }
+            try { return _handler.GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, arguments); }
             catch (TargetInvocationException error) when (error.InnerException != null)
             { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error.InnerException).Throw(); throw; }
         }

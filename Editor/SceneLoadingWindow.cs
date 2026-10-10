@@ -286,10 +286,16 @@ namespace Geurts.GameForge.SceneLoading.Editor
     public static class SceneLoadingSetup
     {
         /// <summary>Retains the public error-message API; both Save and build validation use these same collected rules.</summary>
+        /// <param name="settings">Caller-supplied SceneLoadingSettings input selecting the settings for this operation.</param>
+        /// <param name="build">Caller-supplied bool input selecting the build for this operation.</param>
+        /// <returns>The List&lt;string&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static List<string> Validate(SceneLoadingSettings settings, bool build) => ValidateIssues(settings, build)
             .Where(issue => issue.Severity == FORGE_AUTHORING_SEVERITY.ERROR).Select(issue => issue.Message).ToList();
 
         /// <summary>Reports all applicable read-only project findings with their actual section and field context.</summary>
+        /// <param name="settings">Caller-supplied SceneLoadingSettings input selecting the settings for this operation.</param>
+        /// <param name="build">Caller-supplied bool input selecting the build for this operation.</param>
+        /// <returns>The IReadOnlyList&lt;ForgeAuthoringFinding&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IReadOnlyList<ForgeAuthoringFinding> ValidateIssues(SceneLoadingSettings settings, bool build)
         {
             var findings = new List<ForgeAuthoringFinding>();

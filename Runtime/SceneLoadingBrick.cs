@@ -19,10 +19,11 @@ namespace Geurts.GameForge.SceneLoading
         private GameObject _owner;
         public string Id => PackageId;
         public string DisplayName => "Geurts Game Forge Scene Loading and Bootstrap";
-        public string Version => "0.7.0";
+        public string Version => "0.7.1";
         public string[] Dependencies => new[] { BrickHost.GodId };
 
         /// <summary>Loads God's retained settings and creates one runtime service only during Play.</summary>
+        /// <param name="context">Owning lifecycle or contextual evidence supplied by the caller; unrelated ownership is preserved.</param>
         public void Start(BrickContext context)
         {
             ForgeLog.RegisterTopics("SceneLoading");
@@ -91,6 +92,7 @@ namespace Geurts.GameForge.SceneLoading
         }
 
         /// <summary>Describes actual lifecycle and progress without initiating an operation.</summary>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string Describe() => !Host ? "Scene loading is stopped. Enable the brick and enter Play through bootstrap."
             : !Host.BootstrapReady ? (Host.StartupPending ? "Bootstrap is preparing. " : "Bootstrap startup failed. ") + Host.StartupError
             : !string.IsNullOrEmpty(Host.StartupError) ? "Startup failed: " + Host.StartupError
@@ -99,15 +101,27 @@ namespace Geurts.GameForge.SceneLoading
             : "Bootstrap ready. " + (Service.Progress?.Message ?? "Idle.");
 
         /// <summary>Loads a configured single scene or group after bootstrap is ready.</summary>
+        /// <param name="destinationId">Caller-supplied string input selecting the destination id for this operation.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public static Task<SceneLoadResult> LoadDestinationAsync(string destinationId) => RequireReady().LoadDestinationAsync(destinationId);
 
         /// <summary>Loads an additional scene silently by default.</summary>
+        /// <param name="scenePath">Caller-supplied string input selecting the scene path for this operation.</param>
+        /// <param name="withPresentation">Caller-supplied bool input selecting the with presentation for this operation.</param>
+        /// <param name="setActive">Caller-supplied bool input selecting the set active for this operation.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public static Task<SceneLoadResult> LoadAdditiveAsync(string scenePath, bool withPresentation = false, bool setActive = false) => RequireReady().LoadAdditiveAsync(scenePath, withPresentation, setActive);
 
         /// <summary>Unloads an additional scene silently by default; bootstrap cannot be unloaded.</summary>
+        /// <param name="scenePath">Caller-supplied string input selecting the scene path for this operation.</param>
+        /// <param name="withPresentation">Caller-supplied bool input selecting the with presentation for this operation.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public static Task<SceneLoadResult> UnloadAsync(string scenePath, bool withPresentation = false) => RequireReady().UnloadAsync(scenePath, withPresentation);
 
         /// <summary>Requests a shared change through the selected game's authority adapter; no adapter is installed by this brick.</summary>
+        /// <param name="request">Explicit selected inputs and arguments for this operation; no implicit project-wide scope is added.</param>
+        /// <param name="cancellationToken">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public static Task<SceneLoadResult> RequestSharedAsync(ForgeSceneRequest request, CancellationToken cancellationToken = default)
         {
             RequireReady();
@@ -116,6 +130,8 @@ namespace Geurts.GameForge.SceneLoading
         }
 
         /// <summary>Joins the selected adapter's current committed or pending scene state.</summary>
+        /// <param name="cancellationToken">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public static Task<SceneLoadResult> JoinSessionAsync(CancellationToken cancellationToken = default)
         {
             RequireReady();
@@ -154,6 +170,8 @@ namespace Geurts.GameForge.SceneLoading
         public bool StartupPending => _startup == null || !_startup.IsCompleted;
 
         /// <summary>Connects God-owned state without starting a second God registry or console.</summary>
+        /// <param name="context">Owning lifecycle or contextual evidence supplied by the caller; unrelated ownership is preserved.</param>
+        /// <param name="settings">Caller-supplied SceneLoadingSettings input selecting the settings for this operation.</param>
         public void Initialize(BrickContext context, SceneLoadingSettings settings)
         {
             _settings = settings;
@@ -207,6 +225,8 @@ namespace Geurts.GameForge.SceneLoading
         }
 
         /// <summary>Claims only the configured bootstrap; false retains God's legacy behavior.</summary>
+        /// <param name="bootstrap">Caller-supplied ForgeBootstrap input selecting the bootstrap for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool TryHandleStartup(ForgeBootstrap bootstrap)
         {
             if (_stopping || bootstrap == null || UnitySceneBackend.Logical(bootstrap.gameObject.scene.path) != _settings.bootstrapScenePath) return false;
@@ -331,6 +351,7 @@ namespace Geurts.GameForge.SceneLoading
         }
 
         /// <summary>Retries rejected startup admission or the drained local operation that failed.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public Task<SceneLoadResult> RetryStartupOrOperation() => !BootstrapReady || !string.IsNullOrEmpty(StartupError) ? StartBootstrap() : Service.RetryAsync();
 
         private static async void Observe(Task<SceneLoadResult> task)

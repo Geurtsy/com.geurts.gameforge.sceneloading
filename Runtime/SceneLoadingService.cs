@@ -56,6 +56,9 @@ namespace Geurts.GameForge.SceneLoading
         }
 
         /// <summary>Replaces gameplay with the configured destination, unloading outgoing scenes first and retaining bootstrap.</summary>
+        /// <param name="destinationId">Caller-supplied string input selecting the destination id for this operation.</param>
+        /// <param name="cancellationToken">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public Task<SceneLoadResult> LoadDestinationAsync(string destinationId, CancellationToken cancellationToken = default)
         {
             SceneDestination destination = _settings.FindDestination(destinationId);
@@ -65,30 +68,49 @@ namespace Geurts.GameForge.SceneLoading
         }
 
         /// <summary>Loads an explicit destination snapshot, including Editor startup groups or network-authorized destinations.</summary>
+        /// <param name="destination">Caller-supplied SceneDestination input selecting the destination for this operation.</param>
+        /// <param name="cancellationToken">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public Task<SceneLoadResult> LoadDestinationAsync(SceneDestination destination, CancellationToken cancellationToken = default)
             => ExecuteAsync(new SceneLoadRequest(SCENE_LOAD_MODE.REPLACE_GAMEPLAY, destination, true, true), cancellationToken);
 
         /// <summary>Loads an individual scene without effects or input blocking unless presentation is explicitly requested.</summary>
+        /// <param name="scenePath">Caller-supplied string input selecting the scene path for this operation.</param>
+        /// <param name="withPresentation">Caller-supplied bool input selecting the with presentation for this operation.</param>
+        /// <param name="setActive">Caller-supplied bool input selecting the set active for this operation.</param>
+        /// <param name="cancellationToken">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public Task<SceneLoadResult> LoadAdditiveAsync(string scenePath, bool withPresentation = false, bool setActive = false, CancellationToken cancellationToken = default)
             => ExecuteAsync(new SceneLoadRequest(SCENE_LOAD_MODE.LOAD_ADDITIVE, SingleScene(scenePath), withPresentation, setActive), cancellationToken);
 
         /// <summary>Unloads one gameplay scene, retaining bootstrap and leaving other scenes running.</summary>
+        /// <param name="scenePath">Caller-supplied string input selecting the scene path for this operation.</param>
+        /// <param name="withPresentation">Caller-supplied bool input selecting the with presentation for this operation.</param>
+        /// <param name="cancellationToken">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public Task<SceneLoadResult> UnloadAsync(string scenePath, bool withPresentation = false, CancellationToken cancellationToken = default)
             => ExecuteAsync(new SceneLoadRequest(SCENE_LOAD_MODE.UNLOAD, SingleScene(scenePath), withPresentation), cancellationToken);
 
         /// <summary>Retries a failed snapshot after native work and cleanup have drained.</summary>
+        /// <param name="cancellationToken">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public Task<SceneLoadResult> RetryAsync(CancellationToken cancellationToken = default)
             => CanRetry ? ExecuteAsync(_retryRequest, cancellationToken)
                 : Task.FromResult(SceneLoadResult.Rejected(Busy ? "Wait for the previous engine operation and cleanup to finish before retrying."
                     : !string.IsNullOrEmpty(Failure?.RetryUnavailableReason) ? Failure.RetryUnavailableReason : "There is no failed request available to retry."));
 
         /// <summary>Loads the configured safe destination after any pending engine operation has drained.</summary>
+        /// <param name="cancellationToken">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public Task<SceneLoadResult> ReturnToSafeDestinationAsync(CancellationToken cancellationToken = default)
             => string.IsNullOrWhiteSpace(_settings.safeDestinationId)
                 ? Task.FromResult(SceneLoadResult.Rejected("Configure a safe destination in Scene Loading settings."))
                 : LoadDestinationAsync(_settings.safeDestinationId, cancellationToken);
 
         /// <summary>Accepts one validated operation; rejects overlaps without altering the active operation.</summary>
+        /// <param name="request">Explicit selected inputs and arguments for this operation; no implicit project-wide scope is added.</param>
+        /// <param name="cancellationToken">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public Task<SceneLoadResult> ExecuteAsync(SceneLoadRequest request, CancellationToken cancellationToken = default)
         {
             if (_stopped) return Task.FromResult(SceneLoadResult.Rejected("Scene Loading is stopped. Enable the brick before loading scenes."));
@@ -112,6 +134,7 @@ namespace Geurts.GameForge.SceneLoading
         }
 
         /// <summary>Cancels future work, releases owned input/UI immediately, and waits for accepted native work to settle and clean up.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public async Task StopAsync()
         {
             if (!_stopped)

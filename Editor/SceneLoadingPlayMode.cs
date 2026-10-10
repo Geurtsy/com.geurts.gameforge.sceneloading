@@ -19,8 +19,8 @@ namespace Geurts.GameForge.SceneLoading.Editor
     {
         private const string SessionKey = "Geurts.GameForge.SceneLoading.PlaySession";
         private const string CopyParent = "Assets/_Generated/GeurtsSceneLoadingPlay";
-        private static readonly string ProjectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
-        private static readonly string JournalPath = Path.Combine(ProjectRoot, "Library/GeurtsSceneLoading/PlaySession.json");
+        private static readonly string _projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+        private static readonly string _journalPath = Path.Combine(_projectRoot, "Library/GeurtsSceneLoading/PlaySession.json");
         private static PlayPlan _plan;
         private static bool _preparing;
 
@@ -54,9 +54,9 @@ namespace Geurts.GameForge.SceneLoading.Editor
             _preparing = true;
             try
             {
-                if (_plan != null || File.Exists(JournalPath)) Finish();
-                if (_plan != null || File.Exists(JournalPath)) throw new IOException("The previous Scene Loading Play session needs cleanup before another session can begin.");
-                var store = new BrickSettingsStore(Path.Combine(ProjectRoot, "ProjectSettings/GeurtsGameForge"));
+                if (_plan != null || File.Exists(_journalPath)) Finish();
+                if (_plan != null || File.Exists(_journalPath)) throw new IOException("The previous Scene Loading Play session needs cleanup before another session can begin.");
+                var store = new BrickSettingsStore(Path.Combine(_projectRoot, "ProjectSettings/GeurtsGameForge"));
                 if (!store.Read(SceneLoadingBrick.PackageId).enabled) return;
                 var settings = store.Load<SceneLoadingSettings>(SceneLoadingBrick.PackageId);
                 string bootstrap = settings.bootstrapScenePath;
@@ -204,22 +204,22 @@ namespace Geurts.GameForge.SceneLoading.Editor
         {
             try
             {
-                if (_plan == null && File.Exists(JournalPath))
+                if (_plan == null && File.Exists(_journalPath))
                 {
-                    RequireSafePath(JournalPath);
-                    _plan = JsonUtility.FromJson<PlayPlan>(File.ReadAllText(JournalPath));
+                    RequireSafePath(_journalPath);
+                    _plan = JsonUtility.FromJson<PlayPlan>(File.ReadAllText(_journalPath));
                 }
                 if (_plan == null) return;
                 ValidatePlan(_plan);
                 RestoreStartScene();
                 ClearBridge();
                 Cleanup(_plan);
-                RequireSafePath(JournalPath);
-                if (File.Exists(JournalPath))
+                RequireSafePath(_journalPath);
+                if (File.Exists(_journalPath))
                 {
-                    var saved = JsonUtility.FromJson<PlayPlan>(File.ReadAllText(JournalPath));
+                    var saved = JsonUtility.FromJson<PlayPlan>(File.ReadAllText(_journalPath));
                     if (saved?.token != _plan.token) throw new IOException("Scene Loading's cleanup journal was replaced. It has been preserved.");
-                    File.Delete(JournalPath);
+                    File.Delete(_journalPath);
                 }
                 _plan = null;
                 SessionState.EraseString(SessionKey);
@@ -310,15 +310,15 @@ namespace Geurts.GameForge.SceneLoading.Editor
 
         private static void SavePlan(bool create = false)
         {
-            ValidatePlan(_plan); RequireSafePath(JournalPath);
-            Directory.CreateDirectory(Path.GetDirectoryName(JournalPath));
+            ValidatePlan(_plan); RequireSafePath(_journalPath);
+            Directory.CreateDirectory(Path.GetDirectoryName(_journalPath));
             string json = JsonUtility.ToJson(_plan);
-            if (!create && File.Exists(JournalPath))
+            if (!create && File.Exists(_journalPath))
             {
-                var saved = JsonUtility.FromJson<PlayPlan>(File.ReadAllText(JournalPath));
+                var saved = JsonUtility.FromJson<PlayPlan>(File.ReadAllText(_journalPath));
                 if (saved?.token != _plan.token) throw new IOException("The Play journal is no longer owned by this session.");
             }
-            using (var stream = new FileStream(JournalPath, create ? FileMode.CreateNew : FileMode.Create, FileAccess.Write))
+            using (var stream = new FileStream(_journalPath, create ? FileMode.CreateNew : FileMode.Create, FileAccess.Write))
             using (var writer = new StreamWriter(stream)) writer.Write(json);
             SessionState.SetString(SessionKey, json);
         }
@@ -343,8 +343,8 @@ namespace Geurts.GameForge.SceneLoading.Editor
 
         private static void RequireSafePath(string path)
         {
-            string absolute = Path.GetFullPath(Path.IsPathRooted(path) ? path : Path.Combine(ProjectRoot, path));
-            if (!absolute.StartsWith(ProjectRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new IOException("Play file escaped the project.");
+            string absolute = Path.GetFullPath(Path.IsPathRooted(path) ? path : Path.Combine(_projectRoot, path));
+            if (!absolute.StartsWith(_projectRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new IOException("Play file escaped the project.");
             for (string current = absolute; !string.IsNullOrEmpty(current); current = Path.GetDirectoryName(current))
             {
                 FileAttributes attributes;

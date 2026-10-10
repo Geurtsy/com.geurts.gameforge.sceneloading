@@ -17,9 +17,21 @@ namespace Geurts.GameForge.SceneLoading
     /// <summary>Shared read-only predicates. Runtime retains first-failure admission; Editor can collect every applicable structural finding.</summary>
     public static class SceneLoadingRules
     {
+        /// <summary>Checks the supported stable action-ID syntax without renaming existing authored references.</summary>
+        /// <param name="value">The SceneDestination value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>True when the supplied value meets the shared predicate; otherwise false.</returns>
         public static bool ValidActionIdentifier(SceneDestination value) => value != null && !string.IsNullOrEmpty(value.id) && Regex.IsMatch(value.id, "^[a-z0-9]+(?:_[a-z0-9]+)*$");
+        /// <summary>Checks that every supplied numeric component is finite.</summary>
+        /// <param name="value">The float value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>True when the supplied value meets the shared predicate; otherwise false.</returns>
         public static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+        /// <summary>Checks that the operation timeout is finite and lies within the supported bounded range.</summary>
+        /// <param name="value">The float value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>True when the supplied value meets the shared predicate; otherwise false.</returns>
         public static bool ValidTimeout(float value) => Finite(value) && value >= 0.1f && value <= 86400f;
+        /// <summary>Checks that the supplied scene path is an ordinary canonical project-relative Unity scene path.</summary>
+        /// <param name="path">Explicit destination or lookup path interpreted by this owner&apos;s documented asset or filesystem contract.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public static bool CanonicalScenePath(string path)
         {
             if (string.IsNullOrWhiteSpace(path) || path.Contains("\\") || !path.EndsWith(".unity", StringComparison.Ordinal)
@@ -27,8 +39,20 @@ namespace Geurts.GameForge.SceneLoading
             foreach (string segment in path.Split('/')) if (segment.Length == 0 || segment == "." || segment == "..") return false;
             return true;
         }
+        /// <summary>Evaluates the destination's scene paths, mode and bootstrap ownership using the shared read-only admission rules.</summary>
+        /// <param name="destination">Caller-supplied SceneDestination input selecting the destination for this operation.</param>
+        /// <param name="mode">Caller-supplied SCENE_LOAD_MODE input selecting the mode for this operation.</param>
+        /// <param name="bootstrap">Caller-supplied string input selecting the bootstrap for this operation.</param>
+        /// <param name="loadability">Caller-supplied Func&lt;string, string&gt; input selecting the loadability for this operation.</param>
+        /// <returns>An actionable invalid-input reason, or an empty string/null for supported values as defined by this owner.</returns>
         public static string ValidateDestination(SceneDestination destination, SCENE_LOAD_MODE mode, string bootstrap, Func<string, string> loadability = null)
             => DestinationRules(destination, mode, bootstrap, loadability, null);
+        /// <summary>Returns the owner&apos;s actionable configuration findings without repairing the inspected values.</summary>
+        /// <param name="destination">Caller-supplied SceneDestination input selecting the destination for this operation.</param>
+        /// <param name="mode">Caller-supplied SCENE_LOAD_MODE input selecting the mode for this operation.</param>
+        /// <param name="bootstrap">Caller-supplied string input selecting the bootstrap for this operation.</param>
+        /// <param name="loadability">Caller-supplied Func&lt;string, string&gt; input selecting the loadability for this operation.</param>
+        /// <returns>The IReadOnlyList&lt;SceneLoadingRuleIssue&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IReadOnlyList<SceneLoadingRuleIssue> DestinationIssues(SceneDestination destination, SCENE_LOAD_MODE mode, string bootstrap, Func<string, string> loadability = null)
         {
             var issues = new List<SceneLoadingRuleIssue>(); DestinationRules(destination, mode, bootstrap, loadability, issues); return issues.AsReadOnly();
@@ -64,7 +88,13 @@ namespace Geurts.GameForge.SceneLoading
             if (unique.Count > 0 && !unique.Contains(destination.mainScenePath) && Report(issues, "Scene change", "mainScenePath", main)) return main;
             return null;
         }
+        /// <summary>Evaluates presentation options using the same read-only rules used by the runtime loader.</summary>
+        /// <param name="settings">Caller-supplied ScenePresentationSettings input selecting the settings for this operation.</param>
+        /// <returns>An actionable invalid-input reason, or an empty string/null for supported values as defined by this owner.</returns>
         public static string ValidatePresentation(ScenePresentationSettings settings) => PresentationRules(settings, null);
+        /// <summary>Returns the owner&apos;s actionable configuration findings without repairing the inspected values.</summary>
+        /// <param name="settings">Caller-supplied ScenePresentationSettings input selecting the settings for this operation.</param>
+        /// <returns>The IReadOnlyList&lt;SceneLoadingRuleIssue&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IReadOnlyList<SceneLoadingRuleIssue> PresentationIssues(ScenePresentationSettings settings)
         {
             var issues = new List<SceneLoadingRuleIssue>(); PresentationRules(settings, issues); return issues.AsReadOnly();

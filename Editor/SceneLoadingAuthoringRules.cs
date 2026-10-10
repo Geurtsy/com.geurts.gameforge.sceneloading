@@ -12,11 +12,18 @@ namespace Geurts.GameForge.SceneLoading.Editor
     public static class SceneLoadingAuthoringRules
     {
         /// <summary>Reads the supplied pool settings draft and reports validation issues without saving it.</summary>
+        /// <param name="settings">Caller-supplied SceneLoadingSettings input selecting the settings for this operation.</param>
+        /// <param name="owner">Caller-supplied string input selecting the owner for this operation.</param>
+        /// <param name="build">Caller-supplied bool input selecting the build for this operation.</param>
+        /// <returns>The ForgeAuthoringObjectResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeAuthoringObjectResult Settings(SceneLoadingSettings settings, string owner = "Scene Loading settings", bool build = true)
             => new ForgeAuthoringObjectResult(owner, settings == null ? FORGE_AUTHORING_STATE.UNAVAILABLE : FORGE_AUTHORING_STATE.CHECKED,
                 SceneLoadingSetup.ValidateIssues(settings, build), settings == null ? "Settings are missing." : "");
 
         /// <summary>Checks the authored scene-loading destination without loading or unloading scenes.</summary>
+        /// <param name="asset">Caller-supplied SceneLoadAction input selecting the asset for this operation.</param>
+        /// <param name="settings">Caller-supplied SceneLoadingSettings input selecting the settings for this operation.</param>
+        /// <returns>The ForgeAuthoringObjectResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeAuthoringObjectResult Action(SceneLoadAction asset, SceneLoadingSettings settings)
         {
             if (!asset) return new ForgeAuthoringObjectResult("Missing scene action", FORGE_AUTHORING_STATE.UNAVAILABLE);
@@ -34,11 +41,17 @@ namespace Geurts.GameForge.SceneLoading.Editor
             return ForgeAuthoringObjectResult.Checked(asset, findings.Select(finding => finding.ForObject(asset, finding.Field == "Destination id" ? "_destination.id" : "")).ToArray());
         }
         /// <summary>Inspects the supplied presentation asset source using the owner rules without applying changes.</summary>
+        /// <param name="asset">Caller-supplied SceneLoadingPresentationAsset input selecting the asset for this operation.</param>
+        /// <returns>The ForgeAuthoringObjectResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeAuthoringObjectResult PresentationAsset(SceneLoadingPresentationAsset asset) => !asset
             ? new ForgeAuthoringObjectResult("Missing presentation asset", FORGE_AUTHORING_STATE.UNAVAILABLE)
             : ForgeAuthoringObjectResult.Checked(asset, Presentation(asset.CreateSettings(), asset.name, "Presentation").ToArray());
 
         /// <summary>Direct template references take precedence over Resources keys; disabled loading screens do not require a screen resource.</summary>
+        /// <param name="settings">Caller-supplied ScenePresentationSettings input selecting the settings for this operation.</param>
+        /// <param name="owner">Caller-supplied string input selecting the owner for this operation.</param>
+        /// <param name="section">Caller-supplied string input selecting the section for this operation.</param>
+        /// <returns>The IReadOnlyList&lt;ForgeAuthoringFinding&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IReadOnlyList<ForgeAuthoringFinding> Presentation(ScenePresentationSettings settings, string owner, string section)
         {
             var findings = new List<ForgeAuthoringFinding>();

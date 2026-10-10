@@ -76,9 +76,14 @@ namespace Geurts.GameForge.SceneLoading
         public static string RuntimePath(string path) => SceneLoadingEditorBridge.ToRuntimePath?.Invoke(path) ?? path;
 
         /// <summary>Tests the actual loaded Unity scene, including a mapped Play copy.</summary>
+        /// <param name="scenePath">Caller-supplied string input selecting the scene path for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool IsLoaded(string scenePath) => SceneManager.GetSceneByPath(RuntimePath(scenePath)).isLoaded;
 
         /// <summary>Reports an actionable missing scene before outgoing gameplay is unloaded.</summary>
+        /// <param name="scenePath">Caller-supplied string input selecting the scene path for this operation.</param>
+        /// <param name="reason">Actionable explanation returned to the caller when the requested capability cannot proceed.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool CanLoadScene(string scenePath, out string reason)
         {
             bool valid = !string.IsNullOrWhiteSpace(scenePath) &&
@@ -88,6 +93,10 @@ namespace Geurts.GameForge.SceneLoading
         }
 
         /// <summary>Loads additively and reports Unity's measured load progress. The task drains even after cancellation.</summary>
+        /// <param name="scenePath">Caller-supplied string input selecting the scene path for this operation.</param>
+        /// <param name="progress">Caller-supplied Action&lt;float&gt; input selecting the progress for this operation.</param>
+        /// <param name="cancellationToken">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public Task LoadAsync(string scenePath, Action<float> progress, CancellationToken cancellationToken)
         {
             EnsureCurrentSession();
@@ -124,6 +133,9 @@ namespace Geurts.GameForge.SceneLoading
         }
 
         /// <summary>Unloads a gameplay scene, retaining bootstrap and draining Unity's uncancellable work.</summary>
+        /// <param name="scenePath">Caller-supplied string input selecting the scene path for this operation.</param>
+        /// <param name="cancellationToken">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public Task UnloadAsync(string scenePath, CancellationToken cancellationToken)
         {
             if (Logical(scenePath) == Logical(_bootstrap)) throw new InvalidOperationException("The bootstrap scene must remain loaded.");
@@ -163,6 +175,7 @@ namespace Geurts.GameForge.SceneLoading
         }
 
         /// <summary>Uses the destination's designated main scene for new objects and lighting.</summary>
+        /// <param name="scenePath">Caller-supplied string input selecting the scene path for this operation.</param>
         public void SetActiveScene(string scenePath)
         {
             EnsureCurrentSession();

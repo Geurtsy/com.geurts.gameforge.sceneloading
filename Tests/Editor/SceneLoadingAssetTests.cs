@@ -16,11 +16,13 @@ using UnityEngine;
 
 namespace Geurts.GameForge.SceneLoading.Tests
 {
+    /// <summary>Exercises Scene Loading Asset behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class SceneLoadingAssetTests
     {
         private SceneLoadAction _action;
         private SceneLoadingPresentationAsset _profile;
 
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
         [SetUp]
         public void SetUp()
         {
@@ -28,9 +30,11 @@ namespace Geurts.GameForge.SceneLoading.Tests
             _profile = ScriptableObject.CreateInstance<SceneLoadingPresentationAsset>();
         }
 
+        /// <summary>Restores retained fixture state and removes only resources created by this test.</summary>
         [TearDown]
         public void TearDown() { Object.DestroyImmediate(_action); Object.DestroyImmediate(_profile); }
 
+        /// <summary>Asserts defaults Describe Presented Replacement And Have No Runtime State using isolated fixture state.</summary>
         [Test]
         public void DefaultsDescribePresentedReplacementAndHaveNoRuntimeState()
         {
@@ -42,6 +46,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(typeof(SceneLoadAction).GetMethod("Invoke").ReturnType, Is.EqualTo(typeof(void)));
         }
 
+        /// <summary>Asserts destination And Profile Are Copied For Each Invocation using isolated fixture state.</summary>
         [Test]
         public void DestinationAndProfileAreCopiedForEachInvocation()
         {
@@ -61,6 +66,9 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(second.Presentation.gameplayActionMaps, Is.EqualTo(new[] { "Gameplay" }));
         }
 
+        /// <summary>Asserts modes Preserve Active Intent Except Unload using isolated fixture state.</summary>
+        /// <param name="mode">Caller-supplied SCENE_LOAD_MODE input selecting the mode for this operation.</param>
+        /// <param name="expectedActive">Caller-supplied bool input selecting the expected active for this operation.</param>
         [TestCase(SCENE_LOAD_MODE.REPLACE_GAMEPLAY, true)]
         [TestCase(SCENE_LOAD_MODE.LOAD_ADDITIVE, true)]
         [TestCase(SCENE_LOAD_MODE.UNLOAD, false)]
@@ -72,6 +80,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_action.CreateRequest().SetActiveScene, Is.EqualTo(expectedActive));
         }
 
+        /// <summary>Asserts silent Action Does Not Read Or Apply Profile using isolated fixture state.</summary>
         [Test]
         public void SilentActionDoesNotReadOrApplyProfile()
         {
@@ -83,6 +92,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_action.CreateRequest().Presentation, Is.Null);
         }
 
+        /// <summary>Asserts edit Mode Invocation Returns Actionable Rejection using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task EditModeInvocationReturnsActionableRejection()
         {
@@ -91,6 +102,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(result.Error, Is.Not.Empty);
         }
 
+        /// <summary>Asserts asset Profiles Do Not Change Existing Json Settings Shape using isolated fixture state.</summary>
         [Test]
         public void AssetProfilesDoNotChangeExistingJsonSettingsShape()
         {
@@ -116,6 +128,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             public override IDisposable Acquire(ScenePresentationSettings settings) => new EmptyLease();
             private sealed class EmptyLease : IDisposable { public void Dispose() { } }
         }
+        /// <summary>Asserts direct Templates Override Missing Keys And Disabled Screen Needs No Resource using isolated fixture state.</summary>
         [Test]
         public void DirectTemplatesOverrideMissingKeysAndDisabledScreenNeedsNoResource()
         {
@@ -139,6 +152,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             }
             finally { Object.DestroyImmediate(transition); Object.DestroyImmediate(screen); Object.DestroyImmediate(input); }
         }
+        /// <summary>Asserts native Selected Inspector Caches All Objects And Releases Context And Undo Subscriptions using isolated fixture state.</summary>
         [Test]
         public void NativeSelectedInspectorCachesAllObjectsAndReleasesContextAndUndoSubscriptions()
         {
@@ -179,6 +193,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             }
             finally { if (inspector) Object.DestroyImmediate(inspector); cache?.Dispose(); Undo.ClearUndo(_profile); Object.DestroyImmediate(second); }
         }
+        /// <summary>Asserts action Findings Inspect Actual Selected Data And Respect Silent Presentation using isolated fixture state.</summary>
         [Test]
         public void ActionFindingsInspectActualSelectedDataAndRespectSilentPresentation()
         {

@@ -25,6 +25,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
         private string[] _settingsBefore;
         private SceneLoadingWindow _window;
 
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
         [SetUp]
         public void SetUp()
         {
@@ -35,6 +36,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             SessionState.EraseString(BaselineKey);
         }
 
+        /// <summary>Restores retained fixture state and removes only resources created by this test.</summary>
         [TearDown]
         public void TearDown()
         {
@@ -50,6 +52,9 @@ namespace Geurts.GameForge.SceneLoading.Tests
             }
         }
 
+        /// <summary>Asserts timeout Validation Accepts Only The Supported Finite Range using isolated fixture state.</summary>
+        /// <param name="value">The float value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <param name="rejected">Caller-supplied bool input selecting the rejected for this operation.</param>
         [TestCase(0f, true)]
         [TestCase(0.09f, true)]
         [TestCase(0.1f, false)]
@@ -65,6 +70,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(errors.Any(error => error.Contains("operation timeout")), Is.EqualTo(rejected),
                 "An invalid operation deadline can make loading fail immediately or never time out. Other scene setup errors are independent.");
         }
+        /// <summary>Asserts shared Settings Findings Keep Independent Hidden Errors And Public Validation Consistent using isolated fixture state.</summary>
         [Test]
         public void SharedSettingsFindingsKeepIndependentHiddenErrorsAndPublicValidationConsistent()
         {
@@ -81,6 +87,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
                 Assert.That(JsonUtility.ToJson(settings), Is.EqualTo(before)); LogAssert.NoUnexpectedReceived();
             }
         }
+        /// <summary>Asserts closed Window Section Retains Draft Controls And Failure Without Saving Or Logging using isolated fixture state.</summary>
         [Test]
         public void ClosedWindowSectionRetainsDraftControlsAndFailureWithoutSavingOrLogging()
         {
@@ -98,6 +105,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(cache.Summary("Recovery").FindingCount, Is.Zero); Assert.That(section.Root.value, Is.False); Assert.That(section.Controls.Q<IMGUIContainer>(), Is.SameAs(inspector));
             LogAssert.NoUnexpectedReceived();
         }
+        /// <summary>Asserts shared Destination Rules Preserve First Failure And Never Mutate Protected Intent using isolated fixture state.</summary>
         [Test]
         public void SharedDestinationRulesPreserveFirstFailureAndNeverMutateProtectedIntent()
         {
@@ -111,6 +119,9 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(SceneLoadingRules.ValidateDestination(new SceneDestination(), SCENE_LOAD_MODE.UNLOAD, "Assets/Boot.unity"), Is.Null, "Preserve the existing empty unload request behavior.");
         }
 
+        /// <summary>Asserts fade And Loading Delay Reject Invalid Durations Independently using isolated fixture state.</summary>
+        /// <param name="value">The float value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <param name="rejected">Caller-supplied bool input selecting the rejected for this operation.</param>
         [TestCase(-0.01f, true)]
         [TestCase(0f, false)]
         [TestCase(0.2f, false)]
@@ -127,6 +138,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(HasDurationError(settings), Is.EqualTo(rejected), "Screen delay has the same numeric contract; zero means immediate.");
         }
 
+        /// <summary>Asserts closing And Reopening The Window Retains Unsaved Nested Authoring using isolated fixture state.</summary>
         [Test]
         public void ClosingAndReopeningTheWindowRetainsUnsavedNestedAuthoring()
         {
@@ -154,6 +166,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_window.rootVisualElement.Query<Label>().ToList().Any(label => label.text.Contains("Restored unsaved edits")), Is.True);
         }
 
+        /// <summary>Asserts fresh Window Recovers Session Draft With Its Baseline And No Existing View using isolated fixture state.</summary>
         [Test]
         public void FreshWindowRecoversSessionDraftWithItsBaselineAndNoExistingView()
         {

@@ -12,11 +12,13 @@ namespace Geurts.GameForge.SceneLoading
     public static class SceneLoadingCommands
     {
         /// <summary>Reports bootstrap, active operation and recoverable failure without changing scenes.</summary>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         [Command("GeurtsGameForge.SceneLoading.State", "Shows bootstrap readiness and actual scene-operation state.")]
         [ForgeCommand(FORGE_AUDIENCE.PLAYER)]
         public static string State() => SceneLoadingRuntime.Describe();
 
         /// <summary>Retries a failed local request; shared changes require fresh authority through their network adapter.</summary>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         [Command("GeurtsGameForge.SceneLoading.Retry", "Retries the last failed local operation after native work has drained.")]
         [ForgeCommand(FORGE_AUDIENCE.PLAYER)]
         public static string Retry()
@@ -31,6 +33,7 @@ namespace Geurts.GameForge.SceneLoading
         }
 
         /// <summary>Invokes the game's configured ordinary recovery destination.</summary>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         [Command("GeurtsGameForge.SceneLoading.SafeDestination", "Returns to the configured safe destination after a failed local operation.")]
         [ForgeCommand(FORGE_AUDIENCE.PLAYER)]
         public static string SafeDestination()

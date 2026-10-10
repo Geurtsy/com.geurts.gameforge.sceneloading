@@ -17,7 +17,7 @@ namespace Geurts.GameForge.SceneLoading
 
     /// <summary>God-owned JSON settings payload for this brick. Scene references use full project paths.</summary>
     [Serializable]
-    public sealed class SceneLoadingSettings
+    public sealed class SceneLoadingSettings : IValidatedBrickSettings
     {
         [ForgeSection("Bootstrap"), BoxGroup("Bootstrap/Values", false), FilePath(Extensions = "unity", AbsolutePath = false, UseBackslashes = false, IncludeFileExtension = true), Tooltip("Choose the persistent bootstrap scene (.unity). It is never unloaded by this service.")]
         public string bootstrapScenePath = "Assets/_Project/Scenes/Boot/SCN_BigBang.unity";
@@ -33,8 +33,14 @@ namespace Geurts.GameForge.SceneLoading
         public List<SceneDestination> destinations = new List<SceneDestination>();
         [ForgeSection("Presentation"), BoxGroup("Presentation/Values", false), Tooltip("One override per scene path. A group selects the override of its designated main scene.")]
         public List<ScenePresentationOverride> sceneOverrides = new List<ScenePresentationOverride>();
+        /// <summary>Checks stored timeout and collection shape without loading scenes, acquiring input or changing defaults.</summary>
+        /// <returns>An unsupported settings reason, or null when the payload can be used for further destination-specific validation.</returns>
+        public string ValidateSettings() => !SceneLoadingRules.ValidTimeout(operationTimeoutSeconds) ? "operationTimeoutSeconds must be finite and from 0.1 to 86400 seconds." :
+            destinations == null || sceneOverrides == null || presentationDefaults == null ? "Destination, override and default presentation collections must be present." : null;
 
         /// <summary>Finds the named destination without creating or changing settings.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
+        /// <returns>The SceneDestination result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public SceneDestination FindDestination(string id)
         {
             if (destinations == null) return null;
@@ -42,6 +48,8 @@ namespace Geurts.GameForge.SceneLoading
         }
 
         /// <summary>Returns an independent snapshot of presentation selected by the destination main scene.</summary>
+        /// <param name="mainScenePath">Caller-supplied string input selecting the main scene path for this operation.</param>
+        /// <returns>The ScenePresentationSettings result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ScenePresentationSettings ResolvePresentation(string mainScenePath)
         {
             if (sceneOverrides != null)
@@ -66,6 +74,7 @@ namespace Geurts.GameForge.SceneLoading
         public bool noCheats;
 
         /// <summary>Copies destination data so later authoring edits cannot change an operation in flight.</summary>
+        /// <returns>The SceneDestination result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public SceneDestination Copy() => new SceneDestination
         {
             id = id, mainScenePath = mainScenePath, noCheats = noCheats,
@@ -119,6 +128,7 @@ namespace Geurts.GameForge.SceneLoading
         public string customInputBlockerResource = "";
 
         /// <summary>Copies all presentation data, including the owned action-map list.</summary>
+        /// <returns>The ScenePresentationSettings result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ScenePresentationSettings Copy()
         {
             var result = (ScenePresentationSettings)MemberwiseClone();

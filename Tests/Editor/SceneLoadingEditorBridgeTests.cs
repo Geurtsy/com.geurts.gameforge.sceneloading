@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 
 namespace Geurts.GameForge.SceneLoading.Tests
 {
+    /// <summary>Exercises Scene Loading Editor Bridge behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class SceneLoadingEditorBridgeTests
     {
         private const string Bootstrap = "Assets/_Project/Scenes/Boot/SCN_BigBang.unity";
@@ -14,6 +15,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
         private Func<string, string> _previousRuntime;
         private Func<string, string> _previousLogical;
 
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
         [SetUp]
         public void SetUp()
         {
@@ -23,6 +25,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             SceneLoadingEditorBridge.ToLogicalPath = path => path == PlayCopy ? Bootstrap : path;
         }
 
+        /// <summary>Restores retained fixture state and removes only resources created by this test.</summary>
         [TearDown]
         public void TearDown()
         {
@@ -30,6 +33,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             SceneLoadingEditorBridge.ToLogicalPath = _previousLogical;
         }
 
+        /// <summary>Asserts original And Play Copy Paths Resolve To One Scene Identity using isolated fixture state.</summary>
         [Test]
         public void OriginalAndPlayCopyPathsResolveToOneSceneIdentity()
         {
@@ -42,6 +46,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(UnitySceneBackend.Logical(other), Is.EqualTo(other));
         }
 
+        /// <summary>Asserts no Editor Plan Leaves Paths Unchanged using isolated fixture state.</summary>
         [Test]
         public void NoEditorPlanLeavesPathsUnchanged()
         {
@@ -51,6 +56,9 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(UnitySceneBackend.Logical(PlayCopy), Is.EqualTo(PlayCopy));
         }
 
+        /// <summary>Asserts bootstrap Retention Cannot Be Bypassed With A Mapped Path using isolated fixture state.</summary>
+        /// <param name="configured">Caller-supplied string input selecting the configured for this operation.</param>
+        /// <param name="requested">Caller-supplied string input selecting the requested for this operation.</param>
         [TestCase(Bootstrap, Bootstrap)]
         [TestCase(Bootstrap, PlayCopy)]
         [TestCase(PlayCopy, Bootstrap)]
@@ -62,6 +70,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(error.Message, Does.Contain("bootstrap scene must remain loaded"));
         }
 
+        /// <summary>Asserts scene Mutations Are Rejected Before Path Resolution Outside Play using isolated fixture state.</summary>
+        /// <param name="operation">Caller-supplied string input selecting the operation for this operation.</param>
         [TestCase("load")]
         [TestCase("unload")]
         [TestCase("activate")]

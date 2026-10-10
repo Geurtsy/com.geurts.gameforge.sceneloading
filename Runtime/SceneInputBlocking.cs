@@ -12,6 +12,8 @@ namespace Geurts.GameForge.SceneLoading
     public sealed class SceneInputBlocking : ISceneInputBlocker
     {
         /// <summary>Acquires an operation-scoped map lease or project-owned hook.</summary>
+        /// <param name="settings">Caller-supplied ScenePresentationSettings input selecting the settings for this operation.</param>
+        /// <returns>The IDisposable result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public IDisposable Acquire(ScenePresentationSettings settings)
         {
             if (settings.inputBlocking == SCENE_INPUT_BLOCKING.NONE) return new ForgeRegistration(() => { });

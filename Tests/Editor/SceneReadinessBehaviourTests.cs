@@ -10,12 +10,14 @@ using UnityEngine.TestTools;
 
 namespace Geurts.GameForge.SceneLoading.Tests
 {
+    /// <summary>Exercises Scene Readiness Behaviour behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class SceneReadinessBehaviourTests
     {
         private GameObject _owner;
         private ReadinessLifetimeProbe _probe;
         private TaskCompletionSource<bool> _pending;
 
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
         [SetUp]
         public void SetUp()
         {
@@ -23,6 +25,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             _probe = _owner.AddComponent<ReadinessLifetimeProbe>();
         }
 
+        /// <summary>Restores retained fixture state and removes only resources created by this test.</summary>
         [TearDown]
         public void TearDown()
         {
@@ -31,6 +34,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             _pending = null;
         }
 
+        /// <summary>Asserts disabling The Owner Cancels Its Running Preparation using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task DisablingTheOwnerCancelsItsRunningPreparation()
         {
@@ -42,6 +47,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             await AssertCanceled(running);
         }
 
+        /// <summary>Asserts destroying The Owner Cancels Its Running Preparation using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task DestroyingTheOwnerCancelsItsRunningPreparation()
         {
@@ -53,6 +60,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             await AssertCanceled(running);
         }
 
+        /// <summary>Asserts reenabling Starts A Fresh Lifetime Without Reviving The Previous One using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task ReenablingStartsAFreshLifetimeWithoutRevivingThePreviousOne()
         {
@@ -68,6 +77,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             await AssertCanceled(oldPreparation);
         }
 
+        /// <summary>Asserts ignored Owner Cancellation Still Waits For The Original Work To Drain using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task IgnoredOwnerCancellationStillWaitsForTheOriginalWorkToDrain()
         {
@@ -81,6 +92,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             await AssertCanceled(running);
         }
 
+        /// <summary>Asserts operation Cancellation Also Reaches The Owner Hook using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task OperationCancellationAlsoReachesTheOwnerHook()
         {
@@ -95,6 +108,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             }
         }
 
+        /// <summary>Asserts throwing Cancellation Callbacks Cannot Prevent A Fresh Enable Lifetime using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task ThrowingCancellationCallbacksCannotPreventAFreshEnableLifetime()
         {
@@ -141,6 +156,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
         internal CancellationToken SuppliedToken;
 
         /// <summary>Records the token supplied to game setup and returns the controlled work.</summary>
+        /// <param name="cancellationToken">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public override Task PrepareAsync(CancellationToken cancellationToken)
         {
             SuppliedToken = cancellationToken;
