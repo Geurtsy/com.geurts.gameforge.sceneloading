@@ -1,28 +1,73 @@
 {
-  "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.0",
+  "packageVersion": "0.7.1",
+  "sourceFingerprint": "a9a42782001b81a0971157020df7f986bed651ade808bf5a6b806c5fa301a58f",
   "unityVersion": "6000.6.3f1",
-  "sourceFingerprint": "47d7dc786a68b328f37ec15969647c4e00d4d21bcd11c1d6c96dd1fb2f9ca6b4",
-  "testedCandidateCommit": "1f9583977a88e39551e6bfb51174760dfafbb2ab",
-  "recordedUtc": "2026-10-07T07:33:06.872555+00:00",
-  "passed": 135,
+  "fixture": "C:/gf/ri/t",
+  "candidateCommit": "bce8b2f557df0b1663cec6382c15f26869f51203",
+  "sourceKind": "git",
+  "resolvedPackageSource": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#bce8b2f557df0b1663cec6382c15f26869f51203",
+  "resolvedPackageHash": "bce8b2f557df0b1663cec6382c15f26869f51203",
+  "testedPackagePins": {
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#15586c5c24f09b7cd1fbcfd7d704580396ec3b62",
+    "com.geurts.gameforge.angels": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#425cb4d0d96f1c3d2db923de8fc7657a74ae1549",
+    "com.geurts.gameforge.bigbang": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#248b7b8e17496f85f6cd30908e43f14abac60697",
+    "com.geurts.gameforge.documentation": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#36c0bd1362e2618c366d07999c3fcb03082c7ddb",
+    "com.geurts.gameforge.steam": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#7a2771ea38a81b1eeced71040c0d8d20479499da",
+    "com.geurts.gameforge.diagnostics": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#a3ffbd5d824e6ef9d7af4ff71d6cbf9638a7b94d",
+    "com.geurts.gameforge.settings": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#dc21b6706350a78d97f70ca904676c3bae713283",
+    "com.geurts.gameforge.sceneloading": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#bce8b2f557df0b1663cec6382c15f26869f51203",
+    "com.geurts.gameforge.saveload": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#c5b070453c8a397470ca6a8923b4afc528b54f0a",
+    "com.geurts.gameforge.audio": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#08d3f72ccbf15d4acd938f51083b0059025ad442",
+    "com.geurts.gameforge.userinterface": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#04c15c80110fcfe5db36b9088959d05d2453a4b5",
+    "com.geurts.gameforge.objectpooling": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#7c11a56b8dcba86238291f95257f7b02d6423e4a"
+  },
+  "testResults": "all-results.xml",
+  "testResultsSha256": "7b6c4b07a302333896ec93cfc7484f3d57efeb9aec0099f3da29d32e7ac52428",
+  "passed": 136,
   "failed": 0,
   "skipped": 1,
-  "examplesCompiled": true,
-  "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "scope": "Installed candidate Git packages; Editor source, owner operations, metadata and existing regression suites. Graphics-enabled hidden Unity batch fixture with separately installed licensed vendors.",
-  "resultFileSha256": "841d9e31fe50cea58500d8ce41e643207016d644288eb65551019e6ca75ce3fa",
-  "conditionalChecks": [
+  "skippedCases": [
     {
       "test": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.ALinkedStorageParentIsRejectedWithoutInspectingItsTarget",
       "reason": "Windows symbolic-link creation is unavailable (error 1314). This is skipped coverage."
     }
   ],
-  "unverified": [
-    "Physical input and visual acceptance on the user desktop",
-    "Vendor devices, native backend playback and real player behavior",
-    "Unopened scenes and game-design content",
-    "Conditions explicitly skipped by the recorded fixture"
+  "examplesCompiled": true,
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "compiled": true,
+      "compiledSourceSha256": "caaf9e94f04ee031a2dff2e4140f80615e03d2aebf0ef2355321fc8721bb2676",
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.SceneIntegrationRecipeTests.DestinationReplacementRetainsBootstrap"
+      ],
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "publicationReady": true,
+  "combinedFixtureFindings": {
+    "passed": 1545,
+    "failed": 5,
+    "skipped": 21,
+    "reason": "The combined fixture already attaches Diagnostics. These five God capture tests require the God-only configuration; all five passed there without production changes.",
+    "resolvedIn": "god-results.xml",
+    "resolvedCases": [
+      "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.AbsentCaptureRetainsFailureStatusWithoutFallback",
+      "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ActiveCaptureReceivesExactlyOneOwnedOutcome(\"success\")",
+      "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ActiveCaptureReceivesExactlyOneOwnedOutcome(\"blocked\")",
+      "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ActiveCaptureReceivesExactlyOneOwnedOutcome(\"warning\")",
+      "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ActiveCaptureReceivesExactlyOneOwnedOutcome(\"failure\")"
+    ],
+    "resolutionResultsSha256": "f029c49472e063bab6abd9cf3cae3f5a30510e01d71081f19e94fd4cf9d31ad5"
+  },
+  "limitations": [
+    "Windows Unity 6000.6.3f1 background Editor checks; no physical-input or visual acceptance.",
+    "Built-in Audio playback state is exercised; listening/device and optional native FMOD acceptance are not claimed.",
+    "Steam local review/save is exercised; Steam client, owned-app/native initialization and customer distribution are not claimed.",
+    "BigBang installation state/consent tests use controlled owner dependencies; no new real download/vendor purchase/self-uninstall acceptance is claimed.",
+    "Live consumer projects, installed packages and Docs/GameDesign remain manual-adoption territory."
   ]
 }
