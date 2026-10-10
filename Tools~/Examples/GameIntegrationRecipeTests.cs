@@ -1,4 +1,4 @@
-// IMPORTANT: Follow the current Commandments Technical and Folder Structure Techniques.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System.Collections;
 using Geurts.GameForge.SceneLoading;
 using NUnit.Framework;
