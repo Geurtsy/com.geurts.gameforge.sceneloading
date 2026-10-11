@@ -2,22 +2,25 @@
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.sceneloading",
   "packageVersion": "0.7.2",
-  "sourceFingerprint": "045b48c5134337662712d7555d9d3201ba1daa54dca2d60ccbd9f36d07efeff6",
-  "testedCandidateCommit": "a6679353a0b5a945f839da23a342eb2c0e1ef9ff",
+  "sourceFingerprint": "b1450feff7f1716c0eb868e3a6ccee39848c7c0aace7f8adcbacb77f89f91fa8",
+  "testedCandidateCommit": "4a0c74c5436c40dbdaba538d4a0e48991bf7f20c",
   "unityVersion": "6000.6.3f1",
-  "recordedUtc": "2026-10-10T23:14:12.382771+00:00",
-  "publicationReady": false,
-  "passed": 135,
+  "recordedUtc": "2026-10-11T00:24:28.605804+00:00",
+  "publicationReady": true,
+  "passed": 136,
   "failed": 0,
   "skipped": 1,
-  "examplesCompiled": false,
+  "examplesCompiled": true,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
   "commandmentsBaseline": {
-    "version": "0.59.0",
-    "commit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
-    "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git"
+    "version": "0.59.1",
+    "commit": "1501f4644f1d750c7dd8ce7422163de648ee4d7d",
+    "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git",
+    "originalAuditVersion": "0.59.0",
+    "originalAuditCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+    "changeReview": "Reviewed the complete upstream delta. Brick Contract 1.22.1 adds catalogue-only installation routing and release-matched practical recipes. Published upstream recipes and executable tests were preserved, declared, compiled and re-exercised in this combined delivery; the original seventeen findings and corrections remain applicable. Other selected subject rules are unchanged."
   },
-  "scope": "Pending fresh validation after preserving upstream integration recipes and selecting unoccupied releases.",
+  "scope": "Demonstrated compliance corrections only; source-matched Editor/Play checks and separately scoped native evidence. Counts are actual successful executions across the named runs, including repeated independent/bootstrap checks.",
   "findings": [
     {
       "id": "GF-R3-006",
@@ -64,10 +67,10 @@
   "runs": [
     {
       "kind": "full",
-      "passed": 135,
+      "passed": 136,
       "failed": 0,
       "skipped": 1,
-      "wholeRunResultSha256": "1bcc013974f88ebbe44fb29ed39a1a4baa06965e0ff39a02acef115ef4ebecbd",
+      "wholeRunResultSha256": "b93de884c9d244b97b39ff0dfea134ef7cb3b1b168ca7910d8f7ff8bcebeba69",
       "resultFile": "Documentation~/Validation/Compliance17/fullResults.json"
     }
   ],
@@ -87,7 +90,25 @@
   ],
   "historicalEvidence": "Earlier evidence remains under Documentation~/History and is not used as validation for this release.",
   "bigBangDependencyExempt": false,
+  "exampleSources": [
+    "Tools~/Examples/AutomationExample.cs",
+    "Tools~/Examples/GameIntegrationRecipe.cs"
+  ],
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "compiled": true,
+      "failed": 0,
+      "skipped": 0,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.SceneIntegrationRecipeTests.DestinationReplacementRetainsBootstrap"
+      ],
+      "testedCandidateCommit": "4a0c74c5436c40dbdaba538d4a0e48991bf7f20c",
+      "scope": "Copied declared source and tests exactly into the isolated real-dependency Editor fixture; complete declared workflows passed. Native, interactive and device limits remain separate."
+    }
+  ],
   "windowsPlayerValidation": "Documentation~/Validation/Compliance17/WindowsPlayers.json",
-  "ordinalSourceTreeSha256": "045b48c5134337662712d7555d9d3201ba1daa54dca2d60ccbd9f36d07efeff6",
+  "ordinalSourceTreeSha256": "b1450feff7f1716c0eb868e3a6ccee39848c7c0aace7f8adcbacb77f89f91fa8",
   "sourceFingerprintAlgorithm": "The owning Validate-Release.ps1 algorithm; independent ordinal source hashes additionally match the Git-resolved fixture byte for byte after newline normalization."
 }

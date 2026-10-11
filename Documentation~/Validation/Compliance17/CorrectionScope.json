@@ -1,11 +1,14 @@
 {
   "commandmentsBaseline": {
-    "version": "0.59.0",
-    "commit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
-    "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git"
+    "version": "0.59.1",
+    "commit": "1501f4644f1d750c7dd8ce7422163de648ee4d7d",
+    "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git",
+    "originalAuditVersion": "0.59.0",
+    "originalAuditCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+    "changeReview": "Reviewed the complete upstream delta. Brick Contract 1.22.1 adds catalogue-only installation routing and release-matched practical recipes. Published upstream recipes and executable tests were preserved, declared, compiled and re-exercised in this combined delivery; the original seventeen findings and corrections remain applicable. Other selected subject rules are unchanged."
   },
   "auditedSourceCommit": "f725b506badbc6b5cbe627a707171444466870b6",
-  "testedCandidateCommit": "a6679353a0b5a945f839da23a342eb2c0e1ef9ff",
+  "testedCandidateCommit": "4a0c74c5436c40dbdaba538d4a0e48991bf7f20c",
   "findings": [
     {
       "id": "GF-R3-006",
