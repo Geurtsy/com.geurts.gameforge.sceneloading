@@ -17,7 +17,7 @@ namespace Geurts.GameForge.Examples.Tests
         {
             string root = Path.GetFullPath(Path.GetDirectoryName(Application.dataPath));
             string marker = Path.Combine(root, "integration_recipes_fixture.txt");
-            if (!File.Exists(marker) || File.ReadAllText(marker).Trim() != "Geurts disposable integration recipes v1")
+            if (!File.Exists(marker) || (File.GetAttributes(marker) & FileAttributes.ReparsePoint) != 0 || File.ReadAllText(marker).Trim() != "Geurts disposable integration recipes v1")
                 throw new InvalidOperationException("Run the published fixture import with explicit disposable-project consent first.");
             if (EditorApplication.isPlaying || EditorApplication.isCompiling || BuildPipeline.isBuildingPlayer || BuildProfile.GetActiveBuildProfile() != null)
                 throw new InvalidOperationException("Use an idle disposable project with the global scene list and no selected Build Profile.");
@@ -28,7 +28,7 @@ namespace Geurts.GameForge.Examples.Tests
                 throw new InvalidOperationException("Fixture scenes/settings already exist. Use a fresh disposable project; nothing was replaced.");
             foreach (var loaded in EnumerableScenes())
                 if (loaded.isDirty || !string.IsNullOrEmpty(loaded.path)) throw new InvalidOperationException("Close saved or dirty scenes before setup.");
-            foreach (string path in paths)
+            foreach (string path in new[] { paths[0], paths[1], paths[2], paths[3], settings })
             {
                 string full = Path.GetFullPath(Path.Combine(root, path));
                 if (full.Length + 40 >= 260 || File.Exists(full) || File.Exists(full + ".meta"))

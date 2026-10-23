@@ -15,6 +15,7 @@ After the current Commandments entry and manifest, select the row matching the t
 | Configure bootstrap and destinations | [Read this section](GettingStarted.md) |
 | Connect destination flow | [Read this section](GameIntegration.md) |
 | Coordinate optional pools | [Read this section](ObjectPoolingCooperation.md) |
+| Validate this owner (maintainers) | [Release gate](../Tools~/Validate-Release.ps1) and [recorded evidence](AIUsabilityValidation.json) |
 
 ## Supported operations
 
