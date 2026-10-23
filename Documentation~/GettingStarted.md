@@ -166,7 +166,7 @@ The released package is available from its standalone Git repository and require
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.2",
+  "packageVersion": "0.7.3",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0"

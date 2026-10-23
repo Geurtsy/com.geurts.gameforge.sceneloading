@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System.Collections;
+using System.IO;
 using Geurts.GameForge.SceneLoading;
 using NUnit.Framework;
 using UnityEditor;
@@ -16,7 +17,8 @@ namespace Geurts.GameForge.Examples.Tests
         /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator DestinationReplacementRetainsBootstrap()
         {
-            const string boot = "Assets/_Project/Scenes/Boot/SCN_Recipe_Bootstrap.unity";
+            Assert.That(File.ReadAllText(Path.Combine(Path.GetDirectoryName(Application.dataPath), "integration_recipes_fixture.txt")).Trim(), Is.EqualTo("Geurts disposable integration recipes v1"));
+            const string boot = "Assets/_Project/Scenes/Boot/SCN_BigBang.unity";
             const string first = "Assets/_Project/Scenes/Test/SCN_Recipe_First.unity";
             const string second = "Assets/_Project/Scenes/Test/SCN_Recipe_Second.unity";
             EditorSceneManager.OpenScene(boot); yield return new EnterPlayMode();

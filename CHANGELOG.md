@@ -1,4 +1,9 @@
 # Changelog
+
+## 0.7.3 - 2026-10-23
+
+- Publish reproducible disposable recipe setup and workflow test instructions.
+- Add concise task-based reading routes and preserve current installation, consent and compatibility boundaries.
 ## 0.7.2 — 2026-10-11
 
 - Retain current supported behavior and dependency boundaries while completing public API documentation.
