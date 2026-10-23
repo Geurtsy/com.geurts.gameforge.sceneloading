@@ -51,7 +51,7 @@ namespace Geurts.GameForge.Examples
 }
 ```
 
-The paired [recipe test](../Tools~/Examples/GameIntegrationRecipeTests.cs) is imported with the same owner test assembly in a disposable Unity 6000.6.3f1 project. Its exact executable case is `Geurts.GameForge.Examples.Tests.SceneIntegrationRecipeTests.DestinationReplacementRetainsBootstrap`. Release validation records candidate Git pins, compiled source fingerprint, test results and acceptance limits in [AIUsabilityValidation.json](AIUsabilityValidation.json). Read that evidence when validating a release, not as mandatory onboarding.
+Use the [reproducible test setup](#reproduce-the-recipe-test) for the exact sources, assembly and executable case. Release-only evidence stays in [AIUsabilityValidation.json](AIUsabilityValidation.json).
 
 ## Reproduce the recipe test
 

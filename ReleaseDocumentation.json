@@ -34,7 +34,9 @@
       "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
       "tests": [
         "Geurts.GameForge.Examples.Tests.SceneIntegrationRecipeTests.DestinationReplacementRetainsBootstrap"
-      ]
+      ],
+      "fixtureSetupScript": "Tools~/Examples/Prepare-RecipeFixture.ps1",
+      "fixtureSetupSource": "Tools~/Examples/RecipeFixtureSetup.cs"
     }
   ]
 }
