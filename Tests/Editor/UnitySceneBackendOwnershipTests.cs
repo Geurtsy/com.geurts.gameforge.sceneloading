@@ -10,24 +10,42 @@ namespace Geurts.GameForge.SceneLoading.Tests
     {
         private Scene _originalActiveScene;
         private Scene _pathlessScene;
+        private bool _ownsPathlessScene;
 
-        /// <summary>Adds only a test-owned unsaved scene, preserving the existing Editor scene arrangement.</summary>
+        /// <summary>Borrows a loaded pathless scene without mutation, or creates one only when no unsaved scene exists.</summary>
         [SetUp]
         public void CreatePathlessScene()
         {
             _originalActiveScene = SceneManager.GetActiveScene();
-            _pathlessScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            _pathlessScene = default;
+            _ownsPathlessScene = false;
+            // Unity's runner may already own an untitled scene, which blocks additive NewScene.
+            // Read it without saving, closing or changing any of its contents.
+            for (int index = 0; index < SceneManager.sceneCount; index++)
+            {
+                var scene = SceneManager.GetSceneAt(index);
+                if (!scene.isLoaded || !string.IsNullOrEmpty(scene.path)) continue;
+                _pathlessScene = scene;
+                break;
+            }
+            if (!_pathlessScene.IsValid())
+            {
+                _pathlessScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+                _ownsPathlessScene = true;
+            }
             Assert.That(_pathlessScene.isLoaded, Is.True);
             Assert.That(_pathlessScene.path, Is.Empty);
         }
 
-        /// <summary>Removes only the test-owned scene and restores the previously active scene without saving user content.</summary>
+        /// <summary>Closes only a scene this test created; borrowed runner or user scenes remain untouched.</summary>
         [TearDown]
         public void ClosePathlessScene()
         {
+            if (!_ownsPathlessScene) return;
             if (_originalActiveScene.IsValid() && _originalActiveScene.isLoaded)
                 SceneManager.SetActiveScene(_originalActiveScene);
             if (_pathlessScene.IsValid()) EditorSceneManager.CloseScene(_pathlessScene, true);
+            _ownsPathlessScene = false;
         }
 
         /// <summary>Prevents replacement from discovering an unsaved scene as an outgoing authored path.</summary>

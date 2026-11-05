@@ -4,6 +4,7 @@
 
 - Keep caller-owned runtime-created and unsaved scenes out of the authored-path inventory; blank paths no longer resolve a loaded scene through the Unity backend. Retain bootstrap and canonical authored-scene replacement behavior.
 - Add real unsaved-scene Editor regressions and extend the native replacement recipe to check a caller-owned local 2D physics scene and independent world root.
+- Borrow existing pathless Editor scenes read-only so the regression can run with Unity Test Runner's untitled scene; close only a scene the test itself created.
 - Archive the unchanged 0.7.3 evidence. Candidate Unity compilation, regressions and native acceptance remain pending parent validation before publication.
 
 ## 0.7.3 - 2026-10-23
