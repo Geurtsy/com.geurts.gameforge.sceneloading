@@ -2,14 +2,14 @@
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.sceneloading",
   "packageVersion": "0.7.5",
-  "sourceFingerprint": "ed9be91d33713f3eb4d6fa98fe2baef4658496df22982f6c5786f4648140b318",
+  "sourceFingerprint": "a1259e676f2d19fd721117f23464590a8e82b37400d7a3c9b000681538c8c23c",
   "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# content hashes and sorted relative paths.",
   "documentationAuthorityCommit": "e715364605a85661f96a492ac9470e6187c60602",
   "unityVersion": "6000.6.3f1",
   "testedCandidateCommit": "",
   "sourceKind": "git",
   "resolvedPackageHash": "",
-  "recordedUtc": "2026-11-06T02:41:01.340618+08:00",
+  "recordedUtc": "2026-11-06T02:55:22.011417+08:00",
   "publicationReady": false,
   "acceptanceScope": "Unpublished source candidate only; current compilation and runtime acceptance are pending parent validation. Prior validation remains archived with its original source/configuration scope.",
   "passed": 0,
@@ -35,7 +35,7 @@
     "Parent-owned three Scene Loading assemblies, recipe/example compilation and 141 owner/native recipe cases."
   ],
   "limits": [
-    "No current-source Unity compilation or test pass is claimed by this pending source record.",
+    "The direct owning runtime-only strict compile passed. Current Git-resolved Unity import, complete three-assembly compilation, recipe/example compilation and the 141-case native suite remain pending parent validation.",
     "No warning suppressions, reference exclusions, vendor edits, production project/profile changes or new package dependencies were introduced.",
     "Native Steam, distribution, player/backend and final game rendered-flow acceptance remain separate."
   ],
@@ -45,6 +45,25 @@
     "command": "Tools~/Validate-Release.ps1",
     "passed": true,
     "unityEvidenceRequired": false,
-    "sourceFingerprint": "ed9be91d33713f3eb4d6fa98fe2baef4658496df22982f6c5786f4648140b318"
+    "sourceFingerprint": "a1259e676f2d19fd721117f23464590a8e82b37400d7a3c9b000681538c8c23c"
+  },
+  "knownFailedCandidate": {
+    "commit": "ef5dcfc6cdb89f6840c8b23d939741021d9796e8",
+    "strictProof": "C:/dvwork/dvr-strict-warning-fix/results.json",
+    "reason": "One remaining SequenceEqual extension invocation triggered CS1701; current source binds Enumerable.SequenceEqual explicitly."
+  },
+  "directRuntimeCompilation": {
+    "proofPath": "C:/dvwork/dvr-scene-sequenceequal-proof/results.json",
+    "proofSha256": "23ca75e746711888f92ac10e493746768c1886de7b85f910e5441ae27cb303ab",
+    "passed": true,
+    "exitCode": 0,
+    "warningLevel": 4,
+    "warningsAsErrors": true,
+    "suppressedWarnings": [],
+    "referenceExclusions": [],
+    "inputDrift": [],
+    "responseSha256": "a09cd630836b0e50a623497c6b9c3c5fee8ac465bfcf430e124e7539a149d970",
+    "compilerLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scope": "Direct owning runtime source against unchanged fixture references/analyzers. No Unity, host edit, cache patch or replacement reference. Final Git-resolved suite and three-assembly acceptance remain parent-owned."
   }
 }

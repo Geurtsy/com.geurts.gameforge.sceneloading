@@ -2,7 +2,7 @@
 
 ## 0.7.5 - 2026-11-06 (unpublished compilation candidate)
 
-- Bind existing LINQ scene selection, membership and cleanup operations explicitly to Enumerable, avoiding unrelated Immutable extension overload binding with unchanged scene behavior and references.
+- Bind existing LINQ scene selection, membership, ordered request comparison and cleanup operations explicitly to Enumerable, avoiding unrelated Immutable extension overload binding with unchanged scene behavior and references.
 - Explicitly initialize four serialized optional asset references to null, preserving their defaults while removing unassigned-field diagnostics. No serialized identities, compiler exclusions or vendor files change.
 - Synchronize runtime/package/current-guide metadata and archive 0.7.4 validation unchanged. Fresh unfiltered level-4 compilation and 141 owner/native recipe cases are pending parent validation.
 
@@ -19,7 +19,7 @@
 
 - Publish reproducible disposable recipe setup and workflow test instructions.
 - Add concise task-based reading routes and preserve current installation, consent and compatibility boundaries.
-## 0.7.2 — 2026-10-11
+## 0.7.2 â€” 2026-10-11
 
 - Retain current supported behavior and dependency boundaries while completing public API documentation.
 - Complete missing public API contracts, serialized field guidance and safe internal naming conventions.
@@ -78,30 +78,30 @@ Retain cancellation and presentation cleanup failures independently of optional 
 
 - Release optional pool preparation and coordinated scene unload against published God 0.20.0.
 
-## 0.2.0 — unreleased
+## 0.2.0 â€” unreleased
 
 - Await required God-contract pool declarations during readiness; unavailable, failed or cancelled work cannot report ready.
 - Coordinate pool pre-unload before Unity unload and reopen only after an operation has settled unsuccessfully with the scene still loaded.
 - Require God 0.16.0 without an Object Pooling compile/package dependency. Preserve existing scene mappings and bootstrap Play workflow.
 - Validate alongside the isolated Object Pooling fixture; no live scene, profile, package pin or release catalogue change.
 
-## 0.1.4 — 2026-09-26
+## 0.1.4 â€” 2026-09-26
 
 - Give settings labels a wider, scoped Odin column, inherited by nested scene overrides, so full variable names remain readable.
 - Preserve scene pickers, stored settings, the shared window sizing and runtime behavior.
 
-## 0.1.3 — 2026-09-26
+## 0.1.3 â€” 2026-09-26
 
-- Open the setup window at a larger shared size, fitted to the main Unity Editor where the 560 × 440 minimum permits. Preserve already-open windows, docking and authoring drafts.
+- Open the setup window at a larger shared size, fitted to the main Unity Editor where the 560 Ã— 440 minimum permits. Preserve already-open windows, docking and authoring drafts.
 - Require God 0.14.0 for its shared Editor window opener. Scene loading, saved settings and runtime behavior are unchanged.
 
-## 0.1.2 — 2026-09-25
+## 0.1.2 â€” 2026-09-25
 
 - Add Odin file pickers filtered to `.unity` scenes for bootstrap, destination scene-list entries, main scenes and presentation overrides.
 - Keep existing project-relative path strings, forward slashes, file extensions, saved settings and manual editing compatible.
 - Explain scene browsing in the setup window and authoring guide; destination IDs and custom Resources keys retain their existing controls.
 
-## 0.1.1 — 2026-09-25
+## 0.1.1 â€” 2026-09-25
 
 - Publish the first tagged standalone release with God 0.10.0 as the required foundation and versioned Git installation instructions.
 - Advance package and runtime-reported versions together; retain the validated 0.1.0 runtime, Editor, sample and test behavior.
@@ -109,7 +109,7 @@ Retain cancellation and presentation cleanup failures independently of optional 
 
 The implementation validation recorded below applies to the unchanged code carried into this release. Release preparation verifies source preservation and metadata; it does not represent a fresh Unity run or a live consumer upgrade.
 
-## 0.1.0 — Development checkpoint (not tagged)
+## 0.1.0 â€” Development checkpoint (not tagged)
 
 ### Added
 

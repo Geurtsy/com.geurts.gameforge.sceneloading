@@ -457,8 +457,12 @@ namespace Geurts.GameForge.SceneLoading
         private static bool SameTicket(ForgeSceneTicket a, ForgeSceneTicket b) => a.OperationId == b.OperationId &&
             a.SessionId == b.SessionId && a.Revision == b.Revision && SameRequest(a.Request, b.Request);
 
+        /// <summary>Compares the exact shared request fields and ordered authored scene paths.</summary>
+        /// <param name="a">The first request snapshot.</param>
+        /// <param name="b">The second request snapshot.</param>
+        /// <returns>True when both requests describe the same operation.</returns>
         private static bool SameRequest(ForgeSceneRequest a, ForgeSceneRequest b) => a.Operation == b.Operation &&
-            a.Intent == b.Intent && a.MainScenePath == b.MainScenePath && a.SetActiveScene == b.SetActiveScene && a.ScenePaths.SequenceEqual(b.ScenePaths);
+            a.Intent == b.Intent && a.MainScenePath == b.MainScenePath && a.SetActiveScene == b.SetActiveScene && Enumerable.SequenceEqual(a.ScenePaths, b.ScenePaths);
 
         // Cancelling a network wait is safe; unlike native Unity loading, its late result need not retain the scene lock.
         private static async Task AwaitAdapter(Task task, CancellationToken token)
