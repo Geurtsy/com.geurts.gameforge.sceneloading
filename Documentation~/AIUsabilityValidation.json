@@ -2,14 +2,14 @@
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.sceneloading",
   "packageVersion": "0.7.5",
-  "sourceFingerprint": "674930c282905a8951d6ac2332748cf4d686b288c2316227ff4ab7d3c82ccf06",
+  "sourceFingerprint": "ed9be91d33713f3eb4d6fa98fe2baef4658496df22982f6c5786f4648140b318",
   "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# content hashes and sorted relative paths.",
   "documentationAuthorityCommit": "e715364605a85661f96a492ac9470e6187c60602",
   "unityVersion": "6000.6.3f1",
   "testedCandidateCommit": "",
   "sourceKind": "git",
   "resolvedPackageHash": "",
-  "recordedUtc": "2026-11-05T18:41:01.340618+00:00",
+  "recordedUtc": "2026-11-06T02:41:01.340618+08:00",
   "publicationReady": false,
   "acceptanceScope": "Unpublished source candidate only; current compilation and runtime acceptance are pending parent validation. Prior validation remains archived with its original source/configuration scope.",
   "passed": 0,
@@ -45,6 +45,6 @@
     "command": "Tools~/Validate-Release.ps1",
     "passed": true,
     "unityEvidenceRequired": false,
-    "sourceFingerprint": "674930c282905a8951d6ac2332748cf4d686b288c2316227ff4ab7d3c82ccf06"
+    "sourceFingerprint": "ed9be91d33713f3eb4d6fa98fe2baef4658496df22982f6c5786f4648140b318"
   }
 }

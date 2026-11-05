@@ -321,6 +321,9 @@ namespace Geurts.GameForge.SceneLoading
                 Destination(outgoing, outgoing.Count == 0 ? string.Empty : outgoing[0]), true, false, barrier, false);
         }
 
+        /// <summary>Resolves the authored scene group and main scene after the pending shared operation.</summary>
+        /// <param name="snapshot">The session's current scene group and pending request.</param>
+        /// <returns>The resulting destination without changing the supplied snapshot.</returns>
         private SceneDestination EffectiveDestination(ForgeSceneSessionSnapshot snapshot)
         {
             ForgeSceneRequest request = snapshot.PendingOperation.Request;

@@ -228,6 +228,12 @@ namespace Geurts.GameForge.SceneLoading
             }
         }
 
+        /// <summary>Performs the accepted transition, retaining bootstrap and tracking newly loaded scenes for failure cleanup.</summary>
+        /// <param name="request">The accepted scene operation and destination.</param>
+        /// <param name="settings">The operation's presentation snapshot.</param>
+        /// <param name="attemptedLoads">Scene paths whose native loads were attempted by this operation.</param>
+        /// <param name="token">Cancellation for work not yet accepted by Unity.</param>
+        /// <returns>Completion after scene changes, readiness and presentation have settled.</returns>
         private async Task PerformAsync(SceneLoadRequest request, ScenePresentationSettings settings, List<string> attemptedLoads, CancellationToken token)
         {
             if (request.UsePresentation)
@@ -331,6 +337,8 @@ namespace Geurts.GameForge.SceneLoading
             catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         }
 
+        /// <summary>Unloads tracked partial scenes and retains failed cleanup entries for a later attempt.</summary>
+        /// <returns>The combined cleanup failure, or null when all tracked cleanup succeeds.</returns>
         private async Task<Exception> CleanupUnpreparedAsync()
         {
             List<Exception> failures = null;
@@ -354,6 +362,9 @@ namespace Geurts.GameForge.SceneLoading
             return failures == null ? null : new AggregateException("Partial scenes could not be unloaded.", failures);
         }
 
+        /// <summary>Checks request admission and resolves scene policy before any transition work starts.</summary>
+        /// <param name="request">The proposed operation whose destination may receive the resolved no-cheats policy.</param>
+        /// <returns>An actionable rejection reason, or null when the request is valid.</returns>
         private string Validate(SceneLoadRequest request)
         {
             if (_admissionGuard != null && !_admissionGuard()) return "Bootstrap initialization must finish before gameplay scene operations can start.";
