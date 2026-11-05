@@ -8,7 +8,7 @@ This release requires **God 0.38.3**. Optional peer integrations retain their ex
 
 **Version:** 0.7.5
 
-Unpublished source candidate. Current Unity validation is pending in [the release evidence record](Documentation~/AIUsabilityValidation.json); [0.7.4 evidence](Documentation~/History/AIUsabilityValidation-0.7.4.json) retains its original source and scope. Keep consumers on the published catalogue pin until validation and publication complete.
+Unpublished source candidate. Current source-matched validation passed: three owner assemblies compiled unfiltered at level 4 with no suppressions, and 141 owner/native recipe cases passed; see [the release evidence record](Documentation~/AIUsabilityValidation.json); [0.7.4 evidence](Documentation~/History/AIUsabilityValidation-0.7.4.json) retains its original source and scope. Keep consumers on the published catalogue pin until validation and publication complete.
 
 This compilation correction selects Enumerable explicitly at existing LINQ sites and explicitly initializes four serialized optional references to their existing null defaults. It avoids unrelated Immutable overload binding without changing scene lifetime, references, API compatibility profile or warning policy. Require fresh unfiltered level-4/warnings-as-errors compilation and affected owner/native recipe tests.
 
@@ -40,7 +40,7 @@ Settings, actions and presentations use boxed collapsible sections. Their closed
 
 New action and presentation assets suggest `DATA_SceneLoading_SceneLoadAction` and `DATA_SceneLoading_LoadingPresentation`. Existing filenames, GUIDs, serialized fields and destination identifiers remain supported. See [the authoring validation record](Documentation~/AuthoringValidation.md) for scoped evidence and remaining acceptance.
 
-New windows prefer 1000 × 760, reduced to fit the main Unity Editor where space permits, subject to a 560 × 440 minimum. Already-open windows keep their size, docking and authoring drafts; windows remain resizable.
+New windows prefer 1000 Ã— 760, reduced to fit the main Unity Editor where space permits, subject to a 560 Ã— 440 minimum. Already-open windows keep their size, docking and authoring drafts; windows remain resizable.
 
 Settings reserve a wider label column so full field names remain readable, including nested presentation overrides.
 

@@ -56,7 +56,7 @@
       "provider": "runtime",
       "operations": [],
       "validation": [
-        "source_contract_only_pending_0_7_5_unity_validation"
+        "current_0_7_5_unfiltered_compile_and_owner_native_recipe_passed"
       ]
     }
   ],
@@ -78,9 +78,8 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Unpublished 0.7.5 source candidate: explicit Enumerable binding and explicit null defaults for four serialized optional references. Current unfiltered compilation and 141-case owner/native recipe validation are pending parent execution; prior 0.7.4 evidence is archived unchanged.",
+    "scope": "0.7.5 source-matched acceptance: three owner assemblies and declared examples compiled with unfiltered level-4 warnings-as-errors and no suppressions; all 141 owner/native replacement recipe cases passed. Exact source fingerprints, pins and limits are in the current validation record.",
     "unverified": [
-      "Current 0.7.5 three-assembly unfiltered level-4 compilation and 141 owner/native recipe cases.",
       "Interactive desktop and physical input acceptance.",
       "Declared runtime features have not been exercised by merely capturing a report."
     ]
