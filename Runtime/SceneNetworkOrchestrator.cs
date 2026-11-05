@@ -328,7 +328,7 @@ namespace Geurts.GameForge.SceneLoading
             var paths = new List<string>(snapshot.ScenePaths);
             if (request.Operation == FORGE_SCENE_OPERATION.ADD)
                 foreach (string path in request.ScenePaths) { if (!paths.Contains(path)) paths.Add(path); }
-            else paths.RemoveAll(path => request.ScenePaths.Contains(path));
+            else paths.RemoveAll(path => Enumerable.Contains(request.ScenePaths, path));
             string main = request.Operation == FORGE_SCENE_OPERATION.ADD && request.SetActiveScene ? request.MainScenePath : snapshot.MainScenePath;
             if (!paths.Contains(main)) main = paths.Count == 0 ? string.Empty : paths[0];
             return Destination(paths, main);

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.5 - 2026-11-06 (unpublished compilation candidate)
+
+- Bind existing LINQ scene selection, membership and cleanup operations explicitly to Enumerable, avoiding unrelated Immutable extension overload binding with unchanged scene behavior and references.
+- Explicitly initialize four serialized optional asset references to null, preserving their defaults while removing unassigned-field diagnostics. No serialized identities, compiler exclusions or vendor files change.
+- Synchronize runtime/package/current-guide metadata and archive 0.7.4 validation unchanged. Fresh unfiltered level-4 compilation and 141 owner/native recipe cases are pending parent validation.
+
 ## 0.7.4 - 2026-11-06 (unpublished candidate)
 
 - Keep caller-owned runtime-created and unsaved scenes out of the authored-path inventory; blank paths no longer resolve a loaded scene through the Unity backend. Retain bootstrap and canonical authored-scene replacement behavior.

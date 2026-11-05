@@ -12,11 +12,11 @@ namespace Geurts.GameForge.SceneLoading
         [SerializeField, ForgeSection("Presentation"), BoxGroup("Presentation/Values", false), InlineProperty(LabelWidth = 230), HideLabel, Tooltip("Complete presentation for this action. It replaces project/main-scene defaults, rather than merging individual fields.")]
         private ScenePresentationSettings _settings = new ScenePresentationSettings();
         [SerializeField, ForgeSection("Templates"), BoxGroup("Templates/Values", false), ShowIf(nameof(UsesCustomTransition)), Tooltip("Optional custom transition asset. A direct reference takes precedence over the Resources key and needs no Resources folder.")]
-        private SceneTransitionAsset _transition;
+        private SceneTransitionAsset _transition = null;
         [SerializeField, ForgeSection("Templates"), BoxGroup("Templates/Values", false), Tooltip("Optional custom loading-screen asset. A direct reference takes precedence over the Resources key; enable Loading Screen to display it.")]
-        private SceneLoadingScreenAsset _loadingScreen;
+        private SceneLoadingScreenAsset _loadingScreen = null;
         [SerializeField, ForgeSection("Templates"), BoxGroup("Templates/Values", false), ShowIf(nameof(UsesCustomInput)), Tooltip("Optional custom input-blocker asset. A direct reference takes precedence over the Resources key.")]
-        private SceneInputBlockerAsset _inputBlocker;
+        private SceneInputBlockerAsset _inputBlocker = null;
 
         private bool UsesCustomTransition => _settings != null && _settings.transition == SCENE_TRANSITION.CUSTOM;
         private bool UsesCustomInput => _settings != null && _settings.inputBlocking == SCENE_INPUT_BLOCKING.CUSTOM;

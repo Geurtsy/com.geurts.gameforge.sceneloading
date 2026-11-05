@@ -35,7 +35,8 @@ namespace Geurts.GameForge.SceneLoading
         public SceneLoadFailure Failure { get; private set; }
         public SceneLoadProgress Progress { get; private set; } = new SceneLoadProgress(SCENE_LOAD_STAGE.IDLE, "Ready.");
         public Task WhenIdle => _runner;
-        public IReadOnlyList<string> GameplayScenePaths => _backend.LoadedScenePaths.Where(path => path != _bootstrapScenePath).ToArray();
+        // Explicit Enumerable calls avoid binding unrelated Immutable extension overloads in Unity's reference pack.
+        public IReadOnlyList<string> GameplayScenePaths => Enumerable.ToArray(Enumerable.Where(_backend.LoadedScenePaths, path => path != _bootstrapScenePath));
         public event Action<SceneLoadProgress> ProgressChanged;
         public event Action<SceneLoadFailure> Failed;
 
@@ -249,9 +250,9 @@ namespace Geurts.GameForge.SceneLoading
                     token.ThrowIfCancellationRequested();
                     var targets = new HashSet<string>(request.Destination.scenePaths, StringComparer.Ordinal);
                     string[] outgoing = request.Mode == SCENE_LOAD_MODE.REPLACE_GAMEPLAY
-                        ? _backend.LoadedScenePaths.Where(path => path != _bootstrapScenePath && !targets.Contains(path)).ToArray()
-                        : request.Mode == SCENE_LOAD_MODE.UNLOAD ? targets.ToArray() : Array.Empty<string>();
-                    if (outgoing.Contains(_backend.ActiveScenePath) && _backend.IsLoaded(_bootstrapScenePath)) _backend.SetActiveScene(_bootstrapScenePath);
+                        ? Enumerable.ToArray(Enumerable.Where(_backend.LoadedScenePaths, path => path != _bootstrapScenePath && !targets.Contains(path)))
+                        : request.Mode == SCENE_LOAD_MODE.UNLOAD ? Enumerable.ToArray(targets) : Array.Empty<string>();
+                    if (Enumerable.Contains(outgoing, _backend.ActiveScenePath) && _backend.IsLoaded(_bootstrapScenePath)) _backend.SetActiveScene(_bootstrapScenePath);
                     for (int i = 0; i < outgoing.Length; i++)
                     {
                         token.ThrowIfCancellationRequested();
@@ -333,7 +334,7 @@ namespace Geurts.GameForge.SceneLoading
         private async Task<Exception> CleanupUnpreparedAsync()
         {
             List<Exception> failures = null;
-            foreach (string path in _unpreparedScenes.ToArray())
+            foreach (string path in Enumerable.ToArray(_unpreparedScenes))
             {
                 try
                 {
@@ -373,7 +374,7 @@ namespace Geurts.GameForge.SceneLoading
                 var remaining = new HashSet<string>(unique, StringComparer.Ordinal);
                 if (request.Mode == SCENE_LOAD_MODE.LOAD_ADDITIVE) remaining.UnionWith(GameplayScenePaths);
                 foreach (SceneDestination configured in _settings.destinations)
-                    if (configured != null && configured.noCheats && configured.scenePaths != null && configured.scenePaths.Any(remaining.Contains))
+                    if (configured != null && configured.noCheats && configured.scenePaths != null && Enumerable.Any(configured.scenePaths, remaining.Contains))
                         destination.noCheats = true;
             }
             if (request.Mode != SCENE_LOAD_MODE.UNLOAD && _policy != null && !_policy.TryEnter(destination, out string denied)) return denied ?? "The gameplay session rejected destination entry.";

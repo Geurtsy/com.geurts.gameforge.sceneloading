@@ -6,9 +6,11 @@ This release requires **God 0.38.3**. Optional peer integrations retain their ex
 
 **Package:** com.geurts.gameforge.sceneloading
 
-**Version:** 0.7.4
+**Version:** 0.7.5
 
-Unpublished source candidate. Current Unity validation is pending in [the release evidence record](Documentation~/AIUsabilityValidation.json); [0.7.3 evidence](Documentation~/History/AIUsabilityValidation-0.7.3.json) retains its original source and scope. Keep consumers on the published catalogue pin until validation and publication complete.
+Unpublished source candidate. Current Unity validation is pending in [the release evidence record](Documentation~/AIUsabilityValidation.json); [0.7.4 evidence](Documentation~/History/AIUsabilityValidation-0.7.4.json) retains its original source and scope. Keep consumers on the published catalogue pin until validation and publication complete.
+
+This compilation correction selects Enumerable explicitly at existing LINQ sites and explicitly initializes four serialized optional references to their existing null defaults. It avoids unrelated Immutable overload binding without changing scene lifetime, references, API compatibility profile or warning policy. Require fresh unfiltered level-4/warnings-as-errors compilation and affected owner/native recipe tests.
 
 **Target:** Unity 6000.6.3f1
 
@@ -82,7 +84,7 @@ See [integrated setup and current validation](Documentation~/IntegratedSetup.md)
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.4",
+  "packageVersion": "0.7.5",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0"

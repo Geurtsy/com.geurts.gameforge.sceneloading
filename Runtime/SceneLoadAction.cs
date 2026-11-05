@@ -23,7 +23,7 @@ namespace Geurts.GameForge.SceneLoading
         [SerializeField, ForgeSection("Loading effects"), BoxGroup("Loading effects/Values", false), Tooltip("Run loading effects and the selected input policy. Turn off for a silent background operation.")]
         private bool _usePresentation = true;
         [SerializeField, ForgeSection("Loading effects"), BoxGroup("Loading effects/Values", false), ShowIf(nameof(_usePresentation)), Tooltip("Reusable Loading Presentation asset. Empty uses this main scene's project override or project presentation defaults.")]
-        private SceneLoadingPresentationAsset _presentation;
+        private SceneLoadingPresentationAsset _presentation = null;
 
         private bool IsUnload => _mode == SCENE_LOAD_MODE.UNLOAD;
         private static bool HasValidDestinationId(SceneDestination value) => SceneLoadingRules.ValidActionIdentifier(value);
