@@ -98,7 +98,7 @@ Each task returns SceneLoadResult. Inspect Succeeded and Error; a rejected reque
 
 For a configured destination, `await SceneLoadingRuntime.LoadDestinationAsync("gameplay")` uses the destination main scene's presentation override or project defaults. To show effects on an additive call, use `await SceneLoadingRuntime.LoadAdditiveAsync("Assets/_Project/Scenes/Gameplay/Additional.unity", withPresentation: true)`. The default additive/unload call is silent. Asset actions use this same service; they do not bypass bootstrap, validation, readiness or entry policy. Advanced requests can pass a complete `presentation:` settings snapshot to `SceneLoadRequest`; omission retains existing project resolution.
 
-Replacement keeps destination scenes already present, unloads other gameplay scenes first, then loads missing destinations additively. Bootstrap is never removed by the service. This intentionally trades continuity of outgoing gameplay for lower peak memory; there is no rollback copy of the outgoing world.
+Replacement keeps destination scenes already present, unloads other addressable authored gameplay scenes first, then loads missing destinations additively. Bootstrap is never removed by the service. Runtime-created and unsaved scenes with empty or whitespace-only paths are excluded from the Unity backend's managed inventory; blank paths return false from IsLoaded. Their creator retains lifetime and explicit unload responsibility, including for local-physics worlds. Saved scenes and mapped Editor Play copies keep their canonical path behavior. This intentionally trades continuity of outgoing gameplay for lower peak memory; there is no rollback copy of the outgoing world.
 
 ## Presentation and input
 
@@ -160,13 +160,13 @@ Record the final Unity patch, dependency versions and actual checks used. Requir
 
 The Editor suite completed 139 cases: 138 passed and one symbolic-link case was skipped for Windows error 1314. The updated handler passed 24 Editor runtime checks. A non-development Windows IL2CPP build with High stripping completed with zero errors or warnings, and the player passed 24 checks. The sample's 24 creation/Undo/Redo checks were also rechecked successfully. These results complement the preservation matrix above; they do not prove every display environment or concrete multiplayer integration.
 
-The released package is available from its standalone Git repository and requires God 0.38.3 or later. Catalogue publication does not upgrade an existing Unity project automatically. Concrete networking adapters and end-to-end multiplayer validation remain deferred until the game selects its networking framework. See [Authoring Validation](AuthoringValidation.md) for current automated evidence and the remaining physical/rendered acceptance.
+This source candidate requires God 0.38.3 or later and is not yet published. Catalogue publication does not upgrade an existing Unity project automatically. Concrete networking adapters and end-to-end multiplayer validation remain game-owned. See [current candidate evidence](AIUsabilityValidation.json) for pending validation and [historical Authoring Validation](AuthoringValidation.md) for its original scope and remaining physical/rendered acceptance.
 
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.3",
+  "packageVersion": "0.7.4",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0"

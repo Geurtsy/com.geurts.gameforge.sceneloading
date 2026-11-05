@@ -49,6 +49,7 @@ namespace Geurts.GameForge.SceneLoading
             if (!Application.isPlaying) throw new OperationCanceledException("Scene operations are unavailable outside Play Mode.");
         }
 
+        /// <summary>Lists loaded, addressable authored scenes; pathless scenes retain their caller-owned lifetime.</summary>
         public IReadOnlyList<string> LoadedScenePaths
         {
             get
@@ -57,7 +58,10 @@ namespace Geurts.GameForge.SceneLoading
                 for (int index = 0; index < SceneManager.sceneCount; index++)
                 {
                     var scene = SceneManager.GetSceneAt(index);
-                    if (scene.isLoaded) result.Add(Logical(scene.path));
+                    // Runtime-created and unsaved scenes cannot be owned by this path-based loader.
+                    if (!scene.isLoaded || string.IsNullOrWhiteSpace(scene.path)) continue;
+                    string path = Logical(scene.path);
+                    if (!string.IsNullOrWhiteSpace(path)) result.Add(path);
                 }
                 return result;
             }
@@ -75,10 +79,15 @@ namespace Geurts.GameForge.SceneLoading
         /// <returns>The active Play copy path, or the unchanged path when no mapping applies.</returns>
         public static string RuntimePath(string path) => SceneLoadingEditorBridge.ToRuntimePath?.Invoke(path) ?? path;
 
-        /// <summary>Tests the actual loaded Unity scene, including a mapped Play copy.</summary>
+        /// <summary>Tests an addressable loaded Unity scene, including a mapped Play copy; blank paths never select caller-owned scenes.</summary>
         /// <param name="scenePath">Caller-supplied string input selecting the scene path for this operation.</param>
         /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
-        public bool IsLoaded(string scenePath) => SceneManager.GetSceneByPath(RuntimePath(scenePath)).isLoaded;
+        public bool IsLoaded(string scenePath)
+        {
+            if (string.IsNullOrWhiteSpace(scenePath)) return false;
+            string path = RuntimePath(scenePath);
+            return !string.IsNullOrWhiteSpace(path) && SceneManager.GetSceneByPath(path).isLoaded;
+        }
 
         /// <summary>Reports an actionable missing scene before outgoing gameplay is unloaded.</summary>
         /// <param name="scenePath">Caller-supplied string input selecting the scene path for this operation.</param>
