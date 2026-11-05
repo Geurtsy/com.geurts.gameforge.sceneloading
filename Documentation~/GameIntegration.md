@@ -9,7 +9,7 @@ Select the latest compatible released package and its exact immutable Git source
 3. Await GameDestinationFlow.EnterAsync(service, destinationId, progress, cancellation) from the gameplay caller. The status callback must remain readable without Diagnostics and must not throw or start another transition. Handle result.Succeeded and result.Error explicitly; do not report an accepted request as a loaded level.
 4. Cancellation still waits for Unity's accepted native work to drain. This recipe awaits WhenIdle and removes its progress observer before returning. Retry or a safe destination requires a separate deliberate recovery decision; never immediately loop on failure. If the owner disables, cancel and await its pending attempt before releasing game references.
 
-Expected result: configured gameplay is replaced and bootstrap stays loaded. Missing destinations and overlapping work reject without pretending to undo previous engine work. The Play test loads real saved Unity scenes, replaces content, verifies bootstrap retention, missing-destination preservation and callback cleanup. Presentation/device and physical-input acceptance remain separate.
+Expected result: configured authored gameplay is replaced and bootstrap stays loaded. Caller-created pathless scenes remain caller-owned; the creator must explicitly release them. Missing destinations and overlapping work reject without pretending to undo previous engine work. The Play test loads real saved Unity scenes, replaces content, and checks bootstrap retention, an independent runtime-created local 2D physics scene/root, missing-destination preservation and callback cleanup. Current candidate execution is pending in [the release record](AIUsabilityValidation.json). Presentation/device and physical-input acceptance remain separate.
 
 ## Checked source and fixture
 
@@ -77,11 +77,17 @@ Then invoke the installed Editor with these arguments (substitute its actual `Un
 
 Do not add `-quit` to the asynchronous test run. Require completed process exit code 0, an actual passed/non-skipped named case in the XML, and no first-party compiler errors or obsolete warnings. These are workflow checks, not rendered UI, physical-device or native-service acceptance. The imported sources remain test-only; never copy them into shipped game assemblies.
 
+## Pathless-scene regression
+
+The owning Editor assembly includes [UnitySceneBackendOwnershipTests](../Tests/Editor/UnitySceneBackendOwnershipTests.cs). Run `Geurts.GameForge.SceneLoading.Tests.UnitySceneBackendOwnershipTests`: four cases borrow an existing loaded pathless scene for read-only assertions, or create an additive unsaved scene only when none exists. They assert that managed inventory has no blank paths and blank IsLoaded calls cannot address it. Cleanup closes only a scene created by this test and restores the original active scene; borrowed runner/user scenes and their contents stay untouched. This avoids Unity's prohibition on additive NewScene when an untitled scene is already open. Static inspection cannot establish Unity's native blank-path lookup behavior, so these engine regressions are necessary. Setup failures do not prove the contract failed.
+
+For an old-pin red baseline, copy that exact public-only test source into a disposable Editor test assembly referencing the old package. Remove that auxiliary imported source before resolving the candidate package, which already contains the class. Never modify UPM caches. The existing recipe test above additionally checks real replacement retains its runtime-created `LocalPhysicsMode.Physics2D` scene and world root, unloads outgoing authored content and retains bootstrap. Successful cleanup explicitly unloads the caller scene; failed runs leave cleanup to the existing isolated Play-session teardown. Record red/green results against their actual Git pins; neither test has been executed by the source worker.
+
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.3",
+  "packageVersion": "0.7.4",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0"

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.3",
+  "packageVersion": "0.7.4",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -50,13 +50,13 @@
     },
     {
       "id": "scene_loading",
-      "description": "Retained-bootstrap content scene orchestration and recovery.",
+      "description": "Retained-bootstrap authored-path content orchestration and recovery; pathless scenes remain caller-owned.",
       "implemented": true,
       "maturity": "pre_release",
       "provider": "runtime",
       "operations": [],
       "validation": [
-        "existing_runtime_contracts_not_feature_execution"
+        "source_contract_only_pending_0_7_4_unity_validation"
       ]
     }
   ],
@@ -78,8 +78,9 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Editor APIs, owner source rules, metadata and supported examples. See matching release evidence.",
+    "scope": "Unpublished 0.7.4 source declarations. Current compilation, Editor ownership regressions and native recipe execution are pending parent validation; see matching release evidence.",
     "unverified": [
+      "Current candidate Unity compilation, four Editor pathless-scene cases and native replacement/local-physics recipe execution.",
       "Interactive desktop and physical input acceptance.",
       "Declared runtime features have not been exercised by merely capturing a report."
     ]
