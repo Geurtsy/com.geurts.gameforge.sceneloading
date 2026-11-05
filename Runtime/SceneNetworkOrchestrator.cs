@@ -321,6 +321,9 @@ namespace Geurts.GameForge.SceneLoading
                 Destination(outgoing, outgoing.Count == 0 ? string.Empty : outgoing[0]), true, false, barrier, false);
         }
 
+        /// <summary>Resolves the authored scene group and main scene after the pending shared operation.</summary>
+        /// <param name="snapshot">The session's current scene group and pending request.</param>
+        /// <returns>The resulting destination without changing the supplied snapshot.</returns>
         private SceneDestination EffectiveDestination(ForgeSceneSessionSnapshot snapshot)
         {
             ForgeSceneRequest request = snapshot.PendingOperation.Request;
@@ -328,7 +331,7 @@ namespace Geurts.GameForge.SceneLoading
             var paths = new List<string>(snapshot.ScenePaths);
             if (request.Operation == FORGE_SCENE_OPERATION.ADD)
                 foreach (string path in request.ScenePaths) { if (!paths.Contains(path)) paths.Add(path); }
-            else paths.RemoveAll(path => request.ScenePaths.Contains(path));
+            else paths.RemoveAll(path => Enumerable.Contains(request.ScenePaths, path));
             string main = request.Operation == FORGE_SCENE_OPERATION.ADD && request.SetActiveScene ? request.MainScenePath : snapshot.MainScenePath;
             if (!paths.Contains(main)) main = paths.Count == 0 ? string.Empty : paths[0];
             return Destination(paths, main);
@@ -454,8 +457,12 @@ namespace Geurts.GameForge.SceneLoading
         private static bool SameTicket(ForgeSceneTicket a, ForgeSceneTicket b) => a.OperationId == b.OperationId &&
             a.SessionId == b.SessionId && a.Revision == b.Revision && SameRequest(a.Request, b.Request);
 
+        /// <summary>Compares the exact shared request fields and ordered authored scene paths.</summary>
+        /// <param name="a">The first request snapshot.</param>
+        /// <param name="b">The second request snapshot.</param>
+        /// <returns>True when both requests describe the same operation.</returns>
         private static bool SameRequest(ForgeSceneRequest a, ForgeSceneRequest b) => a.Operation == b.Operation &&
-            a.Intent == b.Intent && a.MainScenePath == b.MainScenePath && a.SetActiveScene == b.SetActiveScene && a.ScenePaths.SequenceEqual(b.ScenePaths);
+            a.Intent == b.Intent && a.MainScenePath == b.MainScenePath && a.SetActiveScene == b.SetActiveScene && Enumerable.SequenceEqual(a.ScenePaths, b.ScenePaths);
 
         // Cancelling a network wait is safe; unlike native Unity loading, its late result need not retain the scene lock.
         private static async Task AwaitAdapter(Task task, CancellationToken token)

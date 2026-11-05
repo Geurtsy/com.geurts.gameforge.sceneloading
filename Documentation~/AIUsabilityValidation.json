@@ -1,17 +1,127 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.4",
-  "sourceFingerprint": "70b444df93d6806d1dfb3a83822f6416bc213f0268c98e65030dfa482964c922",
-  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# hashes",
+  "packageVersion": "0.7.5",
+  "sourceFingerprint": "a1259e676f2d19fd721117f23464590a8e82b37400d7a3c9b000681538c8c23c",
+  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# content hashes and sorted relative paths.",
+  "documentationAuthorityCommit": "e715364605a85661f96a492ac9470e6187c60602",
   "unityVersion": "6000.6.3f1",
-  "candidateCommit": "de25c777e1d40951ccf0634fc5a62855401796a0",
-  "testedCandidateCommit": "de25c777e1d40951ccf0634fc5a62855401796a0",
+  "testedCandidateCommit": "a555da718401ee2767a2e99476dea929c7e55673",
   "sourceKind": "git",
-  "resolvedPackageHash": "de25c777e1d40951ccf0634fc5a62855401796a0",
+  "resolvedPackageHash": "a555da718401ee2767a2e99476dea929c7e55673",
+  "recordedUtc": "2026-11-05T19:05:30.792850+00:00",
+  "publicationReady": true,
+  "acceptanceScope": "Source publication of 0.7.5 explicit Enumerable binding and serialized null defaults. Current three owner assemblies and both declared examples compiled unfiltered at level 4 with warnings as errors and no suppressions. All 141 owner/native recipe cases passed at the exact candidate C# fingerprint. This is not Windows player, native Steam or complete rendered-game acceptance.",
   "passed": 141,
   "failed": 0,
   "skipped": 0,
+  "examplesCompiled": true,
+  "exampleSources": [
+    "Tools~/Examples/AutomationExample.cs",
+    "Tools~/Examples/GameIntegrationRecipe.cs"
+  ],
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "compiled": true,
+      "compiledSourceSha256": "6952d4ecba688fdf6d9ea3b965d0cefd4a4fc24a411466cd487a456b2f41f89f",
+      "compiledTestSourceSha256": "04e24a17f4c535e35e458311dfc23a9432ba5566a6c8fa981f0443be276dd554",
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.SceneIntegrationRecipeTests.DestinationReplacementRetainsBootstrap"
+      ],
+      "failed": 0,
+      "skipped": 0,
+      "fixtureSetupScriptSha256": "15e0790db239a2782e20b58d2f45a2d24264135f1e3b2b260685f39d6de7aea8",
+      "fixtureSetupSourceSha256": "2a9eeb41ca434750460aebe4184825b050cb0ae2989af1de5ec0a683fa1e9cff",
+      "fixtureSetupScope": "Existing owner-prepared disposable fixture reused; no new setup mutation is claimed by this evidence finalization."
+    }
+  ],
+  "compilers": [
+    {
+      "assembly": "Geurts.GameForge.SceneLoading",
+      "exitCode": 0,
+      "passed": true,
+      "warningsAsErrors": true,
+      "warningLevel": 4,
+      "suppressedWarnings": [],
+      "responseSha256": "033f021bbe7b2c1a91fd71d0a9bca965bdde5f76dc312751fb819bee3923ae5e",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "warningCount": 0,
+      "errorCount": 0,
+      "inputDrift": []
+    },
+    {
+      "assembly": "Geurts.GameForge.SceneLoading.Editor",
+      "exitCode": 0,
+      "passed": true,
+      "warningsAsErrors": true,
+      "warningLevel": 4,
+      "suppressedWarnings": [],
+      "responseSha256": "1c7b201b99aa393ac4c49f138e0afd2900a583d9d59c6d1712089dfe64e32d97",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "warningCount": 0,
+      "errorCount": 0,
+      "inputDrift": []
+    },
+    {
+      "assembly": "Geurts.GameForge.SceneLoading.Editor.Tests",
+      "exitCode": 0,
+      "passed": true,
+      "warningsAsErrors": true,
+      "warningLevel": 4,
+      "suppressedWarnings": [],
+      "responseSha256": "c0f0671a1f37bed4db08e4a6370f19d091e41bd38ed770e8de90a3f58af06e98",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "warningCount": 0,
+      "errorCount": 0,
+      "inputDrift": []
+    }
+  ],
+  "requiredCompilationPolicy": {
+    "executed": true,
+    "warningLevel": 4,
+    "warningsAsErrors": true,
+    "suppressedWarnings": [],
+    "referenceExclusions": [],
+    "preserveUnityReferences": true
+  },
+  "historicalEvidence": "Documentation~/History/AIUsabilityValidation-0.7.4.json",
+  "requiredChecks": [],
+  "limits": [
+    "The 141-case Unity Editor/native recipe run and unfiltered compiler results are scoped to the recorded candidate, dependencies, Unity 6000.6.3f1 and fixtures.",
+    "Windows player/backends, IL2CPP/stripping, native Steam/account/distribution, physical-input and full rendered-game acceptance are not established here.",
+    "No compiler suppressions, reference exclusions, vendor changes, new dependencies or production profile changes were used.",
+    "Historical 0.7.4 evidence remains byte-identical and retains its original diagnostic configuration."
+  ],
+  "baseCommit": "e0223d6b3f1d11772a199060ddd54bf8d48984d1",
+  "candidateBranch": "codex/scene-zero-warning",
+  "staticValidation": {
+    "command": "Tools~/Validate-Release.ps1",
+    "passed": true,
+    "unityEvidenceRequired": false,
+    "sourceFingerprint": "a1259e676f2d19fd721117f23464590a8e82b37400d7a3c9b000681538c8c23c"
+  },
+  "knownFailedCandidate": {
+    "commit": "ef5dcfc6cdb89f6840c8b23d939741021d9796e8",
+    "strictProof": "C:/dvwork/dvr-strict-warning-fix/results.json",
+    "reason": "One remaining SequenceEqual extension invocation triggered CS1701; current source binds Enumerable.SequenceEqual explicitly."
+  },
+  "directRuntimeCompilation": {
+    "proofPath": "C:/dvwork/dvr-scene-sequenceequal-proof/results.json",
+    "proofSha256": "23ca75e746711888f92ac10e493746768c1886de7b85f910e5441ae27cb303ab",
+    "passed": true,
+    "exitCode": 0,
+    "warningLevel": 4,
+    "warningsAsErrors": true,
+    "suppressedWarnings": [],
+    "referenceExclusions": [],
+    "inputDrift": [],
+    "responseSha256": "a09cd630836b0e50a623497c6b9c3c5fee8ac465bfcf430e124e7539a149d970",
+    "compilerLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scope": "Direct owning runtime source against unchanged fixture references/analyzers. No Unity, host edit, cache patch or replacement reference. Final Git-resolved suite and three-assembly acceptance remain parent-owned."
+  },
+  "candidateCommit": "a555da718401ee2767a2e99476dea929c7e55673",
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.SceneIntegrationRecipeTests.DestinationReplacementRetainsBootstrap",
     "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.ActionFindingsInspectActualSelectedDataAndRespectSilentPresentation",
@@ -155,98 +265,82 @@
     "Geurts.GameForge.SceneLoading.Tests.UnitySceneBackendOwnershipTests.BlankPathCannotAddressActualPathlessScene(\" \\t\")",
     "Geurts.GameForge.SceneLoading.Tests.UnitySceneBackendOwnershipTests.LoadedScenePathsExcludeActualPathlessScene"
   ],
-  "examplesCompiled": true,
-  "integrationRecipes": [
-    {
-      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
-      "compiled": true,
-      "failed": 0,
-      "skipped": 0,
-      "passedTests": [
-        "Geurts.GameForge.Examples.Tests.SceneIntegrationRecipeTests.DestinationReplacementRetainsBootstrap"
-      ]
-    }
-  ],
-  "publicationReady": true,
-  "historicalEvidence": "Documentation~/History/AIUsabilityValidation-0.7.3.json",
-  "scope": "Source publication of the path-based scene ownership fix. Actual Unity replacement preserves an independent caller-owned 2D physics scene/root, unloads outgoing authored content, loads its replacement and retains bootstrap. The caller then explicitly unloads its own scene. Broader Dreadvault rendered gameplay acceptance is separate.",
-  "documentationSource": {
-    "kind": "authoritative source checkout",
-    "version": "0.67.2",
-    "commit": "e715364605a85661f96a492ac9470e6187c60602",
-    "profile": "ForgeDevelopment"
+  "compilerProof": {
+    "path": "C:/dvwork/dvr-strict-released-candidate/results.json",
+    "sha256": "e365d773c2c38b31011e51943634265d2e159d1499a76129588a13d6aec36d95",
+    "combinedEightAssemblyPassed": true,
+    "ownerAssembliesPassed": 3,
+    "scope": "Exactly three Scene Loading records qualify this owner; the complete eight-assembly run also passed."
   },
-  "requiredTests": [
-    "Geurts.GameForge.SceneLoading.Tests.UnitySceneBackendOwnershipTests",
-    "Geurts.GameForge.Examples.Tests.SceneIntegrationRecipeTests.DestinationReplacementRetainsBootstrap"
-  ],
-  "unverified": [
-    "Broader Dreadvault rendered expedition return and final consumer adoption are verified in the separate consumer report.",
-    "This source-scoped scene-loading validation does not certify Steam networking, player builds or performance."
-  ],
-  "staticValidation": {
-    "command": "Tools~/Validate-Release.ps1",
-    "result": "passed",
-    "sourceFingerprint": "70b444df93d6806d1dfb3a83822f6416bc213f0268c98e65030dfa482964c922",
-    "unityEvidenceRequired": false
-  },
-  "recordedUtc": "2026-11-05T17:25:17.012153+00:00",
-  "exampleSources": [
-    "Tools~/Examples/AutomationExample.cs",
-    "Tools~/Examples/GameIntegrationRecipe.cs"
-  ],
-  "compilers": [
-    {
-      "assembly": "Geurts.GameForge.SceneLoading",
-      "exitCode": 0,
-      "warningsAsErrors": true
-    },
-    {
-      "assembly": "Geurts.GameForge.SceneLoading.Editor",
-      "exitCode": 0,
-      "warningsAsErrors": true
-    },
-    {
-      "assembly": "Geurts.GameForge.SceneLoading.Editor.Tests",
-      "exitCode": 0,
-      "warningsAsErrors": true
-    }
-  ],
   "editorResults": {
-    "ownerCases": 140,
-    "combinedOwnerAndNativeRecipe": {
-      "id": "2",
-      "testcasecount": "141",
+    "path": "C:/dvwork/dvr-unfiltered-final-scene-tests/results.xml",
+    "sha256": "573e76d3b5b5ca74ce2e18247b4e45c5440ac9722710098783b9acedefadc2a0",
+    "passed": 141,
+    "failed": 0,
+    "skipped": 0,
+    "owningEditorCases": 140,
+    "nativeReplacementRecipeCases": 1,
+    "summary": {
       "result": "Passed",
       "total": "141",
       "passed": "141",
       "failed": "0",
-      "inconclusive": "0",
       "skipped": "0",
-      "asserts": "0",
-      "engine-version": "3.5.0.0",
-      "clr-version": "4.0.30319.42000",
-      "start-time": "2026-11-05 17:21:34Z",
-      "end-time": "2026-11-05 17:22:00Z",
-      "duration": "26.0315347"
+      "start-time": "2026-11-05 18:59:52Z",
+      "end-time": "2026-11-05 19:00:22Z",
+      "duration": "30.6117492"
     }
   },
-  "nativeRecipeObservations": {
-    "callerPhysicsSceneRetained": true,
-    "callerRootRetained": true,
-    "outgoingAuthoredSceneUnloaded": true,
-    "replacementAuthoredSceneLoaded": true,
-    "bootstrapRetained": true,
-    "callerExplicitCleanupVerified": true,
-    "playerBuildCreated": false
+  "compiledExamples": [
+    {
+      "source": "Tools~/Examples/AutomationExample.cs",
+      "sourceSha256": "e0de50debdfe34cde30c82fd0d2044bbd007704f793339ad21bfa9793f58afbe",
+      "compiledCopySha256": "e0de50debdfe34cde30c82fd0d2044bbd007704f793339ad21bfa9793f58afbe",
+      "assembly": "Geurts.GameForge.SceneLoading.Editor.Tests"
+    },
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "sourceSha256": "6952d4ecba688fdf6d9ea3b965d0cefd4a4fc24a411466cd487a456b2f41f89f",
+      "compiledCopySha256": "6952d4ecba688fdf6d9ea3b965d0cefd4a4fc24a411466cd487a456b2f41f89f",
+      "assembly": "Geurts.GameForge.SceneLoading.Editor.Tests"
+    }
+  ],
+  "testedPackagePins": {
+    "com.geurts.gameforge.multiplayer": "https://github.com/Geurtsy/GeurtsGameForge.git?path=/Packages/com.geurts.gameforge.multiplayer#05cb0792966c3a6e9db4f13e944741fe62a87cde",
+    "com.geurts.gameforge.sceneloading": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#a555da718401ee2767a2e99476dea929c7e55673"
   },
-  "redReproduction": {
-    "oldPackageVersion": "0.7.3",
-    "oldPackagePin": "771f4fdeddb7334af1f8a34721148016d402ad27",
-    "editorCases": 4,
-    "actualAssertionFailures": 3,
-    "passed": 1,
-    "nativeRecipeFailures": 1,
-    "nativeFailure": "  Replacement must preserve the caller-owned runtime scene.\n  Expected: True\n  But was:  False\n"
+  "cacheVerification": [
+    {
+      "fixture": "C:/dvwork/ggf-multiplayer-tests-20261103",
+      "cache": "C:/dvwork/ggf-multiplayer-tests-20261103/Library/PackageCache/com.geurts.gameforge.sceneloading@a555da718401",
+      "packageId": "com.geurts.gameforge.sceneloading",
+      "packageVersion": "0.7.5",
+      "candidateCommit": "a555da718401ee2767a2e99476dea929c7e55673",
+      "cSharpFiles": 44,
+      "committedFingerprint": "a1259e676f2d19fd721117f23464590a8e82b37400d7a3c9b000681538c8c23c",
+      "cacheFingerprint": "a1259e676f2d19fd721117f23464590a8e82b37400d7a3c9b000681538c8c23c",
+      "matched": true,
+      "algorithm": "Ordinal relative C# paths plus SHA256 of UTF8/LF normalized content"
+    },
+    {
+      "fixture": "C:/dvwork/dvr-scene-recipe",
+      "cache": "C:/dvwork/dvr-scene-recipe/Library/PackageCache/com.geurts.gameforge.sceneloading@a555da718401",
+      "packageId": "com.geurts.gameforge.sceneloading",
+      "packageVersion": "0.7.5",
+      "candidateCommit": "a555da718401ee2767a2e99476dea929c7e55673",
+      "cSharpFiles": 44,
+      "committedFingerprint": "a1259e676f2d19fd721117f23464590a8e82b37400d7a3c9b000681538c8c23c",
+      "cacheFingerprint": "a1259e676f2d19fd721117f23464590a8e82b37400d7a3c9b000681538c8c23c",
+      "matched": true,
+      "algorithm": "Ordinal relative C# paths plus SHA256 of UTF8/LF normalized content"
+    }
+  ],
+  "relatedGameRun": {
+    "path": "C:/dvwork/dvr-unfiltered-final-game-tests/results.xml",
+    "sha256": "64533badfa0ab0b6767698032344fdf2dfff52203b8c4b63c2d648a581814e23",
+    "passed": 42,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "Separate game/Multiplayer/camera Editor cohort at the same package pins; does not certify final rendered campaign flow."
   }
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.4",
+  "packageVersion": "0.7.5",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -56,7 +56,7 @@
       "provider": "runtime",
       "operations": [],
       "validation": [
-        "source_contract_only_pending_0_7_4_unity_validation"
+        "current_0_7_5_unfiltered_compile_and_owner_native_recipe_passed"
       ]
     }
   ],
@@ -78,9 +78,8 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Unpublished 0.7.4 source declarations. Current compilation, Editor ownership regressions and native recipe execution are pending parent validation; see matching release evidence.",
+    "scope": "0.7.5 source-matched acceptance: three owner assemblies and declared examples compiled with unfiltered level-4 warnings-as-errors and no suppressions; all 141 owner/native replacement recipe cases passed. Exact source fingerprints, pins and limits are in the current validation record.",
     "unverified": [
-      "Current candidate Unity compilation, four Editor pathless-scene cases and native replacement/local-physics recipe execution.",
       "Interactive desktop and physical input acceptance.",
       "Declared runtime features have not been exercised by merely capturing a report."
     ]
