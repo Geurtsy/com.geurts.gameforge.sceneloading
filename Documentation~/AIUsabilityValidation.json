@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.5",
-  "sourceFingerprint": "a1259e676f2d19fd721117f23464590a8e82b37400d7a3c9b000681538c8c23c",
+  "packageVersion": "0.7.6",
+  "sourceFingerprint": "bb712e972dfdd2bf1dbdfc6bfdbce8f219f694fd938663128155df361e34c174",
   "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# content hashes and sorted relative paths.",
   "documentationAuthorityCommit": "e715364605a85661f96a492ac9470e6187c60602",
   "unityVersion": "6000.6.3f1",
@@ -342,5 +342,24 @@
     "failed": 0,
     "skipped": 0,
     "scope": "Separate game/Multiplayer/camera Editor cohort at the same package pins; does not certify final rendered campaign flow."
+  },
+  "assetMetadataPatch": {
+    "summary": "Documentation~/Validation/AssetMetadata/summary.json",
+    "previousEvidence": "Documentation~/Validation/AssetMetadata/previous-validation.json",
+    "functionalEvidenceReused": true,
+    "freshCompilerAssemblies": 2,
+    "freshCompilerDiagnostics": 0,
+    "consumerInstalled": false
+  },
+  "compilerQualification": {
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "assemblies": 2,
+    "diagnostics": 0,
+    "inputsUnchanged": true,
+    "diagnosticPolicyCopiesUnchanged": true,
+    "owningCSharpSourceFingerprint": "bb712e972dfdd2bf1dbdfc6bfdbce8f219f694fd938663128155df361e34c174",
+    "summary": "Documentation~/Validation/AssetMetadata/summary.json",
+    "qualificationSha256": "9e6836b4e8fda9a1bff9aa1030297c8ca3adf80f7d83e11a921bdaffcf124dd6",
+    "unityVersion": "6000.6.8f1"
   }
 }

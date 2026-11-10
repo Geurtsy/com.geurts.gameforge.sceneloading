@@ -1,4 +1,4 @@
-# Optional Object Pooling cooperation — Scene Loading 0.7.5
+# Optional Object Pooling cooperation — Scene Loading 0.7.6
 Requires God 0.35.0; the neutral pool cooperation contracts were introduced in God 0.20.0; no Object Pooling assembly or package reference is introduced. Existing destinations, logical scene-path mapping, readiness hooks, bootstrap preservation and input ownership remain intact.
 
 `SceneReadinessRegistry.PrepareAsync` discovers active God `IForgePoolScenePreparation` declarations in the loaded scene. It awaits those requesting blocking preparation before readiness completes. Missing/disabled pooling, cancellation or a failed result cannot become successful readiness. This inspection occurs even when no pooling capability exists, so required declarations do not silently disappear.
@@ -17,7 +17,7 @@ Git-installed Scene Loading 0.2.1 at 51f69d26f3b3682546a5dd22f28e95e0e6d568c1 wa
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.5",
+  "packageVersion": "0.7.6",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0"

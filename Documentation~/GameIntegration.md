@@ -87,7 +87,7 @@ For an old-pin red baseline, copy that exact public-only test source into a disp
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.5",
+  "packageVersion": "0.7.6",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0"
