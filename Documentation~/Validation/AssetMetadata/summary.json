@@ -1,0 +1,57 @@
+{
+  "packageId": "com.geurts.gameforge.sceneloading",
+  "packageVersion": "0.7.6",
+  "documentationAuthorityCommit": "b87cc14388414faea0a06b3cd193bd17bb7f6baf",
+  "previousReleaseCommit": "6cd0982523f68d9a4a0bcd5b5bca9db0a4f59a8a",
+  "previousVersion": "0.7.5",
+  "changedCSharp": [
+    "Runtime/SceneLoadingBrick.cs"
+  ],
+  "csharpChangeScope": "Version string only; all other normalized C# text and owned C# inventory match the prior published release.",
+  "metadataGuid": "d923bf221f30bb544817a17146052301",
+  "metadataGenerator": "Unity 6000.6.8f1 AssetDatabase import",
+  "metadataSha256": "8099c7e0a336e7ed1dc91296fe6a32800333628b82745d16b5cf77c9386dc7f8",
+  "compilerUnityVersion": "6000.6.8f1",
+  "compilerDiagnosticPolicy": "native-default-diagnostics-v1",
+  "assemblies": [
+    {
+      "assembly": "Geurts.GameForge.SceneLoading",
+      "owner": "com.geurts.gameforge.sceneloading",
+      "unityVersion": "6000.6.8f1",
+      "exitCode": 0,
+      "diagnostics": []
+    },
+    {
+      "assembly": "Geurts.GameForge.SceneLoading.Editor",
+      "owner": "com.geurts.gameforge.sceneloading",
+      "unityVersion": "6000.6.8f1",
+      "exitCode": 0,
+      "diagnostics": []
+    }
+  ],
+  "compilerSummarySha256": "9e6836b4e8fda9a1bff9aa1030297c8ca3adf80f7d83e11a921bdaffcf124dd6",
+  "compilerEvidencePath": "C:/gfmeta/compiler-summary.json",
+  "priorFunctionalEvidence": "previous-validation.json",
+  "reuseScope": "Prior functional/recipe results remain historical reused evidence for unchanged implementation and inputs. No new test execution or visual waiver is claimed. Candidate C# compilation is fresh. Diagnostics TMP resource import was not re-exercised.",
+  "consumerState": "Unchanged; explicit package update and confirmation still required.",
+  "recordedUtc": "2026-11-10T23:17:15.210127+00:00",
+  "immutableMetadataImport": {
+    "unityVersion": "6000.6.8f1",
+    "passed": true,
+    "scope": "Asset-only Git fixtures carry the exact AGENTS.md and Unity-generated .meta bytes. They do not contain runtime/Editor implementation and do not establish complete owner dependency or live-consumer acceptance.",
+    "importedOwners": 11,
+    "missingSidecarNegativeControlReproducedOriginalError": true,
+    "sourceNormalization": "Git CRLF/LF checkout normalization only; normalized text and GUID match.",
+    "logSha256": "594d2460bb2296e467bc4732d667174fb837d6efb373da20db09acd3fde8fe15",
+    "releaseGateNegativeControls": [
+      {
+        "case": "missing AGENTS.md.meta",
+        "rejected": true
+      },
+      {
+        "case": "malformed metadata GUID",
+        "rejected": true
+      }
+    ]
+  }
+}

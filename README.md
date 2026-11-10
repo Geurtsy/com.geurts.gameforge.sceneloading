@@ -6,7 +6,7 @@ This release requires **God 0.38.3**. Optional peer integrations retain their ex
 
 **Package:** com.geurts.gameforge.sceneloading
 
-**Version:** 0.7.5
+**Version:** 0.7.6
 
 Unpublished source candidate. Current source-matched validation passed: three owner assemblies compiled unfiltered at level 4 with no suppressions, and 141 owner/native recipe cases passed; see [the release evidence record](Documentation~/AIUsabilityValidation.json); [0.7.4 evidence](Documentation~/History/AIUsabilityValidation-0.7.4.json) retains its original source and scope. Keep consumers on the published catalogue pin until validation and publication complete.
 
@@ -84,7 +84,7 @@ See [integrated setup and current validation](Documentation~/IntegratedSetup.md)
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.5",
+  "packageVersion": "0.7.6",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0"
