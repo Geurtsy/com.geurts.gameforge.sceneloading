@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.8
+
+- Resolve the candidate from exact Git source and record Unity 6000.6.10f1 Editor, Windows x64 Mono and default-diagnostic compiler evidence.
+- Preserve the read-only readiness scan, native load and cleanup contracts, and the existing runtime optimization.
+
 ## 0.7.7 — 2026-11-29
 
 - Reuse scene readiness traversal buffers and query native active state only for eligible pool declarations. Preserve readiness order, cancellation and failure handling.

@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.7",
-  "previousVersion": "0.7.6",
+  "packageVersion": "0.7.8",
+  "previousVersion": "0.7.7",
   "currentDocuments": [
     "Documentation~/AIUsability.md",
     "Documentation~/GettingStarted.md",
@@ -18,7 +18,8 @@
     "Documentation~/ScenePickerValidation.md",
     "Documentation~/IntegratedSetup.md",
     "Documentation~/History/AIUsabilityValidation-0.7.4.json",
-    "Documentation~/History/AIUsabilityValidation-0.7.6.json"
+    "Documentation~/History/AIUsabilityValidation-0.7.6.json",
+    "Documentation~/History/AIUsabilityValidation-0.7.7.json"
   ],
   "examples": [
     {

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.7",
+  "packageVersion": "0.7.8",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -78,10 +78,9 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Strict Editor and Windows x64 Mono compilation, nonvisual scene readiness checks, the native replacement recipe, and a loaded-scene scan benchmark. See current validation for exact scope.",
+    "scope": "Exact Git-resolved Windows Editor readiness and scene replacement tests, the owning recipe, and the Windows x64 Mono runtime probe.",
     "unverified": [
-      "Interactive desktop and physical input acceptance.",
-      "Declared runtime features have not been exercised by merely capturing a report."
+      "New IL2CPP and hardware or physical-device acceptance were outside this follow-up."
     ]
   }
 }
