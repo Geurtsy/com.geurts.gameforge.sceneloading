@@ -1,24 +1,24 @@
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.8",
+  "packageVersion": "0.7.9",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "ea14fa94ebf8861d7762579fe399e4d8ab7c2b17",
-  "commandmentsVersion": "0.81.23",
-  "commandmentsCommit": "df4f7b0123436c7396fde2cdd5fc7490582b4165",
+  "testedSourceCommit": "68e66b06b80f2fb631c1cb178f0bcc366342aa69",
+  "commandmentsVersion": "0.81.40",
+  "commandmentsCommit": "3c24749cc93f5c29e9d1c29fd67d189787022472",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.sceneloading",
-      "version": "0.7.8",
+      "version": "0.7.9",
       "source": "git",
-      "commit": "ea14fa94ebf8861d7762579fe399e4d8ab7c2b17",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#ea14fa94ebf8861d7762579fe399e4d8ab7c2b17"
+      "commit": "68e66b06b80f2fb631c1cb178f0bcc366342aa69",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#68e66b06b80f2fb631c1cb178f0bcc366342aa69"
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.48.2",
+      "version": "0.48.6",
       "source": "git",
-      "commit": "4af362a990f66b431184805f4e3715afa6b32ea6",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#4af362a990f66b431184805f4e3715afa6b32ea6"
+      "commit": "b0511f09c7a174bd1ab3344a95ece52ab4df9047",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b0511f09c7a174bd1ab3344a95ece52ab4df9047"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -28,20 +28,92 @@
       "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
     }
   ],
-  "passed": 10,
+  "passed": 82,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.SceneIntegrationRecipeTests.DestinationReplacementRetainsBootstrap",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.ActionFindingsInspectActualSelectedDataAndRespectSilentPresentation",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.AssetProfilesDoNotChangeExistingJsonSettingsShape",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.DefaultsDescribePresentedReplacementAndHaveNoRuntimeState",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.DestinationAndProfileAreCopiedForEachInvocation",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.DirectTemplatesOverrideMissingKeysAndDisabledScreenNeedsNoResource",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.EditModeInvocationReturnsActionableRejection",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.ModesPreserveActiveIntentExceptUnload(REPLACE_GAMEPLAY,True)",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.ModesPreserveActiveIntentExceptUnload(LOAD_ADDITIVE,True)",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.ModesPreserveActiveIntentExceptUnload(UNLOAD,False)",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.NativeSelectedInspectorCachesAllObjectsAndReleasesContextAndUndoSubscriptions",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAssetTests.SilentActionDoesNotReadOrApplyProfile",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.ClosedWindowSectionRetainsDraftControlsAndFailureWithoutSavingOrLogging",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.ClosingAndReopeningTheWindowRetainsUnsavedNestedAuthoring",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.FadeAndLoadingDelayRejectInvalidDurationsIndependently(-0.01f,True)",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.FadeAndLoadingDelayRejectInvalidDurationsIndependently(0.0f,False)",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.FadeAndLoadingDelayRejectInvalidDurationsIndependently(0.2f,False)",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.FadeAndLoadingDelayRejectInvalidDurationsIndependently(float.NaN,True)",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.FadeAndLoadingDelayRejectInvalidDurationsIndependently(float.PositiveInfinity,True)",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.FadeAndLoadingDelayRejectInvalidDurationsIndependently(float.NegativeInfinity,True)",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.FreshWindowRecoversSessionDraftWithItsBaselineAndNoExistingView",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.SharedDestinationRulesPreserveFirstFailureAndNeverMutateProtectedIntent",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.SharedSettingsFindingsKeepIndependentHiddenErrorsAndPublicValidationConsistent",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.TimeoutValidationAcceptsOnlyTheSupportedFiniteRange(0.0f,True)",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.TimeoutValidationAcceptsOnlyTheSupportedFiniteRange(0.09f,True)",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.TimeoutValidationAcceptsOnlyTheSupportedFiniteRange(0.1f,False)",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.TimeoutValidationAcceptsOnlyTheSupportedFiniteRange(86400.0f,False)",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.TimeoutValidationAcceptsOnlyTheSupportedFiniteRange(86401.0f,True)",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.TimeoutValidationAcceptsOnlyTheSupportedFiniteRange(float.NaN,True)",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.TimeoutValidationAcceptsOnlyTheSupportedFiniteRange(float.PositiveInfinity,True)",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.TimeoutValidationAcceptsOnlyTheSupportedFiniteRange(float.NegativeInfinity,True)",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.BootstrapRetentionCannotBeBypassedWithAMappedPath(\"Assets/_Project/Scenes/Boot/SCN_BigBang.unity\",\"Assets/_Project/Scenes/Boot/SCN_BigBang.unity\")",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.BootstrapRetentionCannotBeBypassedWithAMappedPath(\"Assets/_Project/Scenes/Boot/SCN_BigBang.unity\",\"Assets/_Generated/SceneLoading/Session/Bootstrap.unity\")",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.BootstrapRetentionCannotBeBypassedWithAMappedPath(\"Assets/_Generated/SceneLoading/Session/Bootstrap.unity\",\"Assets/_Project/Scenes/Boot/SCN_BigBang.unity\")",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.BootstrapRetentionCannotBeBypassedWithAMappedPath(\"Assets/_Generated/SceneLoading/Session/Bootstrap.unity\",\"Assets/_Generated/SceneLoading/Session/Bootstrap.unity\")",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.NoEditorPlanLeavesPathsUnchanged",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.OriginalAndPlayCopyPathsResolveToOneSceneIdentity",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.SceneMutationsAreRejectedBeforePathResolutionOutsidePlay(\"load\")",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.SceneMutationsAreRejectedBeforePathResolutionOutsidePlay(\"unload\")",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.SceneMutationsAreRejectedBeforePathResolutionOutsidePlay(\"activate\")",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.AcceptedDestinationIsIndependentOfLaterAuthoringMutation",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.AdditiveDefaultIsSilentNonblockingAndPreservesActiveScene",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.BackgroundUnloadDoesNotChangeOtherActiveScene",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.BootstrapAndDuplicateDestinationRequestsAreRejectedBeforeMutation",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.BootstrapIdentityCannotChangeDuringSettingsEditing",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.CanonicalPathValidationRejectsAliasesBeforeMutation",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.CommitDenialCleansLoadedScenesWithoutReveal",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.EntryPolicyIsPureBeforeLoadingAndCommitWaitsForReadiness",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ExistingIncomingSceneIsRetainedWithoutDuplicateNativeLoad",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ExplicitAdditiveCannotWeakenConfiguredOrRetainedNoCheatsContent",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ExplicitPresentationOverridesProjectSettingsWithoutChangingThem",
     "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.FailedReadinessCleansPartialLoadsThenRetryAndSafeDestinationWork",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.FastLoadDoesNotFlashPositiveDelayScreen",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.GroupSelectsMainSceneOverrideAndCopiesMutablePresentation",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.InvalidPresentationOverrideIsRejectedBeforeOutgoingScenesUnload",
     "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.LongSetupShowsDelayedScreenWithIndeterminateReadiness",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.MissingMainSceneIsRejectedWithoutMutation",
     "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.OrdinarySceneReadinessDoesNotNeedRegistrationsAndReportsMeasuredProgressOnly",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.OverlappingOperationIsRejectedWithoutCompetingEffects",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.PartialUnloadFailureIsReportedAndNextAttemptRepeatsCleanupBeforeLoading",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.PhysicalBootstrapPresenceCannotBypassInitializationAdmission",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.PresentationSnapshotAndRetryRetainAcceptedConfiguration",
     "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ReadinessRegisteredDuringSceneLoadHoldsRevealAndActiveScene",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ReplacementUnloadsOutgoingBeforeFirstIncomingAndRetainsBootstrap",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.RetainedScenesDoNotRepeatSetupDuringDuplicateAdditiveOrGroupLoads",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.SharedEmptyUnloadStillWaitsForPlayersAndCannotReuseFailedAuthorization",
     "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.SharedReadinessBarrierFollowsLocalHooksAndPrecedesActiveSceneAndReveal",
-    "Geurts.GameForge.SceneLoading.Validation.ReadinessScanCost.EligibilityOrderAndCancellation",
-    "Geurts.GameForge.SceneLoading.Validation.ReadinessScanCost.ScanRoots(16)",
-    "Geurts.GameForge.SceneLoading.Validation.ReadinessScanCost.ScanRoots(128)",
-    "Geurts.GameForge.SceneLoading.Validation.ReadinessScanCost.ScanRoots(512)"
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.StopReleasesInputAndPresentationBeforeUncancelableNativeDrain",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.TimeoutRetainsLockUntilLateNativeCompletionAndCleansPartialScene",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.UnavailableDestinationIsRejectedBeforeOutgoingSceneUnloads",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.UnloadingActiveGameplayFallsBackToRetainedBootstrap",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ZeroDelayShowsImmediatelyAndDisabledScreenIsSeparate",
+    "Geurts.GameForge.SceneLoading.Tests.SceneReadinessBehaviourTests.DestroyingTheOwnerCancelsItsRunningPreparation",
+    "Geurts.GameForge.SceneLoading.Tests.SceneReadinessBehaviourTests.DisablingTheOwnerCancelsItsRunningPreparation",
+    "Geurts.GameForge.SceneLoading.Tests.SceneReadinessBehaviourTests.IgnoredOwnerCancellationStillWaitsForTheOriginalWorkToDrain",
+    "Geurts.GameForge.SceneLoading.Tests.SceneReadinessBehaviourTests.OperationCancellationAlsoReachesTheOwnerHook",
+    "Geurts.GameForge.SceneLoading.Tests.SceneReadinessBehaviourTests.ReenablingStartsAFreshLifetimeWithoutRevivingThePreviousOne",
+    "Geurts.GameForge.SceneLoading.Tests.SceneReadinessBehaviourTests.ThrowingCancellationCallbacksCannotPreventAFreshEnableLifetime",
+    "Geurts.GameForge.SceneLoading.Tests.UnitySceneBackendOwnershipTests.BlankPathCannotAddressActualPathlessScene(null)",
+    "Geurts.GameForge.SceneLoading.Tests.UnitySceneBackendOwnershipTests.BlankPathCannotAddressActualPathlessScene(\"\")",
+    "Geurts.GameForge.SceneLoading.Tests.UnitySceneBackendOwnershipTests.BlankPathCannotAddressActualPathlessScene(\" \\t\")",
+    "Geurts.GameForge.SceneLoading.Tests.UnitySceneBackendOwnershipTests.LoadedScenePathsExcludeActualPathlessScene"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -60,11 +132,11 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "ea14fa94ebf8861d7762579fe399e4d8ab7c2b17",
+    "testedSourceCommit": "68e66b06b80f2fb631c1cb178f0bcc366342aa69",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 1942,
-    "sourceCount": 1562,
+    "verifiedInputCount": 1944,
+    "sourceCount": 1564,
     "assemblies": [
       {
         "assembly": "UnityEngine.TestRunner",
@@ -417,7 +489,7 @@
       },
       {
         "assembly": "Assembly-CSharp-Editor",
-        "sourceCount": 1,
+        "sourceCount": 3,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
           "-warnaserror+"
@@ -429,7 +501,7 @@
   "publicationReady": true,
   "windowsPlayer": {
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "ea14fa94ebf8861d7762579fe399e4d8ab7c2b17",
+    "testedSourceCommit": "68e66b06b80f2fb631c1cb178f0bcc366342aa69",
     "platform": "Windows x64 Mono",
     "succeeded": true,
     "warnings": 0,
@@ -449,7 +521,7 @@
       "profile": "Windows x64 Mono release player",
       "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
       "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-      "testedSourceCommit": "ea14fa94ebf8861d7762579fe399e4d8ab7c2b17",
+      "testedSourceCommit": "68e66b06b80f2fb631c1cb178f0bcc366342aa69",
       "diagnostics": 0,
       "inputsUnchanged": true,
       "verifiedInputCount": 1203,
@@ -638,31 +710,33 @@
       ]
     }
   },
-  "readinessScanObservation": {
-    "scope": "Warm Editor scene traversal with one required declaration, mixed inactive roots and warmed reusable buffers. Player allocations and frame rate were not measured.",
-    "points": [
-      {
-        "sceneRoots": 16,
-        "allocationEvents": 12,
-        "profiledScans": 12,
-        "medianNanoseconds": 10258.333
-      },
-      {
-        "sceneRoots": 128,
-        "allocationEvents": 12,
-        "profiledScans": 12,
-        "medianNanoseconds": 104750.0
-      },
-      {
-        "sceneRoots": 512,
-        "allocationEvents": 12,
-        "profiledScans": 12,
-        "medianNanoseconds": 370125.0
-      }
-    ]
+  "editorValidationAllocationObservation": {
+    "destinationsPerCheck": 128,
+    "checksPerSample": 8,
+    "normalModesCompared": 2,
+    "matchedMixedFindings": 5,
+    "positiveControlEvents": 1,
+    "releasedAllocationEvents": [
+      34232,
+      34232
+    ],
+    "candidateAllocationEvents": [
+      28152,
+      28152
+    ],
+    "releasedSourceCommit": "002287e77472e2a003de26fe73246b093fa33efc",
+    "scope": "Warmed Editor authoring/build settings validation with 128 destinations sharing enabled scene references. Compared finding fields and order for non-build and build checks, plus five findings for repeated missing paths and a missing override. Two alternating samples of eight build checks counted managed allocation events on the current thread. The benchmark sampled event counts for this workload.",
+    "testedSourceCommit": "68e66b06b80f2fb631c1cb178f0bcc366342aa69"
   },
-  "scope": "Disposable Windows batch-mode Editor tests and a real isolated Windows x64 Mono player. Exercises scene readiness, native replacement, cleanup and retry. The fixture uses local licensed Odin Inspector and Quantum Console and local prepared Unity dependencies.",
+  "summaryAudit": {
+    "sourceFiles": 34,
+    "catalogueSummaryGapsClosed": 142,
+    "missingSummaries": 0,
+    "syntaxErrors": 0
+  },
+  "previousReadinessMeasurements": "Documentation~/History/AIUsabilityValidation-0.7.8.json",
+  "scope": "Disposable Windows batch-mode Editor tests and a real isolated Windows x64 Mono player. Tests exercise authoring, scene readiness, native replacement, cleanup and retry. The fixture uses local licensed Odin Inspector and Quantum Console and local prepared Unity dependencies.",
   "unverified": [
-    "New IL2CPP, physical input, visual presentation and consumer acceptance were outside this follow-up."
+    "IL2CPP, physical input, visual presentation and consumer acceptance were outside this follow-up."
   ]
 }
