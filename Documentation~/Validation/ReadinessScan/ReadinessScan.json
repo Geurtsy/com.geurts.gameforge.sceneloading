@@ -1,0 +1,175 @@
+{
+  "unityVersion": "6000.6.10f1",
+  "baselineCommit": "63001a08d3443eb8a1417eddf5c3751dcc3953f8",
+  "candidateCommit": "948f6aba6a8baea468f7e34dc81ffd6aceed3363",
+  "sourceFingerprint": "ce69f3cb16e1ac52bc57d09d13019df8133dc8ba4724aff46b5c667b21ade4c2",
+  "scope": "Loaded Unity Editor scenes with ordinary non-pooling behaviours. Measurements cover readiness scanning, excluding scene load and gameplay initialization time.",
+  "method": {
+    "roots": [
+      16,
+      128,
+      512
+    ],
+    "ordinaryMonoBehavioursPerRoot": 4,
+    "warmupCalls": 12,
+    "timedBatches": 13,
+    "callsPerBatch": 12,
+    "probeSha256": "874a391907c5b0ee8f9504cb5367b5535729495c8b44b7fd17d7c2b49cb05ae9",
+    "allocationMeasurement": "Unity ProfilerRecorder GC.Alloc marker events on the main thread across 12 scans, with a deliberate managed-allocation positive control. Timing was measured separately from profiling."
+  },
+  "baselineResult": {
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "resultSha256": "6b424b03335bfeb00b6e69800710c4a9bf48c6fe08b2ec6c343a8e08f7b3ef12",
+    "logSha256": "b23bd2da1e7353e1d421213b43af621a2f089404361b3c0db9f45362b2b9a956",
+    "startUtc": "2026-11-29 10:34:25Z",
+    "endUtc": "2026-11-29 10:34:26Z"
+  },
+  "candidateResult": {
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0,
+    "resultSha256": "cd730576e30da14f2f21182a332f212f0625254d03d504407511a79cbe5892a1",
+    "logSha256": "8923a94d607ee9290f69fda77062b0ae7f76e9f2644d330193be778e10d9e2f3",
+    "startUtc": "2026-11-29 10:35:57Z",
+    "endUtc": "2026-11-29 10:35:59Z"
+  },
+  "comparisons": {
+    "16": {
+      "baseline": {
+        "profiledCalls": 12,
+        "recordedAllocationEvents": 228,
+        "allocationEventsPerScan": 19.0,
+        "medianNanosecondsPerScan": 12391.667,
+        "sampleNanosecondsPerScan": [
+          31816.667,
+          12125.0,
+          16408.333,
+          12383.333,
+          14658.333,
+          11933.333,
+          12083.333,
+          13058.333,
+          11925.0,
+          12150.0,
+          14583.333,
+          13158.333,
+          12391.667
+        ]
+      },
+      "candidate": {
+        "profiledCalls": 12,
+        "recordedAllocationEvents": 12,
+        "allocationEventsPerScan": 1.0,
+        "medianNanosecondsPerScan": 9308.333,
+        "sampleNanosecondsPerScan": [
+          9700.0,
+          9341.667,
+          9308.333,
+          9233.333,
+          9258.333,
+          9266.667,
+          9283.333,
+          9316.667,
+          9258.333,
+          9275.0,
+          9316.667,
+          10041.667,
+          9500.0
+        ]
+      },
+      "medianTimeReductionPercent": 24.88
+    },
+    "128": {
+      "baseline": {
+        "profiledCalls": 12,
+        "recordedAllocationEvents": 1572,
+        "allocationEventsPerScan": 131.0,
+        "medianNanosecondsPerScan": 124983.333,
+        "sampleNanosecondsPerScan": [
+          131950.0,
+          111875.0,
+          92633.333,
+          97166.667,
+          146316.667,
+          137683.333,
+          92058.333,
+          107658.333,
+          108391.667,
+          124983.333,
+          128708.333,
+          157966.667,
+          142800.0
+        ]
+      },
+      "candidate": {
+        "profiledCalls": 12,
+        "recordedAllocationEvents": 12,
+        "allocationEventsPerScan": 1.0,
+        "medianNanosecondsPerScan": 68766.667,
+        "sampleNanosecondsPerScan": [
+          88325.0,
+          67708.333,
+          67783.333,
+          67150.0,
+          73125.0,
+          106266.667,
+          70366.667,
+          67608.333,
+          71158.333,
+          68766.667,
+          67616.667,
+          75125.0,
+          68083.333
+        ]
+      },
+      "medianTimeReductionPercent": 44.98
+    },
+    "512": {
+      "baseline": {
+        "profiledCalls": 12,
+        "recordedAllocationEvents": 6180,
+        "allocationEventsPerScan": 515.0,
+        "medianNanosecondsPerScan": 461483.333,
+        "sampleNanosecondsPerScan": [
+          396725.0,
+          536258.333,
+          363308.333,
+          390066.667,
+          553975.0,
+          492666.667,
+          392600.0,
+          445391.667,
+          644216.667,
+          582458.333,
+          496508.333,
+          445233.333,
+          461483.333
+        ]
+      },
+      "candidate": {
+        "profiledCalls": 12,
+        "recordedAllocationEvents": 12,
+        "allocationEventsPerScan": 1.0,
+        "medianNanosecondsPerScan": 293333.333,
+        "sampleNanosecondsPerScan": [
+          304733.333,
+          280475.0,
+          324966.667,
+          278366.667,
+          330475.0,
+          303500.0,
+          308241.667,
+          291791.667,
+          303033.333,
+          291066.667,
+          290083.333,
+          272575.0,
+          293333.333
+        ]
+      },
+      "medianTimeReductionPercent": 36.44
+    }
+  }
+}

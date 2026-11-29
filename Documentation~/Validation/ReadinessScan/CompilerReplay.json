@@ -1,0 +1,613 @@
+{
+  "unityVersion": "6000.6.10f1",
+  "testedCandidateCommit": "948f6aba6a8baea468f7e34dc81ffd6aceed3363",
+  "sourceFingerprint": "ce69f3cb16e1ac52bc57d09d13019df8133dc8ba4724aff46b5c667b21ade4c2",
+  "diagnosticPolicy": "default-diagnostics-warnings-as-errors",
+  "scope": "Replayed each assembly in the resolved Unity Editor and Windows x64 Mono C# closure. Kept native flags and analyzers, removed native warning overrides, enabled all default diagnostics as errors, and verified replay inputs remained byte-identical.",
+  "compilerSha256": "c60b9ab07f8462b53bb4eaa0072f4d53dcffab421af654cf302b111979e25371",
+  "diagnostics": 0,
+  "profiles": [
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assemblies": 37,
+      "verifiedInputCount": 1998,
+      "sourceCount": 1614,
+      "diagnostics": 0,
+      "rawReportSha256": "a56ced3f3e94bdf5ecfb93f5d5fc92332567f54f95f39d6f59fe6ae08d522964"
+    },
+    {
+      "profile": "Windows x64 Mono release player",
+      "assemblies": 18,
+      "verifiedInputCount": 1203,
+      "sourceCount": 934,
+      "diagnostics": 0,
+      "rawReportSha256": "1829e28bc5942f2d477f8d6b16056f5b24afcd84b09f9d23b993700ec495c8e8"
+    }
+  ],
+  "assemblies": [
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "UnityEngine.TestRunner",
+      "sourceCount": 148,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "141f336c1c00c16d99dc15a68a1cbb75da655af4b66e99f22c124e69bb62bcc6",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "UnityEngine.UI",
+      "sourceCount": 89,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "a48bc844a65948bbe7794aa19ef41a44215981a2fbc01890a412b38dab396f5e",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "UnityEditor.TestRunner",
+      "sourceCount": 247,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "e0da5aaea123ead90c93f826808612858ea63d6aba4cabc4db55539c450128d7",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "UnityEditor.UI",
+      "sourceCount": 42,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "c8ba451bcfe5f7cfcad037bc3cce08bcb111bb69ba9f3702731f495d7e74f64b",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "com.rlabrecque.steamworks.net",
+      "sourceCount": 108,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "1100a4393e4fe5ada75f597331b48563b0abd37816171981b08490dbb665cbe0",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "Geurts.GameForge.Compatibility.Editor",
+      "sourceCount": 7,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "b668d29c356abdb3c4a74c31bf63b10c601046783a120cc0be84a103cedf1672",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "QFSW.QC.Editor.Tools",
+      "sourceCount": 1,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "d399d8ed0cc181df3c8bc81c88996206affe85177eb0a29322bdd6ad07683243",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "QFSW.QC.QGUI",
+      "sourceCount": 3,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "90f7c0f69048a34258707f67b08dee247bcb2fce1c738cc4a390c00fc057e37c",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "Unity.InputSystem",
+      "sourceCount": 428,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "8688e199503578554d895ba15682abb3c893eb9e6fbbf3f3ad001ebcae9e04f9",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "Unity.InternalAPIEngineBridge.004",
+      "sourceCount": 3,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "ee3e0f1ac1cefdd9fb087e4715183835ada21154ccd873ba7647bc8deca2759b",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "com.rlabrecque.steamworks.net.editor",
+      "sourceCount": 5,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "b555e7632d17ed60f158b0c748872af3e3bdf7b9aafb5fdf60ea67ce606a50eb",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "Geurts.GameForge.Compatibility.Editor.Tests",
+      "sourceCount": 1,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "765638e12ca1dee5c43ff2a7854ad1a9ef63b4e05f18df0354579f9452306901",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "Unity.InputSystem.DocCodeSamples",
+      "sourceCount": 3,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "0c3086f0768b2b65216f2c5d2217ae1edae353f1f42c0e2dbc3bf5f2688ace81",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "Unity.InputSystem.ForUI",
+      "sourceCount": 2,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "a7edceb38df9bad642e39f5072309420252e532b49d105af60593c5ab7109699",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "Unity.InputSystem.TestFramework",
+      "sourceCount": 7,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "3a3762c830f95c60884102f1070c3bad9d491e4d2d957d5272a553c64637b434",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "Unity.TextMeshPro",
+      "sourceCount": 59,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "91ecb3175716b2225d431192892971ce9d80dcf1508757d891d1ca8f501d6fed",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "QFSW.QC",
+      "sourceCount": 114,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "0b08952506a56d02c01415485a0cdca9c899801b81916337b5fc679bdf1a1634",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "Unity.InputSystem.ForUI.Editor",
+      "sourceCount": 2,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "33229417c85d2ea0728d02fecec9739cef4027c42343de6a1e33e3935b10078f",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "Unity.TextMeshPro.Editor",
+      "sourceCount": 55,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "40d24ddd0255541ae7cb250732f678b28ab7b049e35220cabdb7452bc2a94286",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "UnityEditor.UI.Analytics",
+      "sourceCount": 3,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "b68dcecc988333b6021d375fad55b6c6566a97cfb1d79ccc4e732a4b66ef5f8b",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "Geurts.GameForge.God",
+      "sourceCount": 27,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "75db3fd48c3329018395c8b37d6165cca11b25a1444da3171035545bdeeb6c57",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "QFSW.QC.Demo",
+      "sourceCount": 4,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "dcc29dbb4e22e0d39a05f50db40710f36a649ac191bdbfe0e0b39580ec35a37c",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "QFSW.QC.Editor",
+      "sourceCount": 8,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "e367c383e11395f1f09fe99408a03293eefdafdbafca2f545867adcc730be5e4",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "QFSW.QC.Extras",
+      "sourceCount": 19,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "928e4c8bd1a12de1d4f684e29c3d4268235ac726abb29b1067f1ac07a398c4dd",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "QFSW.QC.Grammar",
+      "sourceCount": 15,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "428579fdb062784522e2ffe1b7c60e27639fb6d37ba6521401a15bde456a8db6",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "QFSW.QC.Parsers",
+      "sourceCount": 19,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "97eed1ea82b5d15fd61e68c528d9f985b4b9d78c1fe2b1d1ade74c1fcd4dcc2d",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "QFSW.QC.ScanRules",
+      "sourceCount": 2,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "0b642424fb845a31e328009b26b6f4d5257169740b00b61249ee00ede1116a0c",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "QFSW.QC.Serializers",
+      "sourceCount": 13,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "e873cc8f73df127139de5b1afef3590b063a96bb7eff6180d15ac350a62064dc",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "QFSW.QC.Suggestors",
+      "sourceCount": 11,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "4c10ed6e267930c80dde943dc7b979d0c16d7608136b1eea4fe79aa06aff38ca",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "QFSW.QC.UI",
+      "sourceCount": 5,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "1a9bc7273f71a2a84ab9827d490d135cfbc5f59cef1b2a5f533d4a15ca333655",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "Geurts.GameForge.God.Editor",
+      "sourceCount": 76,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "49533cf6a8576d6924743f64f47a23bb09064420fd07cacf37ea6944aec7152f",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "Geurts.GameForge.SceneLoading",
+      "sourceCount": 15,
+      "ownedSourceHashes": {
+        "Runtime/SceneInputBlocking.cs": "a19964d6d2baa04d2f12f44a15e4a081eef53ef565fe5fbbec8b82bd409c32b5",
+        "Runtime/SceneLoadAction.cs": "6810a0c81d22a3b10bd05c7324b72676a2cdada1a7903eb74395c196a92de3e1",
+        "Runtime/SceneLoadingBrick.cs": "5b772a40e4e109e39b946954aa2559e032c714facaf0a1fd2afadaf94dab55a2",
+        "Runtime/SceneLoadingCommands.cs": "f343ce29f13f9d59f3f6bcc2922ed1c80ab0ecf3734706eca36b2e93a8cfb7cf",
+        "Runtime/SceneLoadingContracts.cs": "673609920a475e8941e13597d7723af79476968cc1eab8833fbf125e7bbf421d",
+        "Runtime/SceneLoadingModels.cs": "eda75f19817134ae7c827995883d959319ceb4d5684ebd3f0c9e5707718e82ba",
+        "Runtime/SceneLoadingPresentation.cs": "a3858cae74e1d68340d7120d7db0ddb594ef34355d1e993d95076cb254d5a220",
+        "Runtime/SceneLoadingPresentationAsset.cs": "65645d96f5aae63dc8ba66cefce1146a7b012fe0cecfe96412d9798d65210330",
+        "Runtime/SceneLoadingRules.cs": "1d2ab28542c56a819d291ea7f38d28c6aa48af68901745dc8cd6304c74177027",
+        "Runtime/SceneLoadingService.cs": "3d686930a5e09bf27656936ea55d8250d3ed3a42f091de193673a0d8a70007ff",
+        "Runtime/SceneNetworkOrchestrator.cs": "995df5f71a50f3d733c3268a41b092c24a7923740910be35c0ccafaa066918a1",
+        "Runtime/ScenePresentationExtensions.cs": "2c7a446128c98885cb3f97b47aa9b1d096ca2d9e38d9d7766083bbc773503b01",
+        "Runtime/SceneReadinessBehaviour.cs": "807b43ef5f54106b72e7a7f839b295e4432c96e080a81366f9a96cb5aad22496",
+        "Runtime/SceneReadinessRegistry.cs": "6d03adfa705c3c08b2fc9ad9a13b9b4b4835254a0fe355ea5b34379723f72fcb",
+        "Runtime/UnitySceneBackend.cs": "15e6d0a46b124a35245ccbcf4fc0cacf69a40396bdf5fe0c51a75ec63eef629b"
+      },
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "1ad4a5433b2db44b554ed75229da7a423cee28140d26508d3c03a0e4659acc79",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "Geurts.GameForge.God.Editor.Tests",
+      "sourceCount": 51,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "8a220378a659c71a38d17f3da65cb2a7fdf681a50391252280dc36a37207a132",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "Geurts.GameForge.SceneLoading.Editor",
+      "sourceCount": 6,
+      "ownedSourceHashes": {
+        "Editor/SceneLoadActionEditor.cs": "0726dfd20efea7869e6a87910ffa76a9bfea92260116398de8544be1e9dc128c",
+        "Editor/SceneLoadingAuthoringRules.cs": "9485a40fc2fdd1fdc025c02141210b00ec8a27cdcfcdb841f39242ba2db4ad42",
+        "Editor/SceneLoadingAutomationProvider.cs": "e4a75a56a51b2482194676a26b8c3bf25f896313ee039fd76223fec33e2a901b",
+        "Editor/SceneLoadingPlayMode.cs": "751861a3c0c78ff4ba1ab999380b98ca7168af88aa535c2187abaa054f54a333",
+        "Editor/SceneLoadingValidationEditor.cs": "61f0faa125b85812d67154acebb2248a2ac2362c4b35360ed846079abd85a8c5",
+        "Editor/SceneLoadingWindow.cs": "1477a8a4191e7d7172aa65c9ac33de882cdff7af414185d63b630f9ee0d3b7d1"
+      },
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "1e10e84ea7c015c8325b9312498e0aec99c3c2368c4b6acbd83ff40b539e1b7d",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "Assembly-CSharp",
+      "sourceCount": 1,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "7af5f2fd30f922c17e76ead70ca5464418c56acd273f617e7a175ce678b7ed70",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "Geurts.GameForge.SceneLoading.Editor.Tests",
+      "sourceCount": 14,
+      "ownedSourceHashes": {
+        "Tools~/Examples/AutomationExample.cs": "e0de50debdfe34cde30c82fd0d2044bbd007704f793339ad21bfa9793f58afbe",
+        "Tools~/Examples/GameIntegrationRecipe.cs": "6952d4ecba688fdf6d9ea3b965d0cefd4a4fc24a411466cd487a456b2f41f89f",
+        "Tools~/Examples/GameIntegrationRecipeTests.cs": "04e24a17f4c535e35e458311dfc23a9432ba5566a6c8fa981f0443be276dd554",
+        "Tools~/Examples/RecipeFixtureSetup.cs": "2a9eeb41ca434750460aebe4184825b050cb0ae2989af1de5ec0a683fa1e9cff",
+        "Tests/Editor/SceneLoadingAssetTests.cs": "ce2874fea1022f96ab9c616f1c417c1a8cd64f46c5f0a0d5bee84d0c5bef37a5",
+        "Tests/Editor/SceneLoadingAuthoringTests.cs": "561cd91bde3a4062367ac29a7ea43ac790d4efda7e890f494ac47f869ccedca4",
+        "Tests/Editor/SceneLoadingEditorBridgeTests.cs": "fe5d0a4fb73a7319c1107be4777de263019bbeba6f6a796b0f01780d9cc472e9",
+        "Tests/Editor/SceneLoadingPlayModeTests.cs": "5f4558c1b9d7cee430ac9cf36b2be0fc01a0d6f063fd162534300dee2d044d6a",
+        "Tests/Editor/SceneLoadingPresentationTests.cs": "0a611f10760690481886854c9c7bb0116421e8453a8fb8a15c51deae93b757de",
+        "Tests/Editor/SceneLoadingServiceTests.cs": "d11be8c05e78445fb4b1721af544fc3dbfc0efcaaef42a4ad548cd32672c32e8",
+        "Tests/Editor/SceneNetworkTests.cs": "41139a592e3da8e17b4c41a3b503e2f5c0900c3f86fe403e831f50a6fbc9a5a6",
+        "Tests/Editor/SceneReadinessBehaviourTests.cs": "b6454efec65b7b826543e00a2514e65447a03eb43da496198e25e64c5255e9e8",
+        "Tests/Editor/UnitySceneBackendOwnershipTests.cs": "204c8b568b93d9a1d62777c952a87c8a8fb65de8474d1eda74bce99e7402577d"
+      },
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "93dd52e69c4ecab9da55eddbce7249ea47d59a6f786d1363a9c944947ea70f85",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows batch-mode Editor test fixture",
+      "assembly": "Assembly-CSharp-Editor",
+      "sourceCount": 1,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [],
+      "responseSha256": "224b49794412ed91e634520a6b7ac2fce109e8ce2692d4ea6e7501ae9c768bbc",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows x64 Mono release player",
+      "assembly": "UnityEngine.UI",
+      "sourceCount": 89,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [
+        "-warnaserror+"
+      ],
+      "responseSha256": "92c9ad6f58ef79216522e5691074820ea2d5b76c4c459ad4429ee78c6d8ec956",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows x64 Mono release player",
+      "assembly": "com.rlabrecque.steamworks.net",
+      "sourceCount": 108,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [
+        "-warnaserror+"
+      ],
+      "responseSha256": "485fc47da60c713755d42f47b20dac92a568a5135827570b060cd0125ec823f1",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows x64 Mono release player",
+      "assembly": "Unity.InputSystem",
+      "sourceCount": 428,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [
+        "-warnaserror+"
+      ],
+      "responseSha256": "812107e2dbc410bad4a4c03c38eaff4d152e98f4979299fa0aa0713bc0289df6",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows x64 Mono release player",
+      "assembly": "Unity.InternalAPIEngineBridge.004",
+      "sourceCount": 3,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [
+        "-warnaserror+"
+      ],
+      "responseSha256": "bb41112371fffb4bb9e775ff8ebbc29ff65a261028ca23c26e49742b82fa8d81",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows x64 Mono release player",
+      "assembly": "Unity.InputSystem.ForUI",
+      "sourceCount": 2,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [
+        "-warnaserror+"
+      ],
+      "responseSha256": "88ce93d2bce45e10479e7b4d98f867a8351b00eb31d74f4237041f1139fc483f",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows x64 Mono release player",
+      "assembly": "Unity.TextMeshPro",
+      "sourceCount": 59,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [
+        "-warnaserror+"
+      ],
+      "responseSha256": "3e96d1bd55ab5a9084e4aa74611f884269ff7c6b013be6a264dc0f56ff95369a",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows x64 Mono release player",
+      "assembly": "QFSW.QC",
+      "sourceCount": 114,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [
+        "-warnaserror+"
+      ],
+      "responseSha256": "ff200796dd33753f4a80d511baa18064e2c6c14c39692c3b0cee3acb05a000e8",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows x64 Mono release player",
+      "assembly": "Geurts.GameForge.God",
+      "sourceCount": 27,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [
+        "-warnaserror+"
+      ],
+      "responseSha256": "12a6fb26aad597a47663065b9fbe14748df8a47197f34352c2247780a95b4679",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows x64 Mono release player",
+      "assembly": "QFSW.QC.Demo",
+      "sourceCount": 4,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [
+        "-warnaserror+"
+      ],
+      "responseSha256": "a80b06d3ac770f2b640175cf4a1d20baf223a7c64666c6c649405fa110d6d8ef",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows x64 Mono release player",
+      "assembly": "QFSW.QC.Extras",
+      "sourceCount": 19,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [
+        "-warnaserror+"
+      ],
+      "responseSha256": "9b0763cabb8df8df1727b805d575d99cd418d86abefb2d3011ac43fe079fe5bf",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows x64 Mono release player",
+      "assembly": "QFSW.QC.Grammar",
+      "sourceCount": 15,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [
+        "-warnaserror+"
+      ],
+      "responseSha256": "92867db42bd8929b1d2bb8b9e3e8df7ce552d0d1408256bf6271378507b9ed76",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows x64 Mono release player",
+      "assembly": "QFSW.QC.Parsers",
+      "sourceCount": 19,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [
+        "-warnaserror+"
+      ],
+      "responseSha256": "827714f646a6b28e5d71a28b5ee3dac73869c6abf8d5c09ef97984e0b7b1c747",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows x64 Mono release player",
+      "assembly": "QFSW.QC.ScanRules",
+      "sourceCount": 2,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [
+        "-warnaserror+"
+      ],
+      "responseSha256": "15672a3aba976152a26f3a7e27364e34f7b25e35eeb00a3b402fc3b1cea23c02",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows x64 Mono release player",
+      "assembly": "QFSW.QC.Serializers",
+      "sourceCount": 13,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [
+        "-warnaserror+"
+      ],
+      "responseSha256": "4f83bd39f17a6522272af44ef8053af74492f8f0388c2b6709ee85cfc48b1e32",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows x64 Mono release player",
+      "assembly": "QFSW.QC.Suggestors",
+      "sourceCount": 11,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [
+        "-warnaserror+"
+      ],
+      "responseSha256": "e1a7f049c1562f1e9e9bc26447f217e90923c75a7bb83f71608ab7834808f55e",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows x64 Mono release player",
+      "assembly": "QFSW.QC.UI",
+      "sourceCount": 5,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [
+        "-warnaserror+"
+      ],
+      "responseSha256": "cdc1023b97a162e084fd74c3bd27214970e93e8cce232870e901de3e5dc59084",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows x64 Mono release player",
+      "assembly": "Geurts.GameForge.SceneLoading",
+      "sourceCount": 15,
+      "ownedSourceHashes": {
+        "Runtime/SceneInputBlocking.cs": "a19964d6d2baa04d2f12f44a15e4a081eef53ef565fe5fbbec8b82bd409c32b5",
+        "Runtime/SceneLoadAction.cs": "6810a0c81d22a3b10bd05c7324b72676a2cdada1a7903eb74395c196a92de3e1",
+        "Runtime/SceneLoadingBrick.cs": "5b772a40e4e109e39b946954aa2559e032c714facaf0a1fd2afadaf94dab55a2",
+        "Runtime/SceneLoadingCommands.cs": "f343ce29f13f9d59f3f6bcc2922ed1c80ab0ecf3734706eca36b2e93a8cfb7cf",
+        "Runtime/SceneLoadingContracts.cs": "673609920a475e8941e13597d7723af79476968cc1eab8833fbf125e7bbf421d",
+        "Runtime/SceneLoadingModels.cs": "eda75f19817134ae7c827995883d959319ceb4d5684ebd3f0c9e5707718e82ba",
+        "Runtime/SceneLoadingPresentation.cs": "a3858cae74e1d68340d7120d7db0ddb594ef34355d1e993d95076cb254d5a220",
+        "Runtime/SceneLoadingPresentationAsset.cs": "65645d96f5aae63dc8ba66cefce1146a7b012fe0cecfe96412d9798d65210330",
+        "Runtime/SceneLoadingRules.cs": "1d2ab28542c56a819d291ea7f38d28c6aa48af68901745dc8cd6304c74177027",
+        "Runtime/SceneLoadingService.cs": "3d686930a5e09bf27656936ea55d8250d3ed3a42f091de193673a0d8a70007ff",
+        "Runtime/SceneNetworkOrchestrator.cs": "995df5f71a50f3d733c3268a41b092c24a7923740910be35c0ccafaa066918a1",
+        "Runtime/ScenePresentationExtensions.cs": "2c7a446128c98885cb3f97b47aa9b1d096ca2d9e38d9d7766083bbc773503b01",
+        "Runtime/SceneReadinessBehaviour.cs": "807b43ef5f54106b72e7a7f839b295e4432c96e080a81366f9a96cb5aad22496",
+        "Runtime/SceneReadinessRegistry.cs": "6d03adfa705c3c08b2fc9ad9a13b9b4b4835254a0fe355ea5b34379723f72fcb",
+        "Runtime/UnitySceneBackend.cs": "15e6d0a46b124a35245ccbcf4fc0cacf69a40396bdf5fe0c51a75ec63eef629b"
+      },
+      "nativeWarningOverridesOmitted": [
+        "-warnaserror+"
+      ],
+      "responseSha256": "fe34e61c0916048badb14b8acf0a389491dd8edfa38fc58536b007a0229a7e81",
+      "diagnostics": 0
+    },
+    {
+      "profile": "Windows x64 Mono release player",
+      "assembly": "Assembly-CSharp",
+      "sourceCount": 1,
+      "ownedSourceHashes": {},
+      "nativeWarningOverridesOmitted": [
+        "-warnaserror+"
+      ],
+      "responseSha256": "3c1ce117411ea4c2f0577ba944138fe47653b47750a84b53262c9bf743c5b74d",
+      "diagnostics": 0
+    }
+  ]
+}
