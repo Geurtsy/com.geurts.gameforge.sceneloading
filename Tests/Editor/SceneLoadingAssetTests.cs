@@ -113,20 +113,33 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(json, Does.Not.Contain("InputBlockerAsset"));
             Assert.That(JsonUtility.FromJson<ScenePresentationSettings>(json).fadeSeconds, Is.EqualTo(settings.fadeSeconds));
         }
+        /// <summary>Supplies a no-effect transition asset for asset routing tests.</summary>
         private sealed class TransitionTemplate : SceneTransitionAsset
         {
+            /// <summary>Completes the fixture cover operation without running a visual effect.</summary>
             public override Task CoverAsync(SceneTransitionContext context, CancellationToken cancellationToken) => Task.CompletedTask;
+            /// <summary>Completes the fixture reveal operation without running a visual effect.</summary>
             public override Task RevealAsync(SceneTransitionContext context, CancellationToken cancellationToken) => Task.CompletedTask;
         }
+        /// <summary>Supplies a minimal loading screen asset for composition tests.</summary>
         private sealed class ScreenTemplate : SceneLoadingScreenAsset
         {
+            /// <summary>Creates the empty view needed to represent this fixture loading screen.</summary>
             public override VisualElement CreateView(ScenePresentationSettings settings) => new VisualElement();
+            /// <summary>Accepts progress without storing state or changing the fixture view.</summary>
             public override void Report(SceneLoadProgress progress) { }
         }
+        /// <summary>Supplies a controlled input blocker asset for ownership tests.</summary>
         private sealed class InputTemplate : SceneInputBlockerAsset
         {
+            /// <summary>Creates a no-effect lease for checking input blocker routing.</summary>
             public override IDisposable Acquire(ScenePresentationSettings settings) => new EmptyLease();
-            private sealed class EmptyLease : IDisposable { public void Dispose() { } }
+            /// <summary>Represents an input blocker lease with no fixture resources to release.</summary>
+        private sealed class EmptyLease : IDisposable
+        {
+            /// <summary>Completes the no-effect blocker lease lifetime.</summary>
+            public void Dispose() { }
+        }
         }
         /// <summary>Asserts direct Templates Override Missing Keys And Disabled Screen Needs No Resource using isolated fixture state.</summary>
         [Test]

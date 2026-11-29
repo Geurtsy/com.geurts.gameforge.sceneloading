@@ -514,9 +514,11 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_backend.IsLoaded(Old), Is.True);
         }
 
+        /// <summary>Creates an authored test destination whose first scene is the main scene.</summary>
         private static SceneDestination Destination(string id, params string[] paths)
             => new SceneDestination { id = id, scenePaths = new List<string>(paths), mainScenePath = paths[0] };
 
+        /// <summary>Simulates scene ownership and loading failures without changing Unity scenes.</summary>
         private sealed class Backend : ISceneBackend
         {
             internal readonly List<string> Loaded;
@@ -527,9 +529,13 @@ namespace Geurts.GameForge.SceneLoading.Tests
             internal Action<string> OnLoaded;
             public IReadOnlyList<string> LoadedScenePaths => Loaded;
             public string ActiveScenePath { get; set; }
+            /// <summary>Seeds the controlled backend with the supplied loaded scene paths.</summary>
             internal Backend(params string[] paths) { Loaded = new List<string>(paths); }
+            /// <summary>Reports the configured availability of a scene and its blocking reason.</summary>
             public bool CanLoadScene(string path, out string reason) { reason = Unavailable.Contains(path) ? "Scene unavailable: " + path : ""; return reason.Length == 0; }
+            /// <summary>Checks whether the fixture backend currently owns the loaded scene.</summary>
             public bool IsLoaded(string path) => Loaded.Contains(path);
+            /// <summary>Applies controlled completion, cancellation or failure to the requested load.</summary>
             public async Task LoadAsync(string path, Action<float> progress, CancellationToken token)
             {
                 Actions.Add("load:" + path);
@@ -540,6 +546,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
                 progress(1f);
                 token.ThrowIfCancellationRequested();
             }
+            /// <summary>Removes the requested scene from fixture ownership or returns the configured failure.</summary>
             public Task UnloadAsync(string path, CancellationToken token)
             {
                 Actions.Add("unload:" + path);
@@ -547,43 +554,60 @@ namespace Geurts.GameForge.SceneLoading.Tests
                 Loaded.Remove(path);
                 return Task.CompletedTask;
             }
+            /// <summary>Records the active scene selected by the service.</summary>
             public void SetActiveScene(string path) { ActiveScenePath = path; Actions.Add("active:" + path); }
         }
 
+        /// <summary>Records the service's presentation sequence and current settings.</summary>
         private sealed class Presentation : IScenePresentation
         {
             internal readonly List<string> Actions = new List<string>();
             internal ScenePresentationSettings LastSettings;
+            /// <summary>Records the cover operation and the effective presentation settings.</summary>
             public Task CoverAsync(ScenePresentationSettings settings, CancellationToken token) { LastSettings = settings; Actions.Add("cover"); return Task.CompletedTask; }
+            /// <summary>Records the reveal operation and the effective presentation settings.</summary>
             public Task RevealAsync(ScenePresentationSettings settings, CancellationToken token) { Actions.Add("reveal"); return Task.CompletedTask; }
+            /// <summary>Records when the loading screen becomes visible.</summary>
             public void ShowLoading(ScenePresentationSettings settings) => Actions.Add("show");
+            /// <summary>Accepts progress without starting presentation work.</summary>
             public void UpdateProgress(SceneLoadProgress progress) { }
+            /// <summary>Records when the loading screen is hidden.</summary>
             public void HideLoading() => Actions.Add("hide");
+            /// <summary>Records that the service presented the operation error.</summary>
             public void ShowError(SceneLoadFailure failure) => Actions.Add("error");
+            /// <summary>Records the presentation reset requested by the service.</summary>
             public void Reset() => Actions.Add("reset");
         }
 
+        /// <summary>Counts acquired and released blocker leases for service lifecycle checks.</summary>
         private sealed class InputBlocker : ISceneInputBlocker
         {
             internal int Active;
             internal int Acquisitions;
             internal int Disposals;
+            /// <summary>Acquires a tracked blocker lease and increments the active count.</summary>
             public IDisposable Acquire(ScenePresentationSettings settings) { Active++; Acquisitions++; return new Lease(this); }
+            /// <summary>Owns one fixture blocker acquisition until it is released.</summary>
             private sealed class Lease : IDisposable
             {
                 private InputBlocker _owner;
+                /// <summary>Records the blocker whose acquisition this token owns.</summary>
                 internal Lease(InputBlocker owner) { _owner = owner; }
+                /// <summary>Releases the acquisition once and records the disposal.</summary>
                 public void Dispose() { if (_owner == null) return; _owner.Active--; _owner.Disposals++; _owner = null; }
             }
         }
 
+        /// <summary>Supplies controlled entry admission and commit results for the service.</summary>
         private sealed class Policy : ISceneEntryPolicy
         {
             internal bool Allow;
             internal bool AllowCommit = true;
             internal int Commits;
             internal bool LastNoCheats;
+            /// <summary>Records the destination's cheat policy and returns the configured admission result.</summary>
             public bool TryEnter(SceneDestination destination, out string reason) { LastNoCheats = destination.noCheats; reason = Allow ? "" : "Entry denied."; return Allow; }
+            /// <summary>Records a commit attempt and reports the configured policy result.</summary>
             public bool CommitEntry(SceneDestination destination, out string reason) { Commits++; reason = AllowCommit ? "" : "Entry policy changed."; return AllowCommit; }
         }
     }

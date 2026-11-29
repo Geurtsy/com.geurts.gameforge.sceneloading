@@ -14,9 +14,13 @@ namespace Geurts.GameForge.SceneLoading.Editor
     internal abstract class SceneLoadingValidationEditor : OdinEditor
     {
         private ForgeEditorTheme _theme; private ForgeAuthoringValidation _validation;
+        /// <summary>Returns the owner source findings for the selected Inspector targets.</summary>
         protected abstract IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring();
+        /// <summary>Subscribes the themed inspector to changes in Scene Loading authoring context.</summary>
         protected override void OnEnable() { base.OnEnable(); SceneLoadingAuthoringContext.Changed += ContextChanged; }
+        /// <summary>Invalidates the saved findings and requests a repaint when the context changes.</summary>
         private void ContextChanged() { _validation?.Invalidate(); Repaint(); }
+        /// <summary>Draws the existing Odin inspector with the shared validation and theme scopes.</summary>
         public override void OnInspectorGUI()
         {
             _theme = _theme ?? new ForgeEditorTheme();
@@ -29,6 +33,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
                 try { base.OnInspectorGUI(); } finally { if (EditorGUI.EndChangeCheck()) _validation.Invalidate(); }
             }
         }
+        /// <summary>Releases the scene context listener, validation cache and owned theme.</summary>
         protected override void OnDisable()
         {
             SceneLoadingAuthoringContext.Changed -= ContextChanged; _validation?.Dispose(); _validation = null;
@@ -42,8 +47,11 @@ namespace Geurts.GameForge.SceneLoading.Editor
     {
         internal static event Action Changed;
         private static double _next; private static DateTime _stamp; private static BuildProfile _profile; private static bool _readable = true;
+        /// <summary>Observes effective scene-list and saved settings changes during the Editor session.</summary>
         static SceneLoadingAuthoringContext() { EditorApplication.update += Tick; EditorBuildSettings.sceneListChanged += SignalChanged; }
+        /// <summary>Notifies registered views that the authoring context changed.</summary>
         internal static void SignalChanged() => Changed?.Invoke();
+        /// <summary>Checks the selected profile and settings stamp while an authoring view is listening.</summary>
         private static void Tick()
         {
             if (Changed == null || EditorApplication.timeSinceStartup < _next) return; _next = EditorApplication.timeSinceStartup + .5;

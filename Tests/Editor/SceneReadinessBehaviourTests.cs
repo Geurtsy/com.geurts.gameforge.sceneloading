@@ -131,6 +131,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             await AssertCanceled(running);
         }
 
+        /// <summary>Starts the fixture preparation with the supplied cancellable operation.</summary>
         private Task BeginPreparation(CancellationToken operationToken = default)
         {
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -139,6 +140,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             return (Task)typeof(SceneReadinessBehaviour).GetMethod("PrepareOwnedAsync", flags).Invoke(_probe, new object[] { operationToken, lifetime.Token });
         }
 
+        /// <summary>Verifies the supplied preparation task completes through cancellation.</summary>
         private static async Task AssertCanceled(Task task)
         {
             Task completed = await Task.WhenAny(task, Task.Delay(2000));

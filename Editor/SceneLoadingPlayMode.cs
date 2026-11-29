@@ -24,6 +24,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
         private static PlayPlan _plan;
         private static bool _preparing;
 
+        /// <summary>Subscribes to the Editor Play lifecycle and restores the retained plan after reload.</summary>
         static SceneLoadingPlayMode()
         {
             EditorApplication.playModeStateChanged += StateChanged;
@@ -42,12 +43,14 @@ namespace Geurts.GameForge.SceneLoading.Editor
             EditorApplication.delayCall += RecoverIfIdle;
         }
 
+        /// <summary>Routes Play Mode transitions to the matching preparation or restoration step.</summary>
         private static void StateChanged(PlayModeStateChange state)
         {
             if (state == PlayModeStateChange.ExitingEditMode) Prepare();
             else if (state == PlayModeStateChange.EnteredEditMode) Finish();
         }
 
+        /// <summary>Captures the original Editor setup and prepares isolated copies when Play needs them.</summary>
         private static void Prepare()
         {
             if (_preparing) return;
@@ -124,6 +127,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
             finally { _preparing = false; }
         }
 
+        /// <summary>Connects the runtime scene bridge to the current native Editor Play plan.</summary>
         private static void InstallBridge()
         {
             SceneLoadingEditorBridge.CanLoad = path => AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null;
@@ -134,6 +138,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
             SceneLoadingEditorBridge.RestoreOpenSetup = RestoreOpenSetup;
         }
 
+        /// <summary>Loads the selected scene through the Editor bridge and reports its progress.</summary>
         private static async Task Load(string path, Action<float> progress)
         {
             PlayPlan session = _plan;
@@ -149,6 +154,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
             progress?.Invoke(1f);
         }
 
+        /// <summary>Builds the requested destination from the scenes visible in the original Editor arrangement.</summary>
         private static SceneDestination OpenDestination()
         {
             if (_plan == null) return null;
@@ -160,6 +166,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
             };
         }
 
+        /// <summary>Restores the intended Editor scene arrangement through the active Play plan.</summary>
         private static Task RestoreOpenSetup()
         {
             if (_plan == null || !EditorApplication.isPlaying) return Task.CompletedTask;
@@ -188,11 +195,13 @@ namespace Geurts.GameForge.SceneLoading.Editor
             return Task.CompletedTask;
         }
 
+        /// <summary>Recovers an outstanding Editor Play plan when the Editor is idle.</summary>
         private static void RecoverIfIdle()
         {
             if (!_preparing && !EditorApplication.isPlayingOrWillChangePlaymode && !EditorApplication.isCompiling) Finish();
         }
 
+        /// <summary>Finishes owned cleanup before the Editor quits when the Play plan can be restored.</summary>
         private static void OnQuit()
         {
             // Native Play exit restores original scene contents. Never close or save them during shutdown.
@@ -200,6 +209,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
             if (!EditorApplication.isPlayingOrWillChangePlaymode) Finish();
         }
 
+        /// <summary>Completes the Play plan and releases only its owned temporary resources.</summary>
         private static void Finish()
         {
             try
@@ -227,6 +237,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
             catch (Exception error) { Report(error); }
         }
 
+        /// <summary>Restores the Editor's previous Play start scene.</summary>
         private static void RestoreStartScene()
         {
             if (_plan == null) return;
@@ -235,6 +246,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
                 EditorSceneManager.playModeStartScene = string.IsNullOrEmpty(_plan.previousStartScene) ? null : AssetDatabase.LoadAssetAtPath<SceneAsset>(_plan.previousStartScene);
         }
 
+        /// <summary>Clears the editor-provided scene bridge callbacks at the end of a plan.</summary>
         private static void ClearBridge()
         {
             SceneLoadingEditorBridge.CanLoad = null; SceneLoadingEditorBridge.Load = null;
@@ -242,6 +254,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
             SceneLoadingEditorBridge.OpenDestination = null; SceneLoadingEditorBridge.RestoreOpenSetup = null;
         }
 
+        /// <summary>Verifies the original scene arrangement and object identities before allowing Play to proceed.</summary>
         private static void AssertOriginalSetup(PlayPlan plan)
         {
             if (SceneManager.sceneCount != plan.scenes.Count) throw new InvalidOperationException("The open scene setup changed while preparing Play. Entry was cancelled.");
@@ -255,6 +268,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
             }
         }
 
+        /// <summary>Creates the isolated plan's owned temporary scene folders and records their identities.</summary>
         private static void EnsureCopyFolders(PlayPlan plan)
         {
             string[] parts = plan.copyRoot.Split('/'); string parent = parts[0];
@@ -275,10 +289,12 @@ namespace Geurts.GameForge.SceneLoading.Editor
             }
         }
 
+        /// <summary>Captures the ordered identities of the scene's original root objects.</summary>
         private static string[] RootIds(Scene scene) => scene.GetRootGameObjects()
             .Select(root => EntityId.ToULong(root.GetEntityId()).ToString("X16"))
             .ToArray();
 
+        /// <summary>Removes verified owned scene copies and folders without deleting changed or unrelated files.</summary>
         private static void Cleanup(PlayPlan plan)
         {
             ValidatePlan(plan);
@@ -308,6 +324,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
             }
         }
 
+        /// <summary>Persists the active plan and its recovery state to the owned Editor journal.</summary>
         private static void SavePlan(bool create = false)
         {
             ValidatePlan(_plan); RequireSafePath(_journalPath);
@@ -323,6 +340,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
             SessionState.SetString(SessionKey, json);
         }
 
+        /// <summary>Checks retained plan ownership, paths and required state before recovery.</summary>
         private static void ValidatePlan(PlayPlan plan)
         {
             if (plan == null || !Guid.TryParseExact(plan.token, "N", out _) || plan.copyRoot != CopyParent + "/" + plan.token ||
@@ -336,11 +354,13 @@ namespace Geurts.GameForge.SceneLoading.Editor
                     throw new IOException("A cleanup folder is outside the owned Play hierarchy.");
         }
 
+        /// <summary>Checks whether a project-relative path follows the supported Unity scene path format.</summary>
         private static bool ValidScenePath(string path) => !string.IsNullOrWhiteSpace(path) &&
             (path.StartsWith("Assets/", StringComparison.Ordinal) || path.StartsWith("Packages/", StringComparison.Ordinal)) &&
             path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase) && !path.Contains("\\") &&
             !path.Split('/').Any(part => part == ".." || part == "." || part.Length == 0);
 
+        /// <summary>Rejects unsafe paths before inspecting or removing files for the Play plan.</summary>
         private static void RequireSafePath(string path)
         {
             string absolute = Path.GetFullPath(Path.IsPathRooted(path) ? path : Path.Combine(_projectRoot, path));
@@ -356,11 +376,13 @@ namespace Geurts.GameForge.SceneLoading.Editor
             }
         }
 
+        /// <summary>Computes a digest for checking the identity of a retained or temporary file.</summary>
         private static string Hash(string path)
         {
             using (var sha = SHA256.Create()) return Convert.ToBase64String(sha.ComputeHash(File.ReadAllBytes(path)));
         }
 
+        /// <summary>Reports a Play preparation or recovery failure through the owner diagnostics route.</summary>
         private static void Report(Exception error)
         {
             ForgeLog.RegisterTopics("SceneLoading");
@@ -368,6 +390,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
             ForgeLog.Exception(error, null, "SceneLoading");
         }
 
+        /// <summary>Records the original Editor arrangement and the files owned by one Play session.</summary>
         [Serializable] private sealed class PlayPlan
         {
             public string token, copyRoot, bootstrap, runtimeBootstrap, previousStartScene;
@@ -375,13 +398,16 @@ namespace Geurts.GameForge.SceneLoading.Editor
             public List<OwnedFile> files = new List<OwnedFile>();
             public List<OwnedFolder> folders = new List<OwnedFolder>();
         }
+        /// <summary>Records an original scene and the runtime path used for its temporary copy when needed.</summary>
         [Serializable] private sealed class SceneEntry
         {
             public string original, runtime, logical;
             public bool loaded, active, dirty;
             public string[] rootIds;
         }
+        /// <summary>Stores the retained path and contents of an owned file and its Unity sidecar.</summary>
         [Serializable] private sealed class OwnedFile { public string path, hash, metaHash; }
+        /// <summary>Stores an owned folder's path, Unity identity and metadata digest.</summary>
         [Serializable] private sealed class OwnedFolder { public string path, guid, metaHash; }
     }
 }

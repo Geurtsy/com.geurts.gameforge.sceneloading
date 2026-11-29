@@ -11,7 +11,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
     /// <summary>Read-only owner adapters shared by inspectors, setup validation and the retained draft window.</summary>
     public static class SceneLoadingAuthoringRules
     {
-        /// <summary>Reads the supplied pool settings draft and reports validation issues without saving it.</summary>
+        /// <summary>Reads the supplied scene settings draft and reports validation issues without saving it.</summary>
         /// <param name="settings">Caller-supplied SceneLoadingSettings input selecting the settings for this operation.</param>
         /// <param name="owner">Caller-supplied string input selecting the owner for this operation.</param>
         /// <param name="build">Caller-supplied bool input selecting the build for this operation.</param>

@@ -100,7 +100,9 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_owner.transform.childCount, Is.Zero);
         }
 
+        /// <summary>Reads the selected private field from the owned presentation fixture.</summary>
         private T Field<T>(string name) => (T)typeof(SceneLoadingPresentation).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(_presentation);
+        /// <summary>Sets one fixture field to exercise the presentation lifecycle in isolation.</summary>
         private void SetField(string name, object value) => typeof(SceneLoadingPresentation).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance).SetValue(_presentation, value);
     }
 
