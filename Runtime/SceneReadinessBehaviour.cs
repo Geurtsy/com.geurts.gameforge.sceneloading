@@ -25,6 +25,7 @@ namespace Geurts.GameForge.SceneLoading
             Register();
         }
         // One lifecycle scan also covers Enter Play Mode with both domain and scene reload disabled.
+        /// <summary>Rebinds enabled loaded readiness components when the runtime host changes.</summary>
         internal static void RebindExisting()
         {
             foreach (var behaviour in UnityEngine.Object.FindObjectsByType<SceneReadinessBehaviour>(FindObjectsInactive.Include))
@@ -41,6 +42,7 @@ namespace Geurts.GameForge.SceneLoading
         /// <summary>Releases lifetime ownership when destroyed. Overrides must call the base implementation.</summary>
         protected virtual void OnDestroy() => ReleaseLifetime();
 
+        /// <summary>Cancels and disposes this component's readiness lifetime and withdraws its registration.</summary>
         private void ReleaseLifetime()
         {
             SceneLoadingRuntime.ServiceChanged -= Register;
@@ -57,6 +59,7 @@ namespace Geurts.GameForge.SceneLoading
                 finally { lifetime?.Dispose(); }
             }
         }
+        /// <summary>Registers the enabled component against the current loaded scene and readiness registry.</summary>
         private void Register()
         {
             _registration?.Dispose(); _registration = null;
@@ -68,6 +71,10 @@ namespace Geurts.GameForge.SceneLoading
                     operationToken => PrepareOwnedAsync(operationToken, ownerToken));
         }
 
+        /// <summary>Runs component readiness under both operation cancellation and the component's enabled lifetime.</summary>
+        /// <param name="operationToken">The current scene operation's cancellation token.</param>
+        /// <param name="ownerToken">The component's enabled lifetime token captured when registered.</param>
+        /// <returns>The task that observes authored readiness and linked cancellation.</returns>
         private async Task PrepareOwnedAsync(CancellationToken operationToken, CancellationToken ownerToken)
         {
             using (var linked = CancellationTokenSource.CreateLinkedTokenSource(operationToken, ownerToken))

@@ -1,12 +1,12 @@
 # Scene Loading and Bootstrap: Getting Started
 
-**Version 0.7.2**
+**Version:** 0.7.7
 
 This guide describes package-specific implementation. It does not replace the authoritative Geurts documentation or define game-specific destinations, menus, saves or networking choices.
 
 ## Dependencies and installation boundary
 
-Use Unity 6000.6.3f1. Install licensed Odin Inspector and Quantum Console separately; their assets are not redistributed with this package.
+Use Unity 6000.6.10f1 for the verified fixture. The package minimum remains Unity 6000.6.3f1. Install licensed Odin Inspector and Quantum Console separately; their assets are not redistributed with this package.
 
 The manifest requires com.geurts.gameforge.god 0.38.3 and com.unity.inputsystem 1.20.0. God supplies shared authoring validation and collapsible sections, Editor window sizing, scene cooperation and input-suspension contracts. Install or update God first, then refresh its catalogue and install Scene Loading and Bootstrap.
 
@@ -110,13 +110,14 @@ The default input policy suspends the named Gameplay action maps on PlayerInput 
 
 Background additive/unload operations skip presentation and input blocking unless explicitly requested. Custom screens and transitions must not create another EventSystem or console, pause unrelated gameplay globally, or reinterpret local presentation as network authority.
 
-## Scene readiness
+<a id="scene-readiness"></a>
+## Help with scene readiness
 
 Derive a component from SceneReadinessBehaviour and implement PrepareAsync(CancellationToken). The base registers through the running service when enabled and disposes the registration when disabled. Alternatively, register a setup delegate through SceneLoadingRuntime.Readiness.Register(scenePath, prepare) and dispose its returned token with the scene owner.
 
 Register before the loader captures readiness; Awake/OnEnable is appropriate. The Unity backend also allows a frame for Start registrations after activation. Await all work that must finish before reveal, honor cancellation, and propagate errors. SceneReadinessBehaviour links operation cancellation with component disable/destruction; lifecycle overrides must call their base implementations. Re-enabling creates a fresh lifetime. Manually registered delegates must link their own owner lifetime. Ignoring cancellation never releases an operation before its returned task finishes.
 
-Readiness holds reveal and successful-entry commit. It does not stop destination Awake/OnEnable from running during scene activation. A scene without registered work proceeds automatically. God startup is reused; no scene should initialize a second God host.
+The registry awaits the current hooks in registration order, then discovers and awaits active required pool declarations in scene traversal order. New hook registrations join the next request. Readiness holds reveal and successful-entry commit. It does not stop destination Awake/OnEnable from running during scene activation. A scene without registered work proceeds automatically. God startup is reused; no scene should initialize a second God host.
 
 The sample ReadinessDelayExample deliberately demonstrates a cancellable timer and visible live state. It is not a save, spawn or network implementation. Replace that timer with the game's real asynchronous setup without starting the same setup independently from Start.
 
@@ -156,17 +157,15 @@ No networking framework is selected or installed by this package. Tests using fa
 
 ## Validation before publication
 
-Record the final Unity patch, dependency versions and actual checks used. Required surfaces include real Play ordering/restoration, repeated enable/disable, all intended Enter Play Mode settings, groups/overrides, overlap prevention, readiness, timeouts/draining/retry, zero/positive/disabled screen delay, custom sample cleanup, console/input cooperation, actual rendered UI at supported display sizes, and relevant player/backends.
+Select focused nonvisual checks under the authoritative Commandments. For readiness, check successful preparation, cancellation and failure handling and the affected native transition. Verify strict compilation of the resolved candidate graph.
 
-The Editor suite completed 139 cases: 138 passed and one symbolic-link case was skipped for Windows error 1314. The updated handler passed 24 Editor runtime checks. A non-development Windows IL2CPP build with High stripping completed with zero errors or warnings, and the player passed 24 checks. The sample's 24 creation/Undo/Redo checks were also rechecked successfully. These results complement the preservation matrix above; they do not prove every display environment or concrete multiplayer integration.
-
-This source candidate requires God 0.38.3 or later and is not yet published. Catalogue publication does not upgrade an existing Unity project automatically. Concrete networking adapters and end-to-end multiplayer validation remain game-owned. See [current candidate evidence](AIUsabilityValidation.json) for pending validation and [historical Authoring Validation](AuthoringValidation.md) for its original scope and remaining physical/rendered acceptance.
+The [current verification record](AIUsabilityValidation.json) binds the exact fixture, native results, compiler inputs and readiness benchmark to this source. Earlier [Editor authoring checks](AuthoringValidation.md) and player records retain their original scope. Consumer updates remain explicit and concrete multiplayer adapters remain game-owned.
 
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.6",
+  "packageVersion": "0.7.7",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0"

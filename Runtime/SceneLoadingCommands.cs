@@ -45,6 +45,8 @@ namespace Geurts.GameForge.SceneLoading
             return "Safe destination requested.";
         }
 
+        /// <summary>Reports the outcome of an asynchronous recovery command through Forge diagnostics.</summary>
+        /// <param name="task">The scene recovery task to observe.</param>
         private static async void Complete(Task<SceneLoadResult> task)
         {
             try

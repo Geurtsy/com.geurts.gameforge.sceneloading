@@ -152,6 +152,12 @@ namespace Geurts.GameForge.SceneLoading
             await _runner;
         }
 
+        /// <summary>Runs one scene operation with timeout, native draining and owned cleanup.</summary>
+        /// <param name="request">The admitted operation snapshot.</param>
+        /// <param name="settings">The resolved presentation choices.</param>
+        /// <param name="completion">Receives the operation result once it is known.</param>
+        /// <param name="callerToken">The caller's cancellation token.</param>
+        /// <returns>The task that completes when the owned runner finishes cleanup.</returns>
         private async Task RunAsync(SceneLoadRequest request, ScenePresentationSettings settings, TaskCompletionSource<SceneLoadResult> completion, CancellationToken callerToken)
         {
             var attemptedLoads = new List<string>();
@@ -324,6 +330,10 @@ namespace Geurts.GameForge.SceneLoading
             token.ThrowIfCancellationRequested();
         }
 
+        /// <summary>Shows the configured loading presentation only if its delay completes during the request.</summary>
+        /// <param name="settings">The settings for this request's loading presentation.</param>
+        /// <param name="token">The operation token that stops a delayed presentation.</param>
+        /// <returns>The task that observes the delay and any presentation update.</returns>
         private async Task ShowLoadingAfterDelayAsync(ScenePresentationSettings settings, CancellationToken token)
         {
             try
@@ -392,8 +402,16 @@ namespace Geurts.GameForge.SceneLoading
             return null;
         }
 
+        /// <summary>Checks the selected presentation and input settings for a blocking source issue.</summary>
+        /// <param name="settings">The effective scene operation settings.</param>
+        /// <returns>The first problem or null if valid.</returns>
         private static string ValidatePresentation(ScenePresentationSettings settings) => SceneLoadingRules.ValidatePresentation(settings);
 
+        /// <summary>Retains the failed operation, eligible recovery and whether native work is still draining.</summary>
+        /// <param name="request">The admitted request that failed.</param>
+        /// <param name="exception">The error that stopped successful completion.</param>
+        /// <param name="timedOut">Whether the configured deadline elapsed.</param>
+        /// <param name="draining">Whether accepted native work is still settling.</param>
         private void SetFailure(SceneLoadRequest request, Exception exception, bool timedOut, bool draining)
         {
             _retryRequest = request.AllowRetry ? request : null;
@@ -405,6 +423,9 @@ namespace Geurts.GameForge.SceneLoading
             Notify(Failed, Failure);
         }
 
+        /// <summary>Stores truthful operation progress and notifies the active presentation and subscribers.</summary>
+        /// <param name="progress">The progress state to publish.</param>
+        /// <param name="present">Whether this operation is showing a loading presentation.</param>
         private void Publish(SceneLoadProgress progress, bool present)
         {
             if (_stopped) return;
@@ -413,6 +434,7 @@ namespace Geurts.GameForge.SceneLoading
             Notify(ProgressChanged, progress);
         }
 
+        /// <summary>Disposes the current operation's input lease and clears its ownership reference.</summary>
         private void ReleaseInput()
         {
             IDisposable lease = _inputLease;
@@ -420,9 +442,14 @@ namespace Geurts.GameForge.SceneLoading
             try { lease?.Dispose(); } catch (Exception exception) { LogExtensionFailure(exception); }
         }
 
+        /// <summary>Resets the owned presentation and isolates extension cleanup failures.</summary>
         private void TryResetPresentation() { try { _presentation.Reset(); } catch (Exception exception) { LogExtensionFailure(exception); } }
 
         // Subscribers inspect state; their exceptions cannot take ownership of engine work or break cleanup.
+        /// <summary>Notifies each listener independently so observer errors cannot interrupt scene ownership.</summary>
+        /// <typeparam name="T">The type of notification supplied to each listener.</typeparam>
+        /// <param name="listeners">The registered listeners to notify.</param>
+        /// <param name="value">The completed observation passed to each listener.</param>
         private static void Notify<T>(Action<T> listeners, T value)
         {
             if (listeners == null) return;
@@ -430,13 +457,20 @@ namespace Geurts.GameForge.SceneLoading
                 try { listener(value); } catch (Exception exception) { LogExtensionFailure(exception); }
         }
 
+        /// <summary>Reports an extension or observer exception through shared Scene Loading diagnostics.</summary>
+        /// <param name="exception">The exception raised by the extension.</param>
         private static void LogExtensionFailure(Exception exception) => ForgeLog.Exception(exception, null, "Scene Loading");
 
+        /// <summary>Requests cancellation while reporting exceptions from application callbacks.</summary>
+        /// <param name="source">The lifetime or operation token source to cancel.</param>
         private static void CancelSafely(CancellationTokenSource source)
         {
             try { source?.Cancel(); } catch (Exception exception) { LogExtensionFailure(exception); }
         }
 
+        /// <summary>Creates a single-scene destination snapshot for an explicit scene path.</summary>
+        /// <param name="path">The authored scene path to select.</param>
+        /// <returns>A destination containing that path as its main scene.</returns>
         private static SceneDestination SingleScene(string path) => new SceneDestination { id = path, mainScenePath = path, scenePaths = new List<string> { path } };
     }
 }

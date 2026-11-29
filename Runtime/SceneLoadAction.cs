@@ -26,6 +26,9 @@ namespace Geurts.GameForge.SceneLoading
         private SceneLoadingPresentationAsset _presentation = null;
 
         private bool IsUnload => _mode == SCENE_LOAD_MODE.UNLOAD;
+        /// <summary>Checks whether the action asset's destination identity is admissible.</summary>
+        /// <param name="value">The authored destination data.</param>
+        /// <returns>Whether the action has a supported destination identifier.</returns>
         private static bool HasValidDestinationId(SceneDestination value) => SceneLoadingRules.ValidActionIdentifier(value);
 
         /// <summary>Creates a detached request without starting work or mutating this asset.</summary>
@@ -48,6 +51,8 @@ namespace Geurts.GameForge.SceneLoading
         /// <summary>UnityEvent entry point. Observes completion and reports failures through Forge logging.</summary>
         public void Invoke() { _ = InvokeAndReportAsync(); }
 
+        /// <summary>Invokes the configured transition and reports failures through the existing logging path.</summary>
+        /// <returns>The task that completes when the operation result has been observed.</returns>
         private async Task InvokeAndReportAsync()
         {
             try

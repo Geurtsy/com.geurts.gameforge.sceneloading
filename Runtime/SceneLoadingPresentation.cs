@@ -62,8 +62,12 @@ namespace Geurts.GameForge.SceneLoading
             RefreshConsoleOrdering();
         }
 
+        /// <summary>Updates the owner panel's relative order when newly loaded scenes introduce UI.</summary>
+        /// <param name="scene">The newly loaded scene.</param>
+        /// <param name="mode">The mode that loaded the scene.</param>
         private void SceneLoaded(Scene scene, LoadSceneMode mode) => RefreshConsoleOrdering();
 
+        /// <summary>Keeps the Scene Loading presentation in the intended range beneath the shared developer console.</summary>
         private void RefreshConsoleOrdering()
         {
             if (_disposed) return;
@@ -84,6 +88,10 @@ namespace Geurts.GameForge.SceneLoading
             _panel.sortingOrder = float.IsPositiveInfinity(order) ? 0 : order - 1f;
         }
 
+        /// <summary>Creates the full-coverage element used by one presentation layer.</summary>
+        /// <param name="name">The name of the owned layer.</param>
+        /// <param name="picking">The layer's pointer picking behavior.</param>
+        /// <returns>The positioned presentation element.</returns>
         private static VisualElement Layer(string name, PickingMode picking)
         {
             var layer = new VisualElement { name = name, pickingMode = picking };
@@ -232,6 +240,10 @@ namespace Geurts.GameForge.SceneLoading
             Refresh(); _errorRefresh = _error.schedule.Execute(Refresh).Every(100);
         }
 
+        /// <summary>Creates one recovery action with the owner panel's supported style.</summary>
+        /// <param name="label">The displayed recovery action text.</param>
+        /// <param name="action">The callback for the requested recovery.</param>
+        /// <returns>The recovery action control.</returns>
         private static Button RecoveryButton(string label, Action action)
         {
             var button = new Button(action) { text = label };
@@ -241,6 +253,8 @@ namespace Geurts.GameForge.SceneLoading
             return button;
         }
 
+        /// <summary>Runs recovery and observes the result without allowing concurrent recovery actions.</summary>
+        /// <param name="action">The selected retry or safe-destination callback.</param>
         private async void RunRecovery(Func<Task<SceneLoadResult>> action)
         {
             if (_disposed || action == null) return;
@@ -262,6 +276,7 @@ namespace Geurts.GameForge.SceneLoading
             }
         }
 
+        /// <summary>Releases the owned transition implementation and removes its temporary presentation.</summary>
         private void ReleaseTransition()
         {
             if (!_customTransition) return;
@@ -294,8 +309,11 @@ namespace Geurts.GameForge.SceneLoading
             finally { DestroyOwned(_owner); DestroyOwned(_panel); }
         }
 
+        /// <summary>Rejects presentation operations after their owner has been disposed.</summary>
         private void ThrowIfDisposed() { if (_disposed) throw new ObjectDisposedException(nameof(SceneLoadingPresentation)); }
 
+        /// <summary>Destroys only the supplied owner-created Unity object using the correct editor or player lifetime.</summary>
+        /// <param name="value">The object owned by this presentation.</param>
         private static void DestroyOwned(UnityEngine.Object value)
         {
             if (!value) return;
@@ -303,6 +321,8 @@ namespace Geurts.GameForge.SceneLoading
             else UnityEngine.Object.DestroyImmediate(value);
         }
 
+        /// <summary>Retains the root cleanup failure and reports it through shared diagnostics.</summary>
+        /// <param name="error">The presentation cleanup exception.</param>
         private void LogCleanupFailure(Exception error) { CleanupFailure = error.GetBaseException().Message; ForgeLog.Exception(error, null, "SceneLoading"); }
     }
 }

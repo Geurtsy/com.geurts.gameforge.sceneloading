@@ -11,6 +11,10 @@ namespace Geurts.GameForge.SceneLoading
         public string Section { get; }
         public string Field { get; }
         public string Message { get; }
+        /// <summary>Records a scene authoring finding attached to a specific section and field.</summary>
+        /// <param name="section">The affected authoring section.</param>
+        /// <param name="field">The affected field or invariant.</param>
+        /// <param name="message">The actionable validation description.</param>
         internal SceneLoadingRuleIssue(string section, string field, string message) { Section = section; Field = field; Message = message; }
     }
 
@@ -57,6 +61,13 @@ namespace Geurts.GameForge.SceneLoading
         {
             var issues = new List<SceneLoadingRuleIssue>(); DestinationRules(destination, mode, bootstrap, loadability, issues); return issues.AsReadOnly();
         }
+        /// <summary>Validates destination identity and scene eligibility using the supplied loadability policy.</summary>
+        /// <param name="destination">The authored destination to validate.</param>
+        /// <param name="mode">The intended operation mode.</param>
+        /// <param name="bootstrap">The retained bootstrap scene path.</param>
+        /// <param name="loadability">The optional check for each authored scene path.</param>
+        /// <param name="issues">Receives all findings when supplied.</param>
+        /// <returns>The first blocking reason in fail-first mode, or null when complete.</returns>
         private static string DestinationRules(SceneDestination destination, SCENE_LOAD_MODE mode, string bootstrap, Func<string, string> loadability, List<SceneLoadingRuleIssue> issues)
         {
             if (destination == null) { const string message = "Provide a destination with scene paths and one designated main scene."; Report(issues, "Scene change", "Destination", message); return message; }
@@ -99,6 +110,10 @@ namespace Geurts.GameForge.SceneLoading
         {
             var issues = new List<SceneLoadingRuleIssue>(); PresentationRules(settings, issues); return issues.AsReadOnly();
         }
+        /// <summary>Checks the presentation, screen and input choices for a scene operation.</summary>
+        /// <param name="settings">The effective presentation settings.</param>
+        /// <param name="issues">Receives all findings when supplied.</param>
+        /// <returns>The first blocking reason in fail-first mode, or null when complete.</returns>
         private static string PresentationRules(ScenePresentationSettings settings, List<SceneLoadingRuleIssue> issues)
         {
             if (settings == null) { const string missing = "Presentation settings are missing."; Report(issues, "Presentation", "Settings", missing); return missing; }
@@ -115,6 +130,12 @@ namespace Geurts.GameForge.SceneLoading
             if (settings.inputBlocking == SCENE_INPUT_BLOCKING.CUSTOM && !settings.InputBlockerAsset && string.IsNullOrWhiteSpace(settings.customInputBlockerResource) && Report(issues, "Gameplay input", "customInputBlockerResource", input)) return input;
             return null;
         }
+        /// <summary>Reports a finding and signals whether the caller should return immediately.</summary>
+        /// <param name="issues">The optional collection for all findings.</param>
+        /// <param name="section">The affected authoring section.</param>
+        /// <param name="field">The affected field.</param>
+        /// <param name="message">The actionable validation explanation.</param>
+        /// <returns>Whether the caller is in fail-first mode.</returns>
         private static bool Report(List<SceneLoadingRuleIssue> issues, string section, string field, string message)
         { if (issues == null) return true; issues.Add(new SceneLoadingRuleIssue(section, field, message)); return false; }
     }

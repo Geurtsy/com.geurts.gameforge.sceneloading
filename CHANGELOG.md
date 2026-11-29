@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.7 — 2026-11-29
+
+- Reuse scene readiness traversal buffers and query native active state only for eligible pool declarations. Preserve readiness order, cancellation and failure handling.
+- Document the remaining Runtime classes and methods and clarify scene readiness Help.
+- Qualify the release with focused nonvisual checks and strict runtime and Editor compilation in Unity 6000.6.10f1.
+
 ## [0.7.6] - 2026-11-11
 
 - Ship Unity-generated `AGENTS.md.meta` so installed Git packages import their AI instructions without immutable-folder errors.
