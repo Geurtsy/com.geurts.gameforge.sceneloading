@@ -1,7 +1,11 @@
-# Optional Object Pooling cooperation — Scene Loading 0.7.6
-Requires God 0.35.0; the neutral pool cooperation contracts were introduced in God 0.20.0; no Object Pooling assembly or package reference is introduced. Existing destinations, logical scene-path mapping, readiness hooks, bootstrap preservation and input ownership remain intact.
+# Optional Object Pooling cooperation — Scene Loading 0.7.7
+Requires God 0.38.3 and uses its neutral pool cooperation contract. Object Pooling remains optional. Existing destinations, logical scene-path mapping, readiness hooks, bootstrap preservation and input ownership remain intact.
 
-`SceneReadinessRegistry.PrepareAsync` discovers active God `IForgePoolScenePreparation` declarations in the loaded scene. It awaits those requesting blocking preparation before readiness completes. Missing/disabled pooling, cancellation or a failed result cannot become successful readiness. This inspection occurs even when no pooling capability exists, so required declarations do not silently disappear.
+## Help with blocking pool preparation
+
+Enable blocking preparation on the scene-owned pool declaration when the destination must wait before reveal. For example, a gameplay scene can prepare its required enemy pool before entry. Verify the pool provider is active and the definition is valid if readiness fails. Retry the destination after the failure is corrected.
+
+`SceneReadinessRegistry.PrepareAsync` discovers active God `IForgePoolScenePreparation` declarations in the loaded scene. It awaits those requesting blocking preparation in scene traversal order after the registered hooks finish. Traversal buffers are returned before asynchronously preparing the snapshot of declarations. Missing/disabled pooling, cancellation or a failed result cannot become successful readiness. This inspection occurs even when no pooling capability exists, so required declarations do not silently disappear.
 
 `UnitySceneBackend.UnloadAsync` resolves the optional God capability and calls `PrepareForSceneUnload` before starting native unload. A failed pre-unload rejects the operation. When unload fails/cancels, `ReopenSceneScope` is permitted only after the native operation has settled and the scene remains valid/loaded. Running native work keeps admission closed. A reopened scope uses fresh pool identity; prior leases remain invalid.
 
@@ -17,7 +21,7 @@ Git-installed Scene Loading 0.2.1 at 51f69d26f3b3682546a5dd22f28e95e0e6d568c1 wa
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.6",
+  "packageVersion": "0.7.7",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0"

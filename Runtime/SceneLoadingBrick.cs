@@ -23,7 +23,7 @@ namespace Geurts.GameForge.SceneLoading
         private GameObject _owner;
         public string Id => PackageId;
         public string DisplayName => "Geurts Game Forge Scene Loading and Bootstrap";
-        public string Version => "0.7.6";
+        public string Version => "0.7.7";
         public string[] Dependencies => new[] { BrickHost.GodId };
 
         /// <summary>Loads God's retained settings and creates one runtime service only during Play.</summary>
@@ -72,6 +72,8 @@ namespace Geurts.GameForge.SceneLoading
         public static SceneNetworkOrchestrator Network => Host ? Host.Network : null;
         public static event Action ServiceChanged;
 
+        /// <summary>Publishes the current runtime host, rebinds readiness components and notifies service listeners.</summary>
+        /// <param name="host">The host for the current runtime session.</param>
         internal static void SetHost(SceneRuntimeHost host)
         {
             Host = host;
@@ -81,6 +83,7 @@ namespace Geurts.GameForge.SceneLoading
                 try { listener(); } catch (Exception error) { ForgeLog.Exception(error, null, "SceneLoading"); }
         }
 
+        /// <summary>Clears Scene Loading's static lifetime state for a new Unity play session.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetSession()
         {
@@ -143,6 +146,8 @@ namespace Geurts.GameForge.SceneLoading
             return Network.JoinSessionAsync(cancellationToken);
         }
 
+        /// <summary>Returns the ready service for a supported runtime operation.</summary>
+        /// <returns>The active and ready Scene Loading service.</returns>
         internal static SceneLoadingService RequireReady()
         {
             if (!BootstrapReady || Service == null) throw new InvalidOperationException(Describe());
@@ -209,6 +214,8 @@ namespace Geurts.GameForge.SceneLoading
             Observe(ResumeExistingBootstrap());
         }
 
+        /// <summary>Prepares a retained bootstrap before resuming the configured startup flow.</summary>
+        /// <returns>The task that reports the resumed startup outcome.</returns>
         private async Task<SceneLoadResult> ResumeExistingBootstrap()
         {
             await Awaitable.NextFrameAsync();
@@ -219,6 +226,7 @@ namespace Geurts.GameForge.SceneLoading
 
         private bool IsCurrent => !_stopping && _sessionGeneration == SceneLoadingRuntime.SessionGeneration;
 
+        /// <summary>Attaches or withdraws shared-scene cooperation as the network capability changes.</summary>
         private void RefreshNetwork()
         {
             if (!IsCurrent || !BootstrapReady) return;
@@ -238,6 +246,8 @@ namespace Geurts.GameForge.SceneLoading
             return true;
         }
 
+        /// <summary>Starts or reuses the outstanding bootstrap operation for this runtime host.</summary>
+        /// <returns>The task that reports the bootstrap result.</returns>
         private Task<SceneLoadResult> StartBootstrap()
         {
             if (_startup != null && !_startup.IsCompleted) return _startup;
@@ -245,6 +255,8 @@ namespace Geurts.GameForge.SceneLoading
             return _startup;
         }
 
+        /// <summary>Prepares the ordinary bootstrap and required startup content before releasing readiness.</summary>
+        /// <returns>The task that reports startup success or an actionable failure.</returns>
         private async Task<SceneLoadResult> PrepareBootstrap()
         {
             StartupError = "";
@@ -346,6 +358,8 @@ namespace Geurts.GameForge.SceneLoading
             finally { _bootstrapAttempt = null; }
         }
 
+        /// <summary>Returns the configured startup timeout with a valid fallback.</summary>
+        /// <returns>The timeout duration in seconds.</returns>
         private double ValidTimeout()
         {
             float seconds = _settings.operationTimeoutSeconds;
@@ -358,6 +372,8 @@ namespace Geurts.GameForge.SceneLoading
         /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public Task<SceneLoadResult> RetryStartupOrOperation() => !BootstrapReady || !string.IsNullOrEmpty(StartupError) ? StartBootstrap() : Service.RetryAsync();
 
+        /// <summary>Observes an owner-started scene task and reports failures that escape normal results.</summary>
+        /// <param name="task">The task to observe without blocking the Unity callback.</param>
         private static async void Observe(Task<SceneLoadResult> task)
         {
             try { await task; } catch (Exception error) { ForgeLog.Exception(error, null, "SceneLoading"); }
@@ -379,6 +395,8 @@ namespace Geurts.GameForge.SceneLoading
             ObserveShutdown(_shutdown);
         }
 
+        /// <summary>Drains active scene work and releases runtime-owned resources before teardown.</summary>
+        /// <returns>The task that completes after owned cleanup.</returns>
         private async Task StopCore()
         {
             try
@@ -394,20 +412,27 @@ namespace Geurts.GameForge.SceneLoading
             finally { Readiness?.Clear(); _lifetime?.Dispose(); if (this) Destroy(gameObject); }
         }
 
+        /// <summary>Observes asynchronous shutdown and reports unexpected failures.</summary>
+        /// <param name="task">The task that completes when the old host has stopped.</param>
         private static async void ObserveShutdown(Task task)
         {
             try { await task; } catch (Exception error) { ForgeLog.Exception(error, null, "SceneLoading"); }
         }
 
+        /// <summary>Requests cancellation and reports cancellation callback failures.</summary>
+        /// <param name="source">The cancellation source owned by the stopping operation.</param>
         private static void CancelSafely(CancellationTokenSource source)
         {
             try { source?.Cancel(); } catch (ObjectDisposedException) { }
             catch (Exception error) { ForgeLog.Exception(error, null, "SceneLoading"); }
         }
 
+        /// <summary>Supplies scene-operation policy from the active God-owned session context.</summary>
         private sealed class SessionPolicy : ISceneEntryPolicy
         {
             private readonly BrickContext _context;
+            /// <summary>Binds scene-operation policy to the owning brick context.</summary>
+            /// <param name="context">The context used to resolve current shared capabilities.</param>
             internal SessionPolicy(BrickContext context) { _context = context; }
             /// <summary>Inspects the supplied try enter source using the owner rules without applying changes.</summary>
             public bool TryEnter(SceneDestination destination, out string reason)

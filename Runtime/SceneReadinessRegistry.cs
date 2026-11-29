@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Geurts.GameForge.God;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Pool;
 
 namespace Geurts.GameForge.SceneLoading
 {
@@ -47,30 +48,55 @@ namespace Geurts.GameForge.SceneLoading
             cancellationToken.ThrowIfCancellationRequested();
             var scene = SceneManager.GetSceneByPath(UnitySceneBackend.RuntimePath(scenePath));
             if (!scene.IsValid() || !scene.isLoaded) return;
-            // Discover declarations even when no pooling provider exists: required work must fail visibly.
-            var declarations = new List<IForgePoolScenePreparation>();
-            foreach (var root in scene.GetRootGameObjects())
-                foreach (var component in root.GetComponentsInChildren<MonoBehaviour>(true))
-                    if (component.isActiveAndEnabled && component is IForgePoolScenePreparation declaration && declaration.RequiresBlockingPreparation) declarations.Add(declaration);
-            foreach (var declaration in declarations)
+            var declarations = FindBlockingDeclarations(scene);
+            for (int index = 0; index < declarations.Count; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var result = await declaration.PreparePoolsAsync(cancellationToken);
+                var result = await declarations[index].PreparePoolsAsync(cancellationToken);
                 if (result.Code == FORGE_POOL_RESULT.CANCELLED) throw new OperationCanceledException(cancellationToken);
                 if (!result.Success) throw new InvalidOperationException("Required pool preparation failed: " + result.Code + ". " + result.Message);
             }
             cancellationToken.ThrowIfCancellationRequested();
         }
 
+        /// <summary>Finds active required pool declarations in scene hierarchy order before any asynchronous preparation begins.</summary>
+        /// <remarks>Runs even without a pool provider so required preparation failures remain visible.</remarks>
+        /// <param name="scene">The loaded native scene to scan.</param>
+        /// <returns>A snapshot of required declarations, or the shared empty array.</returns>
+        private static IReadOnlyList<IForgePoolScenePreparation> FindBlockingDeclarations(Scene scene)
+        {
+            // Reuse Unity traversal buffers and return them before awaiting project callbacks.
+            using var rootLease = ListPool<GameObject>.Get(out var roots);
+            using var componentLease = ListPool<MonoBehaviour>.Get(out var components);
+            scene.GetRootGameObjects(roots);
+            List<IForgePoolScenePreparation> declarations = null;
+            foreach (var root in roots)
+            {
+                root.GetComponentsInChildren(true, components);
+                foreach (var component in components)
+                {
+                    // Only pool declarations need Unity's native active-state query.
+                    if (component is IForgePoolScenePreparation declaration && component && component.isActiveAndEnabled && declaration.RequiresBlockingPreparation)
+                        (declarations ??= new List<IForgePoolScenePreparation>()).Add(declaration);
+                }
+            }
+            return declarations == null ? Array.Empty<IForgePoolScenePreparation>() : declarations;
+        }
+
         /// <summary>Releases registrations at brick shutdown; running hooks retain their operation cancellation token.</summary>
         public void Clear() => _hooks.Clear();
 
+        /// <summary>Owns one ordered scene readiness hook until its token is disposed.</summary>
         private sealed class Registration : IDisposable
         {
             private readonly SceneReadinessRegistry _owner;
             private readonly string _path;
             internal readonly Func<CancellationToken, Task> Prepare;
             internal bool IsDisposed;
+            /// <summary>Records the scene path and callback owned by one hook registration.</summary>
+            /// <param name="owner">The registry that owns this registration.</param>
+            /// <param name="path">The canonical scene path.</param>
+            /// <param name="prepare">The authored asynchronous hook to invoke.</param>
             internal Registration(SceneReadinessRegistry owner, string path, Func<CancellationToken, Task> prepare)
             { _owner = owner; _path = path; Prepare = prepare; }
             /// <summary>Removes this scene owner's hook once; disposal after registry shutdown is harmless.</summary>

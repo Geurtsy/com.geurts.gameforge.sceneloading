@@ -17,6 +17,7 @@ namespace Geurts.GameForge.SceneLoading
     /// </summary>
     public sealed class SceneNetworkOrchestrator : IDisposable
     {
+        /// <summary>Holds one deferred authority ticket and its result during snapshot synchronization.</summary>
         private sealed class QueuedTicket
         {
             internal ForgeSceneTicket Ticket;
@@ -148,6 +149,9 @@ namespace Geurts.GameForge.SceneLoading
             }
         }
 
+        /// <summary>Reconciles the local scene group with the current authoritative session snapshot.</summary>
+        /// <param name="token">The caller's synchronization token.</param>
+        /// <returns>The task reporting readiness or an actionable rejection.</returns>
         private async Task<SceneLoadResult> SynchronizeAsync(CancellationToken token)
         {
             _synchronizing = true;
@@ -217,6 +221,12 @@ namespace Geurts.GameForge.SceneLoading
             finally { _synchronizing = false; }
         }
 
+        /// <summary>Admits one current authorized ticket while reusing the result of an exact duplicate.</summary>
+        /// <param name="ticket">The authority ticket to admit.</param>
+        /// <param name="joiningDestination">The effective destination for a joining snapshot, when applicable.</param>
+        /// <param name="token">The caller's scene operation token.</param>
+        /// <param name="joiningSnapshot">The joining snapshot to acknowledge after readiness.</param>
+        /// <returns>The shared result for this ticket or its rejection.</returns>
         private Task<SceneLoadResult> StartTicket(ForgeSceneTicket ticket, SceneDestination joiningDestination, CancellationToken token,
             ForgeSceneSessionSnapshot joiningSnapshot = null)
         {
@@ -238,6 +248,13 @@ namespace Geurts.GameForge.SceneLoading
             return completion.Task;
         }
 
+        /// <summary>Executes the authorized scene operation through the shared local service and readiness barrier.</summary>
+        /// <param name="ticket">The accepted authority ticket.</param>
+        /// <param name="joiningDestination">The effective destination for a joining snapshot, when applicable.</param>
+        /// <param name="joiningSnapshot">The joining snapshot to acknowledge after readiness.</param>
+        /// <param name="token">The caller's operation cancellation token.</param>
+        /// <param name="completion">Receives the result after operation ownership settles.</param>
+        /// <returns>The task that observes local work, authority waits and scope cleanup.</returns>
         private async Task ExecuteTicket(ForgeSceneTicket ticket, SceneDestination joiningDestination,
             ForgeSceneSessionSnapshot joiningSnapshot, CancellationToken token,
             TaskCompletionSource<SceneLoadResult> completion)
@@ -293,6 +310,10 @@ namespace Geurts.GameForge.SceneLoading
             }
         }
 
+        /// <summary>Reports local readiness and waits for the authority's player barrier before proceeding.</summary>
+        /// <param name="ticket">The current accepted authority ticket.</param>
+        /// <param name="token">The operation's readiness token.</param>
+        /// <returns>The task that completes once the authority barrier is satisfied.</returns>
         private async Task Ready(ForgeSceneTicket ticket, CancellationToken token)
         {
             EnsureCurrent(ticket, token);
@@ -302,6 +323,10 @@ namespace Geurts.GameForge.SceneLoading
             EnsureCurrent(ticket, token);
         }
 
+        /// <summary>Acknowledges the joining snapshot after verifying the network scope is still current.</summary>
+        /// <param name="snapshot">The authoritative snapshot that was applied.</param>
+        /// <param name="token">The synchronization token.</param>
+        /// <returns>The completed acknowledgment or an exception if the session changed.</returns>
         private async Task ConfirmSnapshotReady(ForgeSceneSessionSnapshot snapshot, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
@@ -312,6 +337,10 @@ namespace Geurts.GameForge.SceneLoading
             if (!Available(out reason)) throw new InvalidOperationException(reason);
         }
 
+        /// <summary>Builds the local scene action required to reconcile an authoritative scene group.</summary>
+        /// <param name="destination">The desired shared scene group.</param>
+        /// <param name="barrier">The optional readiness acknowledgment to await before success.</param>
+        /// <returns>A replacement request or an unload request for an empty group.</returns>
         private SceneLoadRequest SynchronizationRequest(SceneDestination destination, Func<CancellationToken, Task> barrier = null)
         {
             if (destination.scenePaths.Count != 0)
@@ -337,6 +366,10 @@ namespace Geurts.GameForge.SceneLoading
             return Destination(paths, main);
         }
 
+        /// <summary>Builds a destination from authorized paths and applies matching local restrictions.</summary>
+        /// <param name="paths">The authored scene paths authorized by the authority.</param>
+        /// <param name="main">The designated main scene path.</param>
+        /// <returns>The destination used by the local scene service.</returns>
         private SceneDestination Destination(IEnumerable<string> paths, string main)
         {
             var destination = new SceneDestination { id = "network:" + main, mainScenePath = main, scenePaths = new List<string>(paths) };
@@ -353,6 +386,9 @@ namespace Geurts.GameForge.SceneLoading
             return destination;
         }
 
+        /// <summary>Defers an authority ticket during synchronization subject to identity and queue limits.</summary>
+        /// <param name="ticket">The ticket to queue or match to an existing pending request.</param>
+        /// <returns>The existing, new or rejected ticket result.</returns>
         private Task<SceneLoadResult> Queue(ForgeSceneTicket ticket)
         {
             foreach (QueuedTicket queued in _queued)
@@ -364,18 +400,26 @@ namespace Geurts.GameForge.SceneLoading
             return next.Completion.Task;
         }
 
+        /// <summary>Submits an authority-delivered ticket through the same admission path as direct callers.</summary>
+        /// <param name="ticket">The delivered authority ticket.</param>
         private void Authorized(ForgeSceneTicket ticket)
         {
             try { LastOperation = AcceptAuthorizedAsync(ticket, _requestedIntent == null ? default : _requestToken); }
             catch (Exception error) { LastOperation = Task.FromResult(Reject("Scene ticket delivery failed: " + Explain(error))); }
         }
 
+        /// <summary>Checks whether the current adapter can participate in shared scene operations.</summary>
+        /// <param name="reason">Receives an actionable explanation if unavailable.</param>
+        /// <returns>Whether the coordinator is active and connected.</returns>
         private bool Available(out string reason)
         {
             reason = _disposed ? "Network scene cooperation is stopped." : !_adapter.IsConnected ? "No connected network scene adapter is available." : null;
             return reason == null;
         }
 
+        /// <summary>Checks cancellation, connectivity and exact ticket ownership before a readiness phase.</summary>
+        /// <param name="ticket">The ticket expected to still own the operation.</param>
+        /// <param name="token">The operation token to check.</param>
         private void EnsureCurrent(ForgeSceneTicket ticket, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
@@ -384,6 +428,9 @@ namespace Geurts.GameForge.SceneLoading
                 throw new InvalidOperationException("Scene approval is no longer current; request a fresh authority ticket.");
         }
 
+        /// <summary>Creates a bounded cancellation scope for shared scene operations.</summary>
+        /// <param name="token">The caller's cancellation token to link to the coordinator.</param>
+        /// <returns>The linked timeout scope owned by the current operation.</returns>
         private CancellationTokenSource Scope(CancellationToken token)
         {
             if (!ValidTimeout(out string reason)) throw new InvalidOperationException(reason);
@@ -393,6 +440,9 @@ namespace Geurts.GameForge.SceneLoading
             catch { scope.Dispose(); throw; }
         }
 
+        /// <summary>Checks the configured shared-scene timeout is finite and within the supported bounds.</summary>
+        /// <param name="reason">Receives the correction when the timeout is invalid.</param>
+        /// <returns>Whether the timeout can be used.</returns>
         private bool ValidTimeout(out string reason)
         {
             float timeout = _settings.operationTimeoutSeconds;
@@ -401,6 +451,8 @@ namespace Geurts.GameForge.SceneLoading
             return valid;
         }
 
+        /// <summary>Cancels and disposes the operation's shared scope while reporting callback errors.</summary>
+        /// <param name="scope">The operation scope being released.</param>
         private void ReleaseScope(CancellationTokenSource scope)
         {
             if (scope == null) return;
@@ -409,6 +461,10 @@ namespace Geurts.GameForge.SceneLoading
             finally { scope.Dispose(); }
         }
 
+        /// <summary>Reports scene preparation failure to the available authority without extending local ownership.</summary>
+        /// <param name="ticket">The ticket whose preparation failed.</param>
+        /// <param name="reason">The reported failure reason.</param>
+        /// <returns>The task that observes the bounded failure notification.</returns>
         private async Task ReportTicketFailure(ForgeSceneTicket ticket, string reason)
         {
             if (_disposed || !_adapter.IsConnected) return;
@@ -420,6 +476,10 @@ namespace Geurts.GameForge.SceneLoading
             catch (Exception error) { Reject("Scene failure could not be reported to authority: " + Explain(error)); }
         }
 
+        /// <summary>Records a local ticket rejection and reports its reason to the authority when reachable.</summary>
+        /// <param name="ticket">The ticket that cannot proceed.</param>
+        /// <param name="reason">The rejection explanation.</param>
+        /// <returns>The rejected scene operation result.</returns>
         private async Task<SceneLoadResult> RejectTicket(ForgeSceneTicket ticket, string reason)
         {
             SceneLoadResult result = Reject(reason);
@@ -427,6 +487,10 @@ namespace Geurts.GameForge.SceneLoading
             return result;
         }
 
+        /// <summary>Reports a failed join snapshot to the available authority.</summary>
+        /// <param name="snapshot">The authoritative snapshot the client could not apply.</param>
+        /// <param name="reason">The reported synchronization failure.</param>
+        /// <returns>The task that observes the bounded failure notification.</returns>
         private async Task ReportSnapshotFailure(ForgeSceneSessionSnapshot snapshot, string reason)
         {
             if (_disposed || !_adapter.IsConnected) return;
@@ -438,12 +502,17 @@ namespace Geurts.GameForge.SceneLoading
             catch (Exception error) { Reject("Join failure could not be reported to authority: " + Explain(error)); }
         }
 
+        /// <summary>Completes every pending ticket with its rejection reason and clears the queue.</summary>
+        /// <param name="reason">The reason pending operations cannot proceed.</param>
         private void RejectQueued(string reason)
         {
             foreach (QueuedTicket queued in _queued) queued.Completion.TrySetResult(SceneLoadResult.Rejected(reason));
             _queued.Clear();
         }
 
+        /// <summary>Records and logs the rejection of a shared scene operation.</summary>
+        /// <param name="reason">The actionable rejection detail.</param>
+        /// <returns>The rejected operation result with that detail.</returns>
         private SceneLoadResult Reject(string reason)
         {
             LastError = reason ?? "Network scene operation was rejected.";
@@ -451,9 +520,16 @@ namespace Geurts.GameForge.SceneLoading
             return SceneLoadResult.Rejected(LastError);
         }
 
+        /// <summary>Formats exception details for scene-operation recovery, including cancellation and draining.</summary>
+        /// <param name="error">The asynchronous operation exception.</param>
+        /// <returns>The actionable failure description.</returns>
         private static string Explain(Exception error) => error is OperationCanceledException
             ? "Canceled or timed out; accepted Unity work must still drain before another operation." : error.Message;
 
+        /// <summary>Checks whether two authority tickets identify the same revision and exact request.</summary>
+        /// <param name="a">The first authority ticket.</param>
+        /// <param name="b">The second authority ticket.</param>
+        /// <returns>Whether the ticket identities and request contents match.</returns>
         private static bool SameTicket(ForgeSceneTicket a, ForgeSceneTicket b) => a.OperationId == b.OperationId &&
             a.SessionId == b.SessionId && a.Revision == b.Revision && SameRequest(a.Request, b.Request);
 
@@ -465,6 +541,10 @@ namespace Geurts.GameForge.SceneLoading
             a.Intent == b.Intent && a.MainScenePath == b.MainScenePath && a.SetActiveScene == b.SetActiveScene && Enumerable.SequenceEqual(a.ScenePaths, b.ScenePaths);
 
         // Cancelling a network wait is safe; unlike native Unity loading, its late result need not retain the scene lock.
+        /// <summary>Awaits the adapter under the operation token while observing faults from abandoned waits.</summary>
+        /// <param name="task">The adapter operation to observe.</param>
+        /// <param name="token">The bounded wait token.</param>
+        /// <returns>The task that completes when the adapter finishes or the wait is cancelled.</returns>
         private static async Task AwaitAdapter(Task task, CancellationToken token)
         {
             if (task == null) throw new InvalidOperationException("The network adapter returned a null task.");
@@ -482,6 +562,11 @@ namespace Geurts.GameForge.SceneLoading
             }
         }
 
+        /// <summary>Awaits a typed adapter result under the same cancellation and fault-observation policy.</summary>
+        /// <typeparam name="T">The type of adapter result.</typeparam>
+        /// <param name="task">The typed adapter operation.</param>
+        /// <param name="token">The bounded wait token.</param>
+        /// <returns>The adapter's completed typed result.</returns>
         private static async Task<T> AwaitAdapter<T>(Task<T> task, CancellationToken token)
         {
             await AwaitAdapter((Task)task, token);

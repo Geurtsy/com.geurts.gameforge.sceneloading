@@ -1,0 +1,27 @@
+{
+  "sourceFingerprint": "ce69f3cb16e1ac52bc57d09d13019df8133dc8ba4724aff46b5c667b21ade4c2",
+  "unityVersion": "6000.6.10f1",
+  "target": "StandaloneWindows64",
+  "scriptingBackend": "Mono2x",
+  "configuration": "release, Low stripping",
+  "buildWarnings": 0,
+  "buildErrors": 0,
+  "buildExit": 0,
+  "playerExit": 0,
+  "succeeded": true,
+  "audioRoute": "Disabled from application startup through the disposable project audio settings.",
+  "checks": [
+    "real additive load",
+    "provider failure",
+    "cancellation",
+    "retry",
+    "disabled declaration",
+    "bootstrap retention"
+  ],
+  "buildReportSha256": "0f4558dbf690155dc0fdcce4e9ec942b06f1286f66d55ea77586ffeb124fe51a",
+  "buildLogSha256": "c5cab1df80b4f255c62d08f3f253b8b45536a7a78835eb46896f38ce9d270e50",
+  "playerReportSha256": "b15a140e9159e607e6ec60c0fca6dae592b45910b7fada0cf8a3516bb093bf07",
+  "playerLogSha256": "dbe92602c2a12a57c96e5b75b5851af0ca349ec2dbd5daff48a2a136aed79b98",
+  "playerBinarySha256": "e3e8927e9f5f56b116c63e5ddd8896838cd73b9a03dcdeae92ef0e6245601fdc",
+  "ownerAssemblySha256": "2bb7782aa9bfa0e800423dcdf748b41704571c0a18685080bceb26cdc132eb62"
+}

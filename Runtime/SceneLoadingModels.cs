@@ -162,6 +162,8 @@ namespace Geurts.GameForge.SceneLoading
             Presentation = presentation;
         }
 
+        /// <summary>Copies scene presentation choices before an operation begins.</summary>
+        /// <returns>The snapshot used for one operation's presentation.</returns>
         internal SceneLoadRequest Copy() => new SceneLoadRequest(Mode, Destination?.Copy(), UsePresentation, SetActiveScene, ReadyBarrier, AllowRetry, Presentation?.Copy());
     }
 
@@ -207,9 +209,21 @@ namespace Geurts.GameForge.SceneLoading
         public bool Succeeded { get; }
         public string Error { get; }
         public SceneLoadFailure Failure { get; }
+        /// <summary>Records the successful or failed outcome of one Scene Loading operation.</summary>
+        /// <param name="succeeded">Whether the operation succeeded.</param>
+        /// <param name="error">The user-visible rejection or failure text.</param>
+        /// <param name="failure">Structured recovery details when available.</param>
         private SceneLoadResult(bool succeeded, string error, SceneLoadFailure failure) { Succeeded = succeeded; Error = error; Failure = failure; }
+        /// <summary>Returns the successful scene operation result.</summary>
+        /// <returns>The success result with no failure metadata.</returns>
         internal static SceneLoadResult Success() => new SceneLoadResult(true, "", null);
+        /// <summary>Returns a rejection before a transition can begin.</summary>
+        /// <param name="error">The reason the request was rejected.</param>
+        /// <returns>The rejected operation result.</returns>
         internal static SceneLoadResult Rejected(string error) => new SceneLoadResult(false, error, null);
+        /// <summary>Returns a failed transition with structured recovery details.</summary>
+        /// <param name="failure">The recorded failure and recovery context.</param>
+        /// <returns>The failed operation result.</returns>
         internal static SceneLoadResult Failed(SceneLoadFailure failure) => new SceneLoadResult(false, failure.Message, failure);
     }
 }

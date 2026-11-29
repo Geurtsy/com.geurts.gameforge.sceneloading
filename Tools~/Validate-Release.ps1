@@ -4,6 +4,16 @@ Set-StrictMode -Version Latest
 $RepositoryRoot = [IO.Path]::GetFullPath($RepositoryRoot)
 function Read-Json([string]$Relative) { return [IO.File]::ReadAllText((Join-Path $RepositoryRoot $Relative)) | ConvertFrom-Json }
 function Require([bool]$Condition, [string]$Message) { if (-not $Condition) { throw $Message } }
+function Normalized-Hash([string]$Relative) {
+    $text = [IO.File]::ReadAllText((Join-Path $RepositoryRoot $Relative)).Replace("`r`n", "`n").Replace("`r", "`n")
+    $digest = [Security.Cryptography.SHA256]::Create()
+    try { return [BitConverter]::ToString($digest.ComputeHash([Text.Encoding]::UTF8.GetBytes($text))).Replace('-','').ToLowerInvariant() }
+    finally { $digest.Dispose() }
+}
+function Get-StableUnityVersion([string]$Value) {
+    Require ($Value -match '^(?<build>\d+\.\d+\.\d+)f(?<release>\d+)$') "Invalid final Unity Editor version: $Value"
+    return [version]("$($Matches.build).$($Matches.release)")
+}
 function Resolve-Owned([string]$Relative) {
     Require (-not [IO.Path]::IsPathRooted($Relative) -and $Relative -notmatch '(^|[\\/])\.\.([\\/]|$)') "Unsafe release path: $Relative"
     $path = [IO.Path]::GetFullPath((Join-Path $RepositoryRoot $Relative))
@@ -127,13 +137,25 @@ $sha = [Security.Cryptography.SHA256]::Create()
 try { $fingerprint = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($entries -join "`n")))).Replace('-','').ToLowerInvariant() } finally { $sha.Dispose() }
 if ($RequireUnityEvidence) {
     $evidence = Read-Json 'Documentation~/AIUsabilityValidation.json'
-    Require ($evidence.packageVersion -eq $package.version -and $evidence.sourceFingerprint -eq $fingerprint -and $evidence.unityVersion -eq '6000.6.3f1') 'Unity evidence does not match the current source/version.'
+    $minimumUnity = Get-StableUnityVersion "$($package.unity).$($package.unityRelease)"
+    $testedUnity = Get-StableUnityVersion $evidence.unityVersion
+    Require ($evidence.packageId -ceq $package.name -and $evidence.packageVersion -ceq $package.version -and $testedUnity -ge $minimumUnity) 'Unity evidence does not match the current release or supported Editor baseline.'
+    Require ($evidence.sourceFingerprint -ceq $fingerprint) 'Unity evidence does not match the current C# source fingerprint.'
+    Require ($evidence.publicationReady -eq $true) 'The candidate is not ready for publication.'
     foreach ($recipe in @($documents.integrationRecipes)) {
         if ($null -eq $recipe) { continue }
         $record = @($evidence.integrationRecipes | Where-Object { $_.source -eq $recipe.source })
         Require ($record.Count -eq 1 -and $record[0].compiled -and $record[0].failed -eq 0 -and $record[0].skipped -eq 0) "Integration recipe was not compiled and exercised successfully: $($recipe.source)"
         foreach ($testName in $recipe.tests) { Require ($testName -in @($record[0].passedTests)) "Integration recipe test was not executed: $testName" }
     }
-    Require ($evidence.failed -eq 0 -and $evidence.passed -gt 0 -and $evidence.examplesCompiled) 'Unity validation/examples did not pass.'
+    Require ($evidence.failed -eq 0 -and $evidence.skipped -eq 0 -and $evidence.passed -gt 0 -and $evidence.examplesCompiled) 'Unity validation/examples did not pass.'
+    Require (@($evidence.passedTests | Select-Object -Unique).Count -eq $evidence.passed) 'Native validation is missing distinct test results.'
+    $compilerPath = $evidence.compilerReport.path
+    $compiler = [IO.File]::ReadAllText((Resolve-Owned $compilerPath)) | ConvertFrom-Json
+    Require ($evidence.compilerReport.normalizedSha256 -ceq (Normalized-Hash $compilerPath)) 'Compiler report differs from its recorded content.'
+    Require ($compiler.unityVersion -ceq $evidence.unityVersion -and $compiler.sourceFingerprint -ceq $fingerprint) 'Compiler report does not match the current Editor and source.'
+    Require ($compiler.diagnosticPolicy -ceq 'default-diagnostics-warnings-as-errors') 'Compiler report lacks the required diagnostic policy.'
+    Require ($compiler.diagnostics -eq 0 -and @($compiler.assemblies).Count -gt 0) 'Resolved Unity compiler replay did not pass with zero diagnostics.'
+    Require (@($compiler.assemblies | Where-Object { $_.diagnostics -ne 0 }).Count -eq 0) 'A resolved Unity assembly has compiler diagnostics.'
 }
 [pscustomobject]@{ Package=$package.name; Version=$package.version; SourceFingerprint=$fingerprint; CurrentGuides=$current.Count; Operations=@($capability.operations).Count; UnityEvidenceRequired=[bool]$RequireUnityEvidence } | ConvertTo-Json -Compress

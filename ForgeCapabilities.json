@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.6",
+  "packageVersion": "0.7.7",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -77,8 +77,8 @@
     }
   ],
   "validation": {
-    "unityVersion": "6000.6.3f1",
-    "scope": "0.7.5 source-matched acceptance: three owner assemblies and declared examples compiled with unfiltered level-4 warnings-as-errors and no suppressions; all 141 owner/native replacement recipe cases passed. Exact source fingerprints, pins and limits are in the current validation record.",
+    "unityVersion": "6000.6.10f1",
+    "scope": "Strict Editor and Windows x64 Mono compilation, nonvisual scene readiness checks, the native replacement recipe, and a loaded-scene scan benchmark. See current validation for exact scope.",
     "unverified": [
       "Interactive desktop and physical input acceptance.",
       "Declared runtime features have not been exercised by merely capturing a report."

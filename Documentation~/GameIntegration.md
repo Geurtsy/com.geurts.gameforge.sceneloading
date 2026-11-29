@@ -57,12 +57,12 @@ Use the [reproducible test setup](#reproduce-the-recipe-test) for the exact sour
 
 Complete the [account-free Steamworks.NET prerequisite](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/main/GeurtsTechniques/GeurtsSteamIntegrationTechnique.md#package-prerequisite-and-installation) as part of fixture project setup; native Steam remains off.
 
-Use a new disposable Unity 6000.6.3f1 project at a short root, for example `Z:/CodexData/Work/gft` on CYBORGCORE. Keep the live game closed to these commands. Install God and this package from their exact current catalogue Git pins, import licensed Odin Inspector and Quantum Console separately, and use Unity Test Framework 1.8.0. Include `com.geurts.gameforge.sceneloading` in the disposable manifest's `testables` array so its `Geurts.GameForge.SceneLoading.Editor.Tests` assembly participates. No optional peer brick is required for this recipe.
+Use a new disposable Unity 6000.6.10f1 project at a short root, for example `F:/Projects/SceneRecipe`. Keep the live game closed to these commands. Install God and this package from their exact current catalogue Git pins, import licensed Odin Inspector and Quantum Console separately, and use Unity Test Framework 1.8.0. Include `com.geurts.gameforge.sceneloading` in the disposable manifest's `testables` array so its `Geurts.GameForge.SceneLoading.Editor.Tests` assembly participates. No optional peer brick is required for this recipe.
 
 Close that disposable Editor, then run the published import helper from this package's `Tools~/Examples/` directory:
 
 ```powershell
-& ./Prepare-RecipeFixture.ps1 -ProjectRoot 'Z:/CodexData/Work/gft' -ConfirmDisposableProject
+& ./Prepare-RecipeFixture.ps1 -ProjectRoot 'F:/Projects/SceneRecipe' -ConfirmDisposableProject
 ```
 
 The helper imports the exact example/test sources beneath `Assets/_Project/Scripts/Testing/EditMode/SceneLoadingRecipe/`, adds `Recipe.asmref` targeting `Geurts.GameForge.SceneLoading.Editor.Tests`, and creates the exact `integration_recipes_fixture.txt` marker. It creates missing parents only, refuses differing existing files and linked/overlong paths, and installs no packages. Use a fresh fixture if import conflicts; never overwrite game code. Marker text is `Geurts disposable integration recipes v1` followed by a newline.
@@ -72,7 +72,7 @@ Run `Geurts.GameForge.Examples.Tests.SceneRecipeFixtureSetup.Prepare` once throu
 Then invoke the installed Editor with these arguments (substitute its actual `Unity.exe` path):
 
 ```text
--batchmode -nographics -disable-audio -projectPath Z:/CodexData/Work/gft -runTests -testPlatform EditMode -testFilter Geurts.GameForge.Examples.Tests.SceneIntegrationRecipeTests.DestinationReplacementRetainsBootstrap -testResults Z:/CodexData/Work/gft/recipe-results.xml -logFile Z:/CodexData/Work/gft/recipe.log
+-batchmode -nographics -disable-audio -projectPath F:/Projects/SceneRecipe -runTests -testPlatform EditMode -testFilter Geurts.GameForge.Examples.Tests.SceneIntegrationRecipeTests.DestinationReplacementRetainsBootstrap -testResults F:/Projects/SceneRecipe/recipe-results.xml -logFile F:/Projects/SceneRecipe/recipe.log
 ```
 
 Do not add `-quit` to the asynchronous test run. Require completed process exit code 0, an actual passed/non-skipped named case in the XML, and no first-party compiler errors or obsolete warnings. These are workflow checks, not rendered UI, physical-device or native-service acceptance. The imported sources remain test-only; never copy them into shipped game assemblies.
@@ -87,7 +87,7 @@ For an old-pin red baseline, copy that exact public-only test source into a disp
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.6",
+  "packageVersion": "0.7.7",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0"

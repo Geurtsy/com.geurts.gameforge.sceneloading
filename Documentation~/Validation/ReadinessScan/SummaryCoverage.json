@@ -1,0 +1,27 @@
+{
+  "Scope": "All 15 Scene Loading Runtime C# files, under Windows Editor symbols. Checks class, method and constructor summaries, C# parsing and XML well-formedness.",
+  "Packages": [
+    {
+      "Owner": "com.geurts.gameforge.sceneloading",
+      "Version": "0.7.7",
+      "Commit": "948f6aba6a8baea468f7e34dc81ffd6aceed3363",
+      "Files": 15,
+      "Declarations": {
+        "class": {
+          "Count": 32,
+          "MissingSummary": 0
+        },
+        "method": {
+          "Count": 178,
+          "MissingSummary": 0
+        },
+        "constructor": {
+          "Count": 13,
+          "MissingSummary": 0
+        }
+      }
+    }
+  ],
+  "ParseErrors": [],
+  "Findings": []
+}

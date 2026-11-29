@@ -6,19 +6,17 @@ This release requires **God 0.38.3**. Optional peer integrations retain their ex
 
 **Package:** com.geurts.gameforge.sceneloading
 
-**Version:** 0.7.6
+**Version:** 0.7.7
 
-Unpublished source candidate. Current source-matched validation passed: three owner assemblies compiled unfiltered at level 4 with no suppressions, and 141 owner/native recipe cases passed; see [the release evidence record](Documentation~/AIUsabilityValidation.json); [0.7.4 evidence](Documentation~/History/AIUsabilityValidation-0.7.4.json) retains its original source and scope. Keep consumers on the published catalogue pin until validation and publication complete.
+**Unity minimum:** 6000.6.3f1. This release was verified on Unity 6000.6.10f1.
 
-This compilation correction selects Enumerable explicitly at existing LINQ sites and explicitly initializes four serialized optional references to their existing null defaults. It avoids unrelated Immutable overload binding without changing scene lifetime, references, API compatibility profile or warning policy. Require fresh unfiltered level-4/warnings-as-errors compilation and affected owner/native recipe tests.
-
-**Target:** Unity 6000.6.3f1
+Scene readiness reuses traversal buffers to discover required pool declarations in a loaded scene. Verify the actual scope and measured allocation savings in the [current release evidence](Documentation~/AIUsabilityValidation.json). The [previous 0.7.6 evidence](Documentation~/History/AIUsabilityValidation-0.7.6.json) retains its original source and fixture.
 
 This reusable brick retains the bootstrap scene while replacing or adding gameplay scenes. It coordinates destination groups, local transitions and loading screens, scene readiness, gameplay input ownership, timeout/draining/recovery, and framework-independent shared-scene orchestration.
 
 God owns discovery, lifecycle, settings and optional cooperation contracts. This package requires **God 0.38.3 or later** for cached authoring findings and nested collapsible sections alongside ordinary bootstrap-owned hosts, shared Editor sizing, scene cooperation and input ownership. Odin Inspector and Quantum Console must be installed separately through their licensed distributions. Input System 1.20.0 is declared in the package manifest. Diagnostics is optional: logging uses God's optional capture facade without Unity mirroring or fallback.
 
-The runtime host remains in the ordinary loaded bootstrap scene. Start from the configured retained bootstrap with an enabled Forge Bootstrap; the active content scene never becomes the owner of application-wide work. Stop still drains already-started native operations before releasing its root. Existing scene/catalogue identities are preserved. Earlier isolated native Editor and Windows Mono/IL2CPP checks are historical; see [their scoped validation report](Documentation~/BootstrapOwnershipValidation.md). They do not validate this candidate.
+The runtime host remains in the ordinary loaded bootstrap scene. Start from the configured retained bootstrap with an enabled Forge Bootstrap; the active content scene never becomes the owner of application-wide work. Stop still drains already-started native operations before releasing its root. Existing scene/catalogue identities are preserved. Earlier isolated native Editor and Windows Mono/IL2CPP checks are historical; see [their scoped validation report](Documentation~/BootstrapOwnershipValidation.md). They retain their tested release scope.
 
 ## Standalone source repository
 
@@ -72,11 +70,11 @@ See [CHANGELOG](CHANGELOG.md) for release history.
 
 ## Optional pool preparation and unload
 
-Required active IForgePoolScenePreparation declarations are awaited before readiness completes, including a visible failure when the pooling provider is unavailable. UnitySceneBackend closes pool admission before native unload; a settled failed unload can reopen a fresh scope. The cooperation uses God contracts only and adds no Object Pooling assembly or package dependency. See Documentation~/ObjectPoolingCooperation.md. All package installations use immutable Git sources.
+Required active IForgePoolScenePreparation declarations are awaited before readiness completes, including a visible failure when the pooling provider is unavailable. UnitySceneBackend closes pool admission before native unload; a settled failed unload can reopen a fresh scope. The cooperation uses God contracts only and adds no Object Pooling assembly or package dependency. See [pool readiness Help](Documentation~/ObjectPoolingCooperation.md#help-with-blocking-pool-preparation). All package installations use immutable Git sources.
 
 ## Help: lifecycle failure inspection
 
-God 0.35.0 supplies optional capture without a Unity logging fallback. Inspect SceneReadinessBehaviour.CancellationFailure and SceneLoadingPresentation.CleanupFailure when callbacks or presentation cleanup fail. For example, correct a throwing readiness cancellation callback, re-enable its owner and retry through the normal recovery controls. Remaining cleanup still runs; recovery shows a presentation cleanup failure inline. No automatic retry or scene mutation is introduced.
+God supplies optional capture without a Unity logging fallback. Inspect SceneReadinessBehaviour.CancellationFailure and SceneLoadingPresentation.CleanupFailure when callbacks or presentation cleanup fail. For example, correct a throwing readiness cancellation callback, re-enable its owner and retry through the normal recovery controls. Remaining cleanup still runs; recovery shows a presentation cleanup failure inline. No automatic retry or scene mutation is introduced.
 
 See [integrated setup and current validation](Documentation~/IntegratedSetup.md) for the compatible cohort and manual update route.
 
@@ -84,7 +82,7 @@ See [integrated setup and current validation](Documentation~/IntegratedSetup.md)
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.6",
+  "packageVersion": "0.7.7",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0"

@@ -38,9 +38,11 @@ namespace Geurts.GameForge.SceneLoading
         /// <summary>Retains the named bootstrap scene through all unload requests.</summary>
         public UnitySceneBackend(string bootstrap) { _bootstrap = bootstrap; _generation = _sessionGeneration; }
 
+        /// <summary>Resets native operation tracking when a new Unity runtime session starts.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetSession() { _sessionGeneration++; _pending = Task.CompletedTask; }
 
+        /// <summary>Rejects backend operations belonging to an earlier Unity runtime session.</summary>
         private void EnsureCurrentSession()
         {
             if (_generation != _sessionGeneration) throw new OperationCanceledException("This scene backend belongs to an earlier Play session.");
@@ -116,6 +118,11 @@ namespace Geurts.GameForge.SceneLoading
             return _pending;
         }
 
+        /// <summary>Starts and drains an additive load, publishing progress and checking session ownership.</summary>
+        /// <param name="path">The resolved authored scene path to load.</param>
+        /// <param name="progress">The caller's optional progress observer.</param>
+        /// <param name="token">The operation token checked before and after accepted native work.</param>
+        /// <returns>The task that completes after Unity settles the load.</returns>
         private async Task LoadCore(string path, Action<float> progress, CancellationToken token)
         {
             string actual = RuntimePath(path);
@@ -156,6 +163,10 @@ namespace Geurts.GameForge.SceneLoading
             return _pending;
         }
 
+        /// <summary>Starts and drains native removal with scoped pool admission and failure recovery.</summary>
+        /// <param name="path">The loaded authored scene path to remove.</param>
+        /// <param name="token">The operation token checked around accepted native work.</param>
+        /// <returns>The task that completes after Unity settles removal and the pool scope is handled.</returns>
         private async Task UnloadCore(string path, CancellationToken token)
         {
             var scene = SceneManager.GetSceneByPath(RuntimePath(path));
