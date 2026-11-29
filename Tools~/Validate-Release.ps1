@@ -4,12 +4,6 @@ Set-StrictMode -Version Latest
 $RepositoryRoot = [IO.Path]::GetFullPath($RepositoryRoot)
 function Read-Json([string]$Relative) { return [IO.File]::ReadAllText((Join-Path $RepositoryRoot $Relative)) | ConvertFrom-Json }
 function Require([bool]$Condition, [string]$Message) { if (-not $Condition) { throw $Message } }
-function Normalized-Hash([string]$Relative) {
-    $text = [IO.File]::ReadAllText((Join-Path $RepositoryRoot $Relative)).Replace("`r`n", "`n").Replace("`r", "`n")
-    $digest = [Security.Cryptography.SHA256]::Create()
-    try { return [BitConverter]::ToString($digest.ComputeHash([Text.Encoding]::UTF8.GetBytes($text))).Replace('-','').ToLowerInvariant() }
-    finally { $digest.Dispose() }
-}
 function Get-StableUnityVersion([string]$Value) {
     Require ($Value -match '^(?<build>\d+\.\d+\.\d+)f(?<release>\d+)$') "Invalid final Unity Editor version: $Value"
     return [version]("$($Matches.build).$($Matches.release)")
@@ -124,24 +118,22 @@ foreach ($recipe in @($documents.integrationRecipes)) {
     $testSource = [IO.File]::ReadAllText((Resolve-Owned $recipe.testSource))
     foreach ($testName in $recipe.tests) { Require ($testSource.Contains(($testName -split '\.')[-1])) "Unknown declared integration test: $testName" }
 }
-# Hash exactly the C# implementation, tests and supported examples; evidence/docs-only commits do not invalidate a tested source snapshot.
-$sourceFiles = @(Get-ChildItem -LiteralPath $RepositoryRoot -Recurse -File -Filter '*.cs' | Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' } | Sort-Object { $_.FullName.Substring($RepositoryRoot.Length).Replace('\','/') })
-$entries = foreach ($file in $sourceFiles) {
-    $relative = $file.FullName.Substring($RepositoryRoot.Length + 1).Replace('\','/')
-    $content = [IO.File]::ReadAllText($file.FullName).Replace("`r`n", "`n").Replace("`r", "`n")
-    $contentSha = [Security.Cryptography.SHA256]::Create()
-    try { $hash = [BitConverter]::ToString($contentSha.ComputeHash([Text.Encoding]::UTF8.GetBytes($content))).Replace('-','').ToLowerInvariant() } finally { $contentSha.Dispose() }
-    "$relative`:$hash"
-}
-$sha = [Security.Cryptography.SHA256]::Create()
-try { $fingerprint = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($entries -join "`n")))).Replace('-','').ToLowerInvariant() } finally { $sha.Dispose() }
+# Bind semantic checks to the tested source commit and the Unity Package Manager resolution.
 if ($RequireUnityEvidence) {
     $evidence = Read-Json 'Documentation~/AIUsabilityValidation.json'
     $minimumUnity = Get-StableUnityVersion "$($package.unity).$($package.unityRelease)"
     $testedUnity = Get-StableUnityVersion $evidence.unityVersion
-    Require ($evidence.packageId -ceq $package.name -and $evidence.packageVersion -ceq $package.version -and $testedUnity -ge $minimumUnity) 'Unity evidence does not match the current release or supported Editor baseline.'
-    Require ($evidence.sourceFingerprint -ceq $fingerprint) 'Unity evidence does not match the current C# source fingerprint.'
-    Require ($evidence.publicationReady -eq $true) 'The candidate is not ready for publication.'
+    Require ($evidence.packageId -ceq $package.name -and $evidence.packageVersion -ceq $package.version -and $testedUnity -ge $minimumUnity -and $capability.validation.unityVersion -ceq $evidence.unityVersion) 'Unity evidence does not match the current release or supported Editor baseline.'
+    $commit = $evidence.testedSourceCommit
+    Require ($commit -cmatch '^[0-9a-f]{40}$' -and $evidence.publicationReady -eq $true) 'The release must record a tested Git commit and pass its Unity checks.'
+    $testedPackage = @($evidence.testedPackageSources | Where-Object { $_.packageId -ceq $package.name })
+    Require ($testedPackage.Count -eq 1 -and $testedPackage[0].source -ceq 'git' -and
+        $testedPackage[0].version -ceq $package.version -and $testedPackage[0].commit -ceq $commit -and
+        $testedPackage[0].gitUrl -ceq "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#$commit") 'The exact Scene Loading candidate was not resolved from its owning Git source.'
+    & git -C $RepositoryRoot merge-base --is-ancestor $commit HEAD
+    Require ($LASTEXITCODE -eq 0) 'The tested source commit must be present in the candidate Git history.'
+    & git -C $RepositoryRoot diff --quiet $commit -- package.json Runtime Editor Tests Tools~ Samples~
+    Require ($LASTEXITCODE -eq 0) 'The package source or examples differ from the Unity-tested Git candidate.'
     foreach ($recipe in @($documents.integrationRecipes)) {
         if ($null -eq $recipe) { continue }
         $record = @($evidence.integrationRecipes | Where-Object { $_.source -eq $recipe.source })
@@ -150,12 +142,22 @@ if ($RequireUnityEvidence) {
     }
     Require ($evidence.failed -eq 0 -and $evidence.skipped -eq 0 -and $evidence.passed -gt 0 -and $evidence.examplesCompiled) 'Unity validation/examples did not pass.'
     Require (@($evidence.passedTests | Select-Object -Unique).Count -eq $evidence.passed) 'Native validation is missing distinct test results.'
-    $compilerPath = $evidence.compilerReport.path
-    $compiler = [IO.File]::ReadAllText((Resolve-Owned $compilerPath)) | ConvertFrom-Json
-    Require ($evidence.compilerReport.normalizedSha256 -ceq (Normalized-Hash $compilerPath)) 'Compiler report differs from its recorded content.'
-    Require ($compiler.unityVersion -ceq $evidence.unityVersion -and $compiler.sourceFingerprint -ceq $fingerprint) 'Compiler report does not match the current Editor and source.'
-    Require ($compiler.diagnosticPolicy -ceq 'default-diagnostics-warnings-as-errors') 'Compiler report lacks the required diagnostic policy.'
-    Require ($compiler.diagnostics -eq 0 -and @($compiler.assemblies).Count -gt 0) 'Resolved Unity compiler replay did not pass with zero diagnostics.'
-    Require (@($compiler.assemblies | Where-Object { $_.diagnostics -ne 0 }).Count -eq 0) 'A resolved Unity assembly has compiler diagnostics.'
+    $compiler = $evidence.compilerQualification
+    Require ($compiler.diagnosticPolicyVersion -ceq 'native-default-diagnostics-v1' -and
+        $compiler.unityVersion -ceq $evidence.unityVersion -and $compiler.testedSourceCommit -ceq $commit -and
+        $compiler.diagnostics -eq 0 -and $compiler.inputsUnchanged) 'Default compiler diagnostics are missing or do not match the tested source.'
+    Require (@($compiler.assemblies | Where-Object { $_.diagnostics -ne 0 -or $_.sourceCount -lt 1 }).Count -eq 0) 'A resolved Unity assembly has invalid compiler results.'
+    foreach ($assembly in @('Geurts.GameForge.SceneLoading', 'Geurts.GameForge.SceneLoading.Editor', 'Geurts.GameForge.SceneLoading.Editor.Tests')) {
+        Require (@($compiler.assemblies | Where-Object { $_.assembly -ceq $assembly }).Count -eq 1) "Missing compiler assembly result: $assembly"
+    }
+    $player = $evidence.windowsPlayer
+    Require ($player.unityVersion -ceq $evidence.unityVersion -and $player.testedSourceCommit -ceq $commit -and
+        $player.platform -ceq 'Windows x64 Mono' -and $player.succeeded -and $player.errors -eq 0 -and
+        $player.warnings -eq 0 -and $player.exitCode -eq 0 -and $player.passedChecks -gt 0) 'Windows runtime probe evidence is missing or does not match the tested commit.'
+    $playerCompiler = $player.compiler
+    Require ($playerCompiler.diagnosticPolicyVersion -ceq 'native-default-diagnostics-v1' -and
+        $playerCompiler.unityVersion -ceq $evidence.unityVersion -and $playerCompiler.testedSourceCommit -ceq $commit -and
+        $playerCompiler.diagnostics -eq 0 -and $playerCompiler.inputsUnchanged) 'Windows compiler replay is missing or does not match the tested commit.'
+    Require (@($playerCompiler.assemblies | Where-Object { $_.assembly -ceq 'Geurts.GameForge.SceneLoading' -and $_.diagnostics -eq 0 }).Count -eq 1) 'Windows runtime assembly evidence is missing.'
 }
-[pscustomobject]@{ Package=$package.name; Version=$package.version; SourceFingerprint=$fingerprint; CurrentGuides=$current.Count; Operations=@($capability.operations).Count; UnityEvidenceRequired=[bool]$RequireUnityEvidence } | ConvertTo-Json -Compress
+[pscustomobject]@{ Package=$package.name; Version=$package.version; CurrentGuides=$current.Count; Operations=@($capability.operations).Count; UnityEvidenceRequired=[bool]$RequireUnityEvidence } | ConvertTo-Json -Compress

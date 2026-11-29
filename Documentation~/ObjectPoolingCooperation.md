@@ -1,4 +1,4 @@
-# Optional Object Pooling cooperation — Scene Loading 0.7.7
+# Optional Object Pooling cooperation — Scene Loading 0.7.8
 Requires God 0.38.3 and uses its neutral pool cooperation contract. Object Pooling remains optional. Existing destinations, logical scene-path mapping, readiness hooks, bootstrap preservation and input ownership remain intact.
 
 ## Help with blocking pool preparation
@@ -21,7 +21,7 @@ Git-installed Scene Loading 0.2.1 at 51f69d26f3b3682546a5dd22f28e95e0e6d568c1 wa
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.7",
+  "packageVersion": "0.7.8",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0"

@@ -1,0 +1,123 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.sceneloading",
+  "packageVersion": "0.7.7",
+  "publicationReady": true,
+  "sourceFingerprint": "ce69f3cb16e1ac52bc57d09d13019df8133dc8ba4724aff46b5c667b21ade4c2",
+  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# hashes",
+  "sourceKind": "Embedded disposable packages verified against immutable Git candidate and dependency pins",
+  "testedCandidateCommit": "948f6aba6a8baea468f7e34dc81ffd6aceed3363",
+  "documentationAuthorityCommit": "a0a4816c8ffbabdbbe77628c779e898843b32062",
+  "unityVersion": "6000.6.10f1",
+  "recordedUtc": "2026-11-29T10:40:53.506153+00:00",
+  "fixtureSetup": {
+    "source": "Tools~/Examples/RecipeFixtureSetup.cs",
+    "sourceSha256": "2a9eeb41ca434750460aebe4184825b050cb0ae2989af1de5ec0a683fa1e9cff",
+    "logSha256": "e2b0dde0828b554567358866134008255becf706da5b9d16ffa49b7ef3031291",
+    "preparedSavedScenes": 4
+  },
+  "scope": "Windows Editor focused nonvisual tests and resolved compilation, plus a strict Windows x64 Mono player build and actual loaded-scene readiness, cancellation, retry and bootstrap retention check.",
+  "testedPackagePins": {
+    "com.geurts.gameforge.sceneloading": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#948f6aba6a8baea468f7e34dc81ffd6aceed3363",
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#4af362a990f66b431184805f4e3715afa6b32ea6",
+    "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
+  },
+  "resolvedDependencies": {
+    "com.unity.ugui": "2.6.3-geurts.1",
+    "com.unity.inputsystem": "1.20.3-geurts.1",
+    "com.unity.test-framework": "1.8.1-geurts.1",
+    "com.rlabrecque.steamworks.net": "2025.165.1-geurts.1"
+  },
+  "licensedDependencies": {
+    "Odin Inspector": "4.1.0.0",
+    "Quantum Console": "2.6.7",
+    "Steam activation": false
+  },
+  "fixtureImporterReserialization": {
+    "scope": "Unity upgraded the listed local Odin importer metadata files. The licensed assemblies and asset GUIDs were unchanged.",
+    "files": {
+      "Assets/Plugins/Sirenix/Assemblies/NoEditor/Sirenix.Serialization.dll.meta": {
+        "originalSha256": "8eb7f3622344cec3b6de0e1ccdee109d957a6b66994bcb4df424b5d2a1a27555",
+        "fixtureSha256": "b6d6880de7ae7f2dd9686581404fb89609e4a04734d0146d769a97597a2a1385"
+      },
+      "Assets/Plugins/Sirenix/Assemblies/NoEditor/Sirenix.Utilities.dll.meta": {
+        "originalSha256": "f86d405c6562f4c666bcc69c5cd2e4d26272737eb802ff25b4db8b50a780c901",
+        "fixtureSha256": "4b44d987cedeb2a08f832ea266bae666f537b84bce904b2b3b1b1c2c0b17d650"
+      },
+      "Assets/Plugins/Sirenix/Assemblies/NoEmitAndNoEditor/Sirenix.Serialization.dll.meta": {
+        "originalSha256": "e655837404facc00f4f1db86256f7de79f32bfe53323e57488404b4f780d0a68",
+        "fixtureSha256": "193acd5a56306d790d4bab418d95decdc0e28a50dc07503a3ff863c4f18dc7c6"
+      },
+      "Assets/Plugins/Sirenix/Assemblies/NoEmitAndNoEditor/Sirenix.Utilities.dll.meta": {
+        "originalSha256": "0bce004c52799ab02a90d53d7c3dcb218572da37e67b020ff777e103ed0c2d37",
+        "fixtureSha256": "f4804a254eccbfa27e902d0c50cd28b926e4af44d584bc8ba29817d3d39a3d9f"
+      }
+    }
+  },
+  "compatibilityScope": "Private repaired Unity, Steamworks.NET and licensed QC inputs stay local. No stock-source, end-to-end multiplayer, native Steam or physical device acceptance is claimed.",
+  "passed": 10,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.Examples.Tests.SceneIntegrationRecipeTests.DestinationReplacementRetainsBootstrap",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.FailedReadinessCleansPartialLoadsThenRetryAndSafeDestinationWork",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.LongSetupShowsDelayedScreenWithIndeterminateReadiness",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.OrdinarySceneReadinessDoesNotNeedRegistrationsAndReportsMeasuredProgressOnly",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ReadinessRegisteredDuringSceneLoadHoldsRevealAndActiveScene",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.SharedReadinessBarrierFollowsLocalHooksAndPrecedesActiveSceneAndReveal",
+    "Geurts.GameForge.SceneLoading.Validation.ReadinessScanCost.EligibilityOrderAndCancellation",
+    "Geurts.GameForge.SceneLoading.Validation.ReadinessScanCost.ScanRoots(128)",
+    "Geurts.GameForge.SceneLoading.Validation.ReadinessScanCost.ScanRoots(16)",
+    "Geurts.GameForge.SceneLoading.Validation.ReadinessScanCost.ScanRoots(512)"
+  ],
+  "examplesCompiled": true,
+  "exampleSources": [
+    "Tools~/Examples/AutomationExample.cs",
+    "Tools~/Examples/GameIntegrationRecipe.cs"
+  ],
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "compiled": true,
+      "compiledSourceSha256": "6952d4ecba688fdf6d9ea3b965d0cefd4a4fc24a411466cd487a456b2f41f89f",
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.SceneIntegrationRecipeTests.DestinationReplacementRetainsBootstrap"
+      ],
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "nativeEditor": {
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0,
+    "resultSha256": "cd730576e30da14f2f21182a332f212f0625254d03d504407511a79cbe5892a1",
+    "logSha256": "8923a94d607ee9290f69fda77062b0ae7f76e9f2644d330193be778e10d9e2f3",
+    "startUtc": "2026-11-29 10:35:57Z",
+    "endUtc": "2026-11-29 10:35:59Z"
+  },
+  "supersededAttempt": {
+    "passed": 1,
+    "failed": 3,
+    "skipped": 0,
+    "resultSha256": "4a0106be97ba8687cfa87241268b6cb95a703b2ad5c454631d2151472898058b",
+    "logSha256": "175154b9146f5fc930ee2185190155d63afa3624a0effda73cc94e57620e6de4",
+    "startUtc": "2026-11-29 10:33:34Z",
+    "endUtc": "2026-11-29 10:33:34Z",
+    "finding": "The first probe incorrectly assumed ProfilerRecorder marker sample values were allocation sizes. The corrected probe confirms a deliberate managed allocation produces a GC.Alloc event and reports event counts only."
+  },
+  "compilerReport": {
+    "path": "Documentation~/Validation/ReadinessScan/CompilerReplay.json",
+    "normalizedSha256": "5961eb00419819265587b1cbba44f84582004e5d006f54758a98c4d1417ae939"
+  },
+  "windowsPlayer": "Documentation~/Validation/ReadinessScan/WindowsPlayer.json",
+  "summaryCoverage": "Documentation~/Validation/ReadinessScan/SummaryCoverage.json",
+  "readinessScanBenchmark": "Documentation~/Validation/ReadinessScan/ReadinessScan.json",
+  "historicalEvidence": "Documentation~/History/AIUsabilityValidation-0.7.6.json",
+  "scopeLimits": [
+    "Windows x64 Mono only for the new player execution.",
+    "No new IL2CPP, physical-device, native Steam or live consumer acceptance.",
+    "The earlier Windows matrix retains its original release, inputs and scope."
+  ]
+}
