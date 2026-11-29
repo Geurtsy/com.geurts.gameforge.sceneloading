@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.9
+
+- Reuse per-check scene asset resolution and index enabled Build Profile paths while preserving scoped findings.
+- Complete the missing XML summaries in Scene Loading Editor and test sources.
+
 ## 0.7.8
 
 - Resolve the candidate from exact Git source and record Unity 6000.6.10f1 Editor, Windows x64 Mono and default-diagnostic compiler evidence.

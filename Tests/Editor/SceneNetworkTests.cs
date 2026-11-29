@@ -346,10 +346,13 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_network.CommittedRevision, Is.EqualTo(1));
         }
 
+        /// <summary>Builds an owned request with the selected operation and destination.</summary>
         private static ForgeSceneRequest Request(FORGE_SCENE_OPERATION operation, string path) =>
             new ForgeSceneRequest(operation, FORGE_SCENE_INTENT.SHARED, new[] { path }, path);
+        /// <summary>Creates a test authorization ticket at the specified revision.</summary>
         private static ForgeSceneTicket Ticket(long revision, FORGE_SCENE_OPERATION operation, string path) =>
             new ForgeSceneTicket("change-" + revision, "session", revision, Request(operation, path));
+        /// <summary>Yields while waiting for an asynchronous fixture condition to become true.</summary>
         private static async Task Until(Func<bool> condition)
         {
             DateTime deadline = DateTime.UtcNow.AddSeconds(2);
@@ -357,32 +360,47 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(condition(), Is.True, "Expected asynchronous boundary was not reached.");
         }
 
+        /// <summary>Simulates a set of loaded scenes and active selection for network workflow tests.</summary>
         private sealed class FakeBackend : ISceneBackend
         {
             internal readonly List<string> Scenes = new List<string> { Boot };
             internal int Loads;
             public IReadOnlyList<string> LoadedScenePaths => Scenes;
             public string ActiveScenePath { get; private set; } = Boot;
+            /// <summary>Marks fixture paths available to the coordinated loader.</summary>
             public bool CanLoadScene(string path, out string reason) { reason = null; return true; }
+            /// <summary>Checks whether the network fixture has loaded the requested scene.</summary>
             public bool IsLoaded(string path) => Scenes.Contains(path);
+            /// <summary>Adds the authorized path to the fixture's loaded scene state.</summary>
             public Task LoadAsync(string path, Action<float> progress, CancellationToken token)
             { Loads++; Scenes.Add(path); progress?.Invoke(1); return Task.CompletedTask; }
+            /// <summary>Removes the requested path from the fixture's loaded scenes.</summary>
             public Task UnloadAsync(string path, CancellationToken token) { Scenes.Remove(path); return Task.CompletedTask; }
+            /// <summary>Records the scene made active by the coordinated transition.</summary>
             public void SetActiveScene(string path) { ActiveScenePath = path; }
         }
 
+        /// <summary>Counts cover and reveal calls without running presentation effects.</summary>
         private sealed class FakePresentation : IScenePresentation
         {
             internal int Covers, Reveals;
+            /// <summary>Records each coordinated cover operation.</summary>
             public Task CoverAsync(ScenePresentationSettings settings, CancellationToken token) { Covers++; return Task.CompletedTask; }
+            /// <summary>Records each coordinated reveal operation.</summary>
             public Task RevealAsync(ScenePresentationSettings settings, CancellationToken token) { Reveals++; return Task.CompletedTask; }
+            /// <summary>Accepts a loading screen request as a no-effect fixture operation.</summary>
             public void ShowLoading(ScenePresentationSettings settings) { }
+            /// <summary>Accepts progress as a no-effect fixture operation.</summary>
             public void UpdateProgress(SceneLoadProgress progress) { }
+            /// <summary>Accepts a hide request without changing visual state.</summary>
             public void HideLoading() { }
+            /// <summary>Accepts an error notification without creating a view.</summary>
             public void ShowError(SceneLoadFailure failure) { }
+            /// <summary>Resets the no-effect presentation fixture state.</summary>
             public void Reset() { }
         }
 
+        /// <summary>Supplies controlled scene tickets, snapshots and readiness barriers for the network service.</summary>
         private sealed class FakeAdapter : IForgeSceneNetworkCoordinator
         {
             public bool IsConnected { get; set; } = true;
@@ -406,6 +424,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             internal bool ThrowOnUnsubscribe;
             internal int Requests, ReadySuccess, JoinSuccess;
             internal int SubscriberCount => _authorized?.GetInvocationList().Length ?? 0;
+            /// <summary>Records the request and returns its authorized ticket, with optional repeat delivery.</summary>
             public Task<ForgeSceneTicket> RequestChangeAsync(ForgeSceneRequest request, CancellationToken token)
             {
                 Requests++;
@@ -413,13 +432,18 @@ namespace Geurts.GameForge.SceneLoading.Tests
                 if (BroadcastRequestTwice) { Emit(ticket); Emit(ticket); }
                 return Task.FromResult(ticket);
             }
+            /// <summary>Records successful readiness from the local scene operation.</summary>
             public Task ReportReadyAsync(ForgeSceneTicket ticket, bool success, string reason, CancellationToken token)
             { if (success) ReadySuccess++; return Task.CompletedTask; }
+            /// <summary>Returns the controlled readiness barrier or an already completed task.</summary>
             public Task WaitForPlayersReadyAsync(ForgeSceneTicket ticket, CancellationToken token) => Barrier?.Task ?? Task.CompletedTask;
+            /// <summary>Captures the snapshot request and its cancellation token before returning the selected result.</summary>
             public Task<ForgeSceneSessionSnapshot> GetSessionSnapshotAsync(CancellationToken token)
             { OnSnapshotRequested?.Invoke(); ObserveSnapshotCancellation?.Invoke(token); return SnapshotWait?.Task ?? Task.FromResult(Snapshot); }
+            /// <summary>Records successful snapshot readiness and optionally waits for join admission.</summary>
             public Task ReportSnapshotReadyAsync(ForgeSceneSessionSnapshot snapshot, bool success, string reason, CancellationToken token)
             { if (success) JoinSuccess++; return success && JoinAdmission != null ? JoinAdmission.Task : Task.CompletedTask; }
+            /// <summary>Delivers a scene ticket to the currently subscribed network handler.</summary>
             internal void Emit(ForgeSceneTicket ticket) => _authorized?.Invoke(ticket);
         }
     }

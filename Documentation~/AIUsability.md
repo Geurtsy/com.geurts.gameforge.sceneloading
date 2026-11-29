@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge Scene Loading and Bootstrap
 
-Release 0.7.8 is selected through the authoritative Commandments catalogue. `ForgeCapabilities.json` declares implemented source, not acceptance. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git only after publication.
+Release 0.7.9 is selected through the authoritative Commandments catalogue. `ForgeCapabilities.json` declares implemented source, not acceptance. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git only after publication.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -8,7 +8,7 @@ Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(req
 
 ## Read only for the task
 
-After the current Commandments entry and manifest, select the row matching the task. Follow additional links only when that work needs them. Release evidence and history are optional during game integration.
+After the current Commandments entry and its selected techniques, select the row matching the task. Follow additional links only when that work needs them. Release evidence and history are optional during game integration.
 
 | Task | Minimum package reading |
 |---|---|
@@ -66,7 +66,7 @@ This release's evidence includes the native replacement recipe and readiness ben
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.8",
+  "packageVersion": "0.7.9",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0"

@@ -24,6 +24,7 @@ namespace Geurts.GameForge.SceneLoading.Editor
             foreach (var value in ForgeAutomationUtility.Targets<SceneLoadAction>(targets)) yield return Owned(SceneLoadingAuthoringRules.Action(value, settings));
             foreach (var value in ForgeAutomationUtility.Targets<SceneLoadingPresentationAsset>(targets)) yield return Owned(SceneLoadingAuthoringRules.PresentationAsset(value));
         }
+        /// <summary>Declares the guarded inspection and setup operations supported by Scene Loading.</summary>
         protected override IEnumerable<ForgeOperation> Actions()
         {
             yield return new ForgeOperation("save_settings", "Validate and save an explicit Scene Loading settings draft through the same owner service as the window.",

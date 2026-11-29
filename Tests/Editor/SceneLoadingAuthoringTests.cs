@@ -75,6 +75,13 @@ namespace Geurts.GameForge.SceneLoading.Tests
         public void SharedSettingsFindingsKeepIndependentHiddenErrorsAndPublicValidationConsistent()
         {
             var settings = new SceneLoadingSettings { bootstrapScenePath = "Assets/DefinitelyMissing.unity", operationTimeoutSeconds = -1, safeDestinationId = "missing_recovery" };
+            const string missingScene = "Assets/MissingSharedScene.unity";
+            settings.destinations = new List<SceneDestination>
+            {
+                new SceneDestination { id = "first", mainScenePath = missingScene, scenePaths = new List<string> { missingScene } },
+                new SceneDestination { id = "second", mainScenePath = missingScene, scenePaths = new List<string> { missingScene } }
+            };
+            settings.sceneOverrides = new List<ScenePresentationOverride> { new ScenePresentationOverride { scenePath = missingScene } };
             settings.presentationDefaults.fadeSeconds = float.NaN;
             settings.presentationDefaults.loadingScreenDelaySeconds = -1;
             string before = JsonUtility.ToJson(settings);
@@ -84,6 +91,9 @@ namespace Geurts.GameForge.SceneLoading.Tests
                 foreach (string section in new[] { "Bootstrap", "Recovery", "Presentation/Transition", "Presentation/Loading screen" })
                     Assert.That(cache.Summary(section).Severity, Is.EqualTo(FORGE_AUTHORING_SEVERITY.ERROR), section);
                 Assert.That(SceneLoadingSetup.Validate(settings, false), Is.EqualTo(result.Findings.Where(f => f.Severity == FORGE_AUTHORING_SEVERITY.ERROR).Select(f => f.Message)));
+                Assert.That(result.Findings.Where(finding => finding.RuleId == "destination_scenes").Select(finding => finding.Message),
+                    Is.EqualTo(new[] { "first: Missing scene: " + missingScene, "second: Missing scene: " + missingScene }));
+                Assert.That(result.Findings.Single(finding => finding.RuleId == "presentation_override").Field, Is.EqualTo("sceneOverrides[0].scenePath"));
                 Assert.That(JsonUtility.ToJson(settings), Is.EqualTo(before)); LogAssert.NoUnexpectedReceived();
             }
         }
@@ -189,6 +199,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_window.rootVisualElement.Query<Label>().ToList().Any(label => label.text.Contains("Unsaved edits are retained")), Is.True);
         }
 
+        /// <summary>Creates the test-owned window and builds its native authoring view.</summary>
         private static SceneLoadingWindow NewWindow()
         {
             var window = ScriptableObject.CreateInstance<SceneLoadingWindow>();
@@ -198,6 +209,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             return window;
         }
 
+        /// <summary>Retrieves the temporary settings draft for the supplied window.</summary>
         private static SceneLoadingSettings Settings(SceneLoadingWindow window)
         {
             var view = (SceneLoadingSettingsView)typeof(SceneLoadingWindow).GetField("_view", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(window);
@@ -205,15 +217,18 @@ namespace Geurts.GameForge.SceneLoading.Tests
             return view.settings;
         }
 
+        /// <summary>Checks whether the presentation findings include a duration error.</summary>
         private static bool HasDurationError(SceneLoadingSettings settings) =>
             SceneLoadingSetup.Validate(settings, false).Any(error => error.Contains("transition duration"));
 
+        /// <summary>Restores the original retained session value or its recorded absence.</summary>
         private void Restore(string key, string value)
         {
             if (value == _missing) SessionState.EraseString(key);
             else SessionState.SetString(key, value);
         }
 
+        /// <summary>Captures saved Settings file identities and contents around read-only checks.</summary>
         private static string[] SettingsSnapshot()
         {
             string directory = Path.GetFullPath(Path.Combine(Application.dataPath, "../ProjectSettings"));

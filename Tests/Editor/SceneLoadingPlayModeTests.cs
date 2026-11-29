@@ -291,6 +291,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.Throws<IOException>(() => Invoke("RequireSafePath", Path.Combine(_link, "Uncreated/Scene.unity")));
         }
 
+        /// <summary>Creates and saves a scene inside the disposable Play Mode fixture.</summary>
         private string CreateScene(string name)
         {
             EnsureRoot();
@@ -305,6 +306,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             return path;
         }
 
+        /// <summary>Creates the fixture-owned parent folders used for temporary scene copies.</summary>
         private void EnsureRoot()
         {
             string parent = "Assets";
@@ -323,6 +325,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             }
         }
 
+        /// <summary>Records the path and current ownership evidence for one test file.</summary>
         private object AddFile(string path)
         {
             object file = New("OwnedFile");
@@ -331,6 +334,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             return file;
         }
 
+        /// <summary>Records the fixture folder and serializes the ownership needed by cleanup.</summary>
         private object AddRootFolder()
         {
             object folder = New("OwnedFolder");
@@ -342,10 +346,14 @@ namespace Geurts.GameForge.SceneLoading.Tests
             return folder;
         }
 
+        /// <summary>Creates one private Play plan record for the authoring fixture.</summary>
         private static object New(string name) => Activator.CreateInstance(_handler.GetNestedType(name, BindingFlags.NonPublic), true);
+        /// <summary>Assigns one field on the reflected test plan record.</summary>
         private static void Set(object value, string name, object fieldValue) => value.GetType().GetField(name).SetValue(value, fieldValue);
+        /// <summary>Returns the mutable list field used to prepare fixture ownership evidence.</summary>
         private static IList List(object value, string name) => (IList)value.GetType().GetField(name).GetValue(value);
 
+        /// <summary>Invokes the selected Play plan method and exposes its underlying fixture error.</summary>
         private static object Invoke(string name, params object[] arguments)
         {
             try { return _handler.GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, arguments); }
@@ -353,11 +361,13 @@ namespace Geurts.GameForge.SceneLoading.Tests
             { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error.InnerException).Throw(); throw; }
         }
 
+        /// <summary>Computes a file digest for before-and-after ownership checks.</summary>
         private static string Hash(string path)
         {
             using (var sha = SHA256.Create()) return Convert.ToBase64String(sha.ComputeHash(File.ReadAllBytes(path)));
         }
 
+        /// <summary>Captures the current Editor scene arrangement for preservation comparisons.</summary>
         private static string[] SceneSnapshot()
         {
             return Enumerable.Range(0, SceneManager.sceneCount).Select(index =>
@@ -368,6 +378,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             }).ToArray();
         }
 
+        /// <summary>Creates a Windows symbolic link for testing path-boundary rejection.</summary>
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "CreateSymbolicLinkW")]
         [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool CreateSymbolicLink(string link, string target, int flags);

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.8",
+  "packageVersion": "0.7.9",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -78,7 +78,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Exact Git-resolved Windows Editor readiness and scene replacement tests, the owning recipe, and the Windows x64 Mono runtime probe.",
+    "scope": "Git-resolved Unity Editor authoring and shared scene validation, the supported integration recipe, default-diagnostic compilation and a Windows x64 Mono scene-readiness player.",
     "unverified": [
       "New IL2CPP and hardware or physical-device acceptance were outside this follow-up."
     ]
