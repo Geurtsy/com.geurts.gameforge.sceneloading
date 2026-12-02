@@ -19,11 +19,12 @@ using UnityEngine.SceneManagement;
 [InitializeOnLoad]
 public static class SceneActionSetup
 {
+    /// <summary>Registers the fixture completion callback on Editor load.</summary>
     static SceneActionSetup() { EditorApplication.playModeStateChanged += Changed; }
-    /// <summary>Authors the isolated fixture and opens its authorized native inspector review.</summary>
-    public static void ReviewInspectors() { Prepare(); SceneActionInspectorReview.Run(); }
     /// <summary>Authors the isolated fixture and enters Play through the production bootstrap handler.</summary>
     public static void RunEditor() { Prepare(); SessionState.SetBool("SceneActionValidation.Running", true); SessionState.SetBool("SceneActionValidation.Finished", false); EditorApplication.isPlaying = true; }
+    /// <summary>Exits the isolated Editor after its functional scenario returns to Edit Mode.</summary>
+    /// <param name="state">The Editor Play Mode transition.</param>
     private static void Changed(PlayModeStateChange state)
     {
         if (state == PlayModeStateChange.EnteredEditMode && SessionState.GetBool("SceneActionValidation.Running", false) && SessionState.GetBool("SceneActionValidation.Finished", false))
@@ -41,6 +42,7 @@ public static class SceneActionSetup
         File.WriteAllText(output + ".build.txt", report.summary.result + "; errors=" + report.summary.totalErrors + "; warnings=" + report.summary.totalWarnings);
         EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
     }
+    /// <summary>Authors the confirmed disposable scenes, action assets and shared settings used by the native fixture.</summary>
     private static void Prepare()
     {
         var project = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
@@ -79,6 +81,12 @@ public static class SceneActionSetup
         store.Save(SceneLoadingBrick.PackageId, new SceneLoadingSettings { bootstrapScenePath = SceneActionProbe.Root + "/Bootstrap.unity" }); store.SetEnabled(SceneLoadingBrick.PackageId, true);
         EditorBuildSettings.globalScenes = new[] { new EditorBuildSettingsScene(SceneActionProbe.Root + "/Bootstrap.unity", true), new EditorBuildSettingsScene(SceneActionProbe.Root + "/A.unity", true), new EditorBuildSettingsScene(SceneActionProbe.Root + "/B.unity", true) };
     }
+    /// <summary>Authors and serializes a destination action for the functional scene scenario.</summary>
+    /// <param name="name">The fixture asset name and action identity source.</param>
+    /// <param name="scene">The target fixture scene name.</param>
+    /// <param name="mode">The explicit scene transition operation.</param>
+    /// <param name="presentation">An optional authored transition presentation.</param>
+    /// <returns>The configured action asset.</returns>
     private static SceneLoadAction Action(string name, string scene, SCENE_LOAD_MODE mode, SceneLoadingPresentationAsset presentation)
     {
         var action = Asset<SceneLoadAction>(name); var edit = new SerializedObject(action); var target = edit.FindProperty("_destination");
@@ -89,10 +97,19 @@ public static class SceneActionSetup
         edit.FindProperty("_usePresentation").boolValue = presentation; edit.FindProperty("_presentation").objectReferenceValue = presentation;
         edit.ApplyModifiedPropertiesWithoutUndo(); return action;
     }
+    /// <summary>Loads or creates a typed Unity asset at its designated fixture path.</summary>
+    /// <param name="name">The asset base name inside the fixture root.</param>
+    /// <typeparam name="T">The ScriptableObject type used by the fixture.</typeparam>
+    /// <returns>The existing or newly created asset.</returns>
     private static T Asset<T>(string name) where T : ScriptableObject
     { var path = SceneActionProbe.Root + "/" + name + ".asset"; var asset = AssetDatabase.LoadAssetAtPath<T>(path); if (!asset) { asset = ScriptableObject.CreateInstance<T>(); AssetDatabase.CreateAsset(asset, path); } return asset; }
+    /// <summary>Creates missing Unity folders and refuses alternate names allocated by the Asset Database.</summary>
+    /// <param name="path">The project asset folder required by the fixture.</param>
     private static void Folder(string path)
     { var parent = "Assets"; foreach (var name in path.Split('/')) { if (name == "Assets") continue; var next = parent + "/" + name; if (!AssetDatabase.IsValidFolder(next)) { var guid = AssetDatabase.CreateFolder(parent, name); if (AssetDatabase.GUIDToAssetPath(guid) != next) throw new Exception("Folder conflict: " + next); } parent = next; } }
+    /// <summary>Reads a required launch argument for the isolated fixture.</summary>
+    /// <param name="name">The argument name to locate.</param>
+    /// <returns>The following command-line value.</returns>
     private static string Argument(string name) { var args = Environment.GetCommandLineArgs(); for (int i = 0; i + 1 < args.Length; i++) if (args[i] == name) return args[i + 1]; throw new Exception("Missing " + name); }
 }
 

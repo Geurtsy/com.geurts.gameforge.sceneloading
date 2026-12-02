@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.10
+
+- Retire the historical inspector capture entry point and keep the functional scene action and Windows build fixtures.
+
 ## 0.7.9
 
 - Reuse per-check scene asset resolution and index enabled Build Profile paths while preserving scoped findings.
