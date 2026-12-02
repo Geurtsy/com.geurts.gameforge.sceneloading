@@ -44,6 +44,6 @@ Create a disposable Unity 6000.6.3f1 project with the Git sources above, require
 - Editor: run `-batchmode -projectPath <fixture> -executeMethod SceneActionSetup.RunEditor -actionReport <result.json> -logFile <log>`.
 - Build: run `-batchmode -projectPath <fixture> -executeMethod SceneActionSetup.Build -actionBuild <SceneAction.exe> -logFile <log>`. The method selects Standalone Windows x64, IL2CPP, High stripping and the fixture's exact scene list.
 - Player: run the built executable with `-batchmode -actionReport <result.json> -logFile <log>`.
-- Authorized visual review: run `-batchmode -projectPath <fixture> -executeMethod SceneActionSetup.ReviewInspectors -actionInspectorEvidence <folder> -logFile <log>`. This deliberately opens/focuses the isolated review host, requires explicit interactive-test authorization and closes the owning Editor after capture.
+- The earlier image capture workflow is retired. Use the functional fixture commands above to verify action and scene ownership behavior.
 
 The setup requires the isolated marker, authors assets through Unity's supported serialization APIs and supplies intentionally missing Resources keys with real direct template references. Evidence and licensed fixture dependencies remain outside the published package.
