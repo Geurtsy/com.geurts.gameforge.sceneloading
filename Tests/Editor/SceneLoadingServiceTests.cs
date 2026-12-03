@@ -387,6 +387,30 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(policy.LastNoCheats, Is.True);
         }
 
+        /// <summary>Reads loaded scenes only when current restrictions can affect additive admission.</summary>
+        /// <returns>The completed validation and fixture cleanup task.</returns>
+        [Test]
+        public async Task RestrictionAdmissionUsesCurrentSettingsAndRetainedScenes()
+        {
+            var policy = new Policy { Allow = false };
+            await _service.StopAsync();
+            _service = new SceneLoadingService(_settings, _backend, _presentation, _input, policy: policy);
+
+            Assert.That((await _service.LoadAdditiveAsync(First)).Error, Is.EqualTo("Entry denied."));
+            Assert.That(policy.LastNoCheats, Is.False);
+            Assert.That(_backend.LoadedScenePathReads, Is.Zero);
+
+            _settings.destinations[1].noCheats = true;
+            Assert.That((await _service.LoadAdditiveAsync(First)).Error, Is.EqualTo("Entry denied."));
+            Assert.That(policy.LastNoCheats, Is.True);
+            Assert.That(_backend.LoadedScenePathReads, Is.EqualTo(1));
+
+            Assert.That((await _service.LoadDestinationAsync("next")).Error, Is.EqualTo("Entry denied."));
+            Assert.That(policy.LastNoCheats, Is.False);
+            Assert.That(_backend.LoadedScenePathReads, Is.EqualTo(1));
+            Assert.That(_backend.Actions, Is.Empty);
+        }
+
         /// <summary>Asserts partial Unload Failure Is Reported And Next Attempt Repeats Cleanup Before Loading using isolated fixture state.</summary>
         /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
@@ -552,7 +576,16 @@ namespace Geurts.GameForge.SceneLoading.Tests
             internal Func<string, CancellationToken, Task> BeforeLoad;
             internal Action<string> OnLoaded;
             internal float[] Samples = { 0.3f };
-            public IReadOnlyList<string> LoadedScenePaths => Loaded;
+            internal int LoadedScenePathReads;
+            /// <summary>Records each request for the currently loaded scene inventory.</summary>
+            public IReadOnlyList<string> LoadedScenePaths
+            {
+                get
+                {
+                    LoadedScenePathReads++;
+                    return Loaded;
+                }
+            }
             public string ActiveScenePath { get; set; }
             /// <summary>Seeds the controlled backend with the supplied loaded scene paths.</summary>
             internal Backend(params string[] paths) { Loaded = new List<string>(paths); }

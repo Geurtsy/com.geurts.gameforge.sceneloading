@@ -392,19 +392,40 @@ namespace Geurts.GameForge.SceneLoading
             string structural = SceneLoadingRules.ValidateDestination(destination, request.Mode, _bootstrapScenePath,
                 path => _backend.CanLoadScene(path, out string reason) ? null : reason ?? "Scene cannot be loaded: " + path);
             if (structural != null) return structural;
-            var unique = new HashSet<string>(destination.scenePaths, StringComparer.Ordinal);
-            // Explicit scene requests cannot weaken configured protected destinations. Additive work also
-            // preserves restrictions belonging to gameplay scenes which remain loaded.
-            if (request.Mode != SCENE_LOAD_MODE.UNLOAD && _settings.destinations != null)
+            if (request.Mode != SCENE_LOAD_MODE.UNLOAD)
             {
-                var remaining = new HashSet<string>(unique, StringComparer.Ordinal);
-                if (request.Mode == SCENE_LOAD_MODE.LOAD_ADDITIVE) remaining.UnionWith(GameplayScenePaths);
-                foreach (SceneDestination configured in _settings.destinations)
-                    if (configured != null && configured.noCheats && configured.scenePaths != null && Enumerable.Any(configured.scenePaths, remaining.Contains))
-                        destination.noCheats = true;
+                if (!destination.noCheats) destination.noCheats = RequiresNoCheats(destination, request.Mode);
+                if (_policy != null && !_policy.TryEnter(destination, out string denied)) return denied ?? "The gameplay session rejected destination entry.";
             }
-            if (request.Mode != SCENE_LOAD_MODE.UNLOAD && _policy != null && !_policy.TryEnter(destination, out string denied)) return denied ?? "The gameplay session rejected destination entry.";
             return null;
+        }
+
+        /// <summary>Checks whether configured restrictions cover incoming or retained gameplay scenes.</summary>
+        /// <param name="destination">The validated destination snapshot.</param>
+        /// <param name="mode">The load mode controlling whether current gameplay remains loaded.</param>
+        /// <returns>True when any protected configuration overlaps the resulting scene group.</returns>
+        private bool RequiresNoCheats(SceneDestination destination, SCENE_LOAD_MODE mode)
+        {
+            if (_settings.destinations == null) return false;
+            HashSet<string> remaining = null;
+            foreach (SceneDestination configured in _settings.destinations)
+            {
+                if (configured == null || !configured.noCheats || configured.scenePaths == null || configured.scenePaths.Count == 0)
+                    continue;
+
+                // Only protected configurations need the scene set. Additive loads retain current gameplay.
+                if (remaining == null)
+                {
+                    remaining = new HashSet<string>(destination.scenePaths, StringComparer.Ordinal);
+                    if (mode == SCENE_LOAD_MODE.LOAD_ADDITIVE)
+                    {
+                        foreach (string path in _backend.LoadedScenePaths)
+                            if (path != _bootstrapScenePath) remaining.Add(path);
+                    }
+                }
+                if (remaining.Overlaps(configured.scenePaths)) return true;
+            }
+            return false;
         }
 
         /// <summary>Checks the selected presentation and input settings for a blocking source issue.</summary>

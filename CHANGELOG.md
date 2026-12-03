@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.14
+
+- Defer scene inventory checks until an authored no-cheats setting needs them.
+
 ## 0.7.13
 
 - Skip inactive hierarchy branches during blocking pool declaration discovery.
