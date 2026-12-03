@@ -1,6 +1,7 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
@@ -438,6 +439,29 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(new SceneLoadProgress(SCENE_LOAD_STAGE.LOADING, "Unknown measurement", fraction: float.NaN).Fraction, Is.Null);
         }
 
+        /// <summary>Coalesces identical presented measurements for each scene and retains distinct values and stages.</summary>
+        [Test]
+        public async Task LoadingProgressPublishesDistinctMeasurementsForEachScene()
+        {
+            _backend.Samples = new[] { 0f, -0.1f, 0.25f, 0.25f, float.NaN, float.PositiveInfinity, 0.2f, 1.5f, 1f };
+            var events = new List<SceneLoadProgress>();
+            var displayed = new List<SceneLoadProgress>();
+            _service.ProgressChanged += events.Add;
+            _presentation.OnProgress = displayed.Add;
+
+            var result = await _service.LoadDestinationAsync("next");
+            Assert.That(result.Succeeded, Is.True);
+            Assert.That(displayed, Is.EqualTo(events));
+            foreach (string path in new[] { First, Second })
+            {
+                var fractions = events.Where(state => state.Stage == SCENE_LOAD_STAGE.LOADING && state.ScenePath == path)
+                    .Select(state => state.Fraction);
+                Assert.That(fractions, Is.EqualTo(new float?[] { 0f, 0.25f, null, 0.2f, 1f }), path);
+            }
+            Assert.That(events.Exists(state => state.Stage == SCENE_LOAD_STAGE.WAITING_FOR_READINESS), Is.True);
+            Assert.That(events.Exists(state => state.Stage == SCENE_LOAD_STAGE.COMPLETE), Is.True);
+        }
+
         /// <summary>Asserts retained Scenes Do Not Repeat Setup During Duplicate Additive Or Group Loads using isolated fixture state.</summary>
         /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
@@ -527,6 +551,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             internal readonly HashSet<string> FailUnloads = new HashSet<string>();
             internal Func<string, CancellationToken, Task> BeforeLoad;
             internal Action<string> OnLoaded;
+            internal float[] Samples = { 0.3f };
             public IReadOnlyList<string> LoadedScenePaths => Loaded;
             public string ActiveScenePath { get; set; }
             /// <summary>Seeds the controlled backend with the supplied loaded scene paths.</summary>
@@ -539,7 +564,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             public async Task LoadAsync(string path, Action<float> progress, CancellationToken token)
             {
                 Actions.Add("load:" + path);
-                progress(0.3f);
+                foreach (float sample in Samples) progress(sample);
                 if (BeforeLoad != null) await BeforeLoad(path, token);
                 Loaded.Add(path);
                 OnLoaded?.Invoke(path);
@@ -563,6 +588,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
         {
             internal readonly List<string> Actions = new List<string>();
             internal ScenePresentationSettings LastSettings;
+            internal Action<SceneLoadProgress> OnProgress;
             /// <summary>Records the cover operation and the effective presentation settings.</summary>
             public Task CoverAsync(ScenePresentationSettings settings, CancellationToken token) { LastSettings = settings; Actions.Add("cover"); return Task.CompletedTask; }
             /// <summary>Records the reveal operation and the effective presentation settings.</summary>
@@ -570,7 +596,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             /// <summary>Records when the loading screen becomes visible.</summary>
             public void ShowLoading(ScenePresentationSettings settings) => Actions.Add("show");
             /// <summary>Accepts progress without starting presentation work.</summary>
-            public void UpdateProgress(SceneLoadProgress progress) { }
+            public void UpdateProgress(SceneLoadProgress progress) => OnProgress?.Invoke(progress);
             /// <summary>Records when the loading screen is hidden.</summary>
             public void HideLoading() => Actions.Add("hide");
             /// <summary>Records that the service presented the operation error.</summary>

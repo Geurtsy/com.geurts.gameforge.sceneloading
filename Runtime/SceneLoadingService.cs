@@ -37,6 +37,7 @@ namespace Geurts.GameForge.SceneLoading
         public Task WhenIdle => _runner;
         // Explicit Enumerable calls avoid binding unrelated Immutable extension overloads in Unity's reference pack.
         public IReadOnlyList<string> GameplayScenePaths => Enumerable.ToArray(Enumerable.Where(_backend.LoadedScenePaths, path => path != _bootstrapScenePath));
+        /// <summary>Reports stages, scenes and distinct normalized loading measurements.</summary>
         public event Action<SceneLoadProgress> ProgressChanged;
         public event Action<SceneLoadFailure> Failed;
 
@@ -281,11 +282,15 @@ namespace Geurts.GameForge.SceneLoading
                             if (_backend.IsLoaded(path)) continue;
                             attemptedLoads.Add(path);
                             int sceneIndex = i + 1;
-                            Publish(new SceneLoadProgress(SCENE_LOAD_STAGE.LOADING, "Loading scene.", path, sceneIndex, targets.Count, 0f), request.UsePresentation);
+                            float? lastFraction = 0f;
+                            Publish(new SceneLoadProgress(SCENE_LOAD_STAGE.LOADING, "Loading scene.", path, sceneIndex, targets.Count, lastFraction), request.UsePresentation);
                             await _backend.LoadAsync(path, fraction =>
                             {
-                                if (!token.IsCancellationRequested && !_stopped)
-                                    Publish(new SceneLoadProgress(SCENE_LOAD_STAGE.LOADING, "Loading scene.", path, sceneIndex, targets.Count, fraction), request.UsePresentation);
+                                if (token.IsCancellationRequested || _stopped) return;
+                                var normalized = SceneLoadProgress.NormalizeFraction(fraction);
+                                if (normalized == lastFraction) return;
+                                lastFraction = normalized;
+                                Publish(new SceneLoadProgress(SCENE_LOAD_STAGE.LOADING, "Loading scene.", path, sceneIndex, targets.Count, normalized), request.UsePresentation);
                             }, token);
                         }
                         foreach (string path in request.Destination.scenePaths)

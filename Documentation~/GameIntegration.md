@@ -7,6 +7,7 @@ Select the latest compatible released package and its exact immutable Git source
 1. Follow [Getting Started](GettingStarted.md): retain one ordinary bootstrap, configure lower_snake_case destination IDs, choose saved scene assets and a main scene within each group, then explicitly enable bootstrap and content scenes in the selected Build Profile. Validate setup before Play. Opening or validation does not edit scenes/profiles.
 2. Configure normal no-code Scene Action assets and callbacks when their behavior covers the game. For game-specific destination policy resolve SceneLoadingRuntime.Service only after bootstrap startup readiness. Let Scene Loading own the transition; do not use another loader or DontDestroyOnLoad.
 3. Await GameDestinationFlow.EnterAsync(service, destinationId, progress, cancellation) from the gameplay caller. The status callback must remain readable without Diagnostics and must not throw or start another transition. Handle result.Succeeded and result.Error explicitly; do not report an accepted request as a loaded level.
+   The progress callback reports scene and stage changes and distinct measurements. Repeated samples of the same normalized fraction are coalesced within the current scene.
 4. Cancellation still waits for Unity's accepted native work to drain. This recipe awaits WhenIdle and removes its progress observer before returning. Retry or a safe destination requires a separate deliberate recovery decision; never immediately loop on failure. If the owner disables, cancel and await its pending attempt before releasing game references.
 
 Expected result: configured authored gameplay is replaced and bootstrap stays loaded. Caller-created pathless scenes remain caller-owned; the creator must explicitly release them. Missing destinations and overlapping work reject without pretending to undo previous engine work. The Play test loads real saved Unity scenes, replaces content, and checks bootstrap retention, an independent runtime-created local 2D physics scene/root, missing-destination preservation and callback cleanup. Current candidate execution passed within the 141-case owning suite, including this native replacement recipe; see [the release record](AIUsabilityValidation.json). Presentation/device and physical-input acceptance remain separate.
@@ -87,7 +88,7 @@ For an old-pin red baseline, copy that exact public-only test source into a disp
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.10",
+  "packageVersion": "0.7.11",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0"
