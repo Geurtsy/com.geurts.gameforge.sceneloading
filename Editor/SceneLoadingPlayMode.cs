@@ -376,10 +376,14 @@ namespace Geurts.GameForge.SceneLoading.Editor
             }
         }
 
-        /// <summary>Computes a digest for checking the identity of a retained or temporary file.</summary>
+        /// <summary>Streams a file fingerprint for temporary Play ownership and cleanup.</summary>
+        /// <param name="path">The guarded scene or sidecar path.</param>
+        /// <returns>The Base64 SHA-256 fingerprint stored in the Play journal.</returns>
         private static string Hash(string path)
         {
-            using (var sha = SHA256.Create()) return Convert.ToBase64String(sha.ComputeHash(File.ReadAllBytes(path)));
+            using var stream = File.OpenRead(path);
+            using var hash = SHA256.Create();
+            return Convert.ToBase64String(hash.ComputeHash(stream));
         }
 
         /// <summary>Reports a Play preparation or recovery failure through the owner diagnostics route.</summary>

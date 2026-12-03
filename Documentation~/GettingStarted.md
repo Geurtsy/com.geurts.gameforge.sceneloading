@@ -1,6 +1,6 @@
 # Scene Loading and Bootstrap: Getting Started
 
-**Version:** 0.7.11
+**Version:** 0.7.12
 
 This guide describes package-specific implementation. It does not replace the authoritative Geurts documentation or define game-specific destinations, menus, saves or networking choices.
 
@@ -44,7 +44,7 @@ When the brick is enabled, the Editor handler records the open scene setup and t
 
 Clean saved scenes load from their original paths. Only dirty or untitled loaded scenes are serialized with Unity's `SaveScene(..., saveAsCopy: true)` into a uniquely owned folder below `Assets/_Generated/GeurtsSceneLoadingPlay/`. A dirty bootstrap also uses a copy. This preserves the open originals and their unsaved work without saving over scene files or asking the user to save an untitled scene. Before preparing any copies, the handler rejects detected cross-scene object references with an explanation; it does not silently break those references or rewrite the original scenes.
 
-On stopping Play, Unity's native Edit Mode restoration returns the exact original loaded/unloaded scene arrangement, dirty/untitled contents and active scene. This is when the original unloaded entries reappear. The package does not reconstruct or save the originals from the Play copies. It restores its temporary Play Mode start-scene selection unless another tool or the user changed that selection. Cleanup removes only recorded generated files whose contents and metadata still match their creation fingerprints, and removes only owned empty folders. Changed or incomplete copies are retained with a warning and their exact path for manual inspection; do not assume every generated file is safe to delete.
+On stopping Play, Unity's native Edit Mode restoration returns the exact original loaded/unloaded scene arrangement, dirty/untitled contents and active scene. This is when the original unloaded entries reappear. The package does not reconstruct or save the originals from the Play copies. It restores its temporary Play Mode start-scene selection unless another tool or the user changed that selection. Cleanup removes only recorded generated files whose contents and metadata still match their creation fingerprints, and removes only owned empty folders. The Editor computes those fingerprints through a file stream. Changed or incomplete copies are retained with a warning and their exact path for manual inspection; do not assume every generated file is safe to delete.
 
 An Editor setup containing only bootstrap stays bootstrap-only even when a built-player starting destination is configured. An empty built-player starting destination also retains bootstrap. Disabling this brick prevents its Editor Play interception and leaves God's existing configured initial-scene behavior in place. The handler does not change Enter Play Mode reload options or Build Profile scene lists. Scene order does not promise an ordering for static assembly initialization.
 
@@ -165,7 +165,7 @@ The [current verification record](AIUsabilityValidation.json) binds the exact fi
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.11",
+  "packageVersion": "0.7.12",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0"

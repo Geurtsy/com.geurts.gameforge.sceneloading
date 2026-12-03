@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.12
+
+- Stream temporary Play scene and sidecar fingerprints to avoid allocating an input array the size of each file.
+
 ## 0.7.11
 
 - Publish distinct loading measurements for each scene and reuse the current snapshot while the reported fraction is identical.
