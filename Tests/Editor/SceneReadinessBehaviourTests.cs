@@ -141,8 +141,9 @@ namespace Geurts.GameForge.SceneLoading.Tests
         [Test]
         public async Task SceneReadinessDiscoversActiveEnabledDeclarationsAfterHooks()
         {
-            string path = $"Assets/SceneReadiness-{Guid.NewGuid():N}.unity";
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            string name = $"SceneReadiness-{Guid.NewGuid():N}";
+            string path = $"Assets/{name}.unity";
+            var scene = SceneManager.CreateScene(name);
             try
             {
                 Assert.That(EditorSceneManager.SaveScene(scene, path), Is.True);
