@@ -78,7 +78,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Git-resolved Editor compilation, functional shared-scene and recipe checks, including source qualification for the scene action fixture.",
+    "scope": "Unity 6000.6.10f1 exact-source Editor, recipe and Windows x64 Mono validation, default compiler diagnostics and matched repeated progress allocation measurements.",
     "unverified": [
       "New IL2CPP and hardware or physical-device acceptance were outside this follow-up."
     ]
