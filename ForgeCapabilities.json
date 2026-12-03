@@ -78,7 +78,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Unity 6000.6.10f1 exact-source Editor, recipe and Windows x64 Mono validation, default compiler diagnostics and matched repeated progress allocation measurements.",
+    "scope": "Exact Unity 6000.6.10f1 Editor Play fingerprint and ownership checks, integration recipe, default compiler diagnostics and Windows x64 Mono readiness.",
     "unverified": [
       "New IL2CPP and hardware or physical-device acceptance were outside this follow-up."
     ]
