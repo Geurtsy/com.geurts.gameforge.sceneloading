@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.16
+
+- Set up timeout and cancellation monitoring only when scene work is still pending. Create the delayed presentation token only when its loading screen is enabled.
+
 ## 0.7.15
 
 - Check canonical scene paths directly and create indexed field labels only when reporting authoring findings.

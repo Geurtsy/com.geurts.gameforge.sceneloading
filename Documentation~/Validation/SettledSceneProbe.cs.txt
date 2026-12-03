@@ -1,0 +1,80 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Reflection;
+using Geurts.GameForge.SceneLoading.Tests;
+using NUnit.Framework;
+using Unity.Profiling;
+using UnityEngine;
+
+namespace Geurts.GameForge.SceneLoading.Validation
+{
+    /// <summary>Measures the real request path for already-loaded scenes in the isolated Scene Loading service fixture.</summary>
+    public sealed class SettledSceneProbe
+    {
+        private const int Requests = 256;
+        private const int Capacity = 131072;
+        private const string RetainedScene = "Assets/Old.unity";
+
+        /// <summary>Compares warmed synchronous requests with and without the optional transition presentation.</summary>
+        /// <param name="present">Whether to call the service through its synchronous fixture presentation.</param>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void MeasureSettledRequests(bool present)
+        {
+            Assert.That(Application.isBatchMode && File.Exists("ScenePathValidation.marker"), Is.True);
+            var fixture = new SceneLoadingServiceTests();
+            fixture.SetUp();
+            try
+            {
+                var service = (SceneLoadingService)GetFixtureField("_service").GetValue(fixture);
+                var settings = (SceneLoadingSettings)GetFixtureField("_settings").GetValue(fixture);
+                settings.presentationDefaults.loadingScreenEnabled = false;
+                settings.presentationDefaults.inputBlocking = SCENE_INPUT_BLOCKING.NONE;
+
+                for (int index = 0; index < Requests; index++) Run(service, present);
+                using (var calibration = BeginRecording())
+                {
+                    GC.KeepAlive(new byte[32768]);
+                    calibration.Stop();
+                    Assert.That(calibration.Valid && calibration.Count > 0, Is.True);
+                }
+
+                for (int sample = 0; sample < 7; sample++)
+                {
+                    using var recorder = BeginRecording();
+                    long start = Stopwatch.GetTimestamp();
+                    for (int index = 0; index < Requests; index++) Run(service, present);
+                    long elapsed = Stopwatch.GetTimestamp() - start;
+                    recorder.Stop();
+                    Assert.That(recorder.Valid && recorder.Count > 0 && recorder.Count < Capacity, Is.True);
+                    Console.WriteLine(FormattableString.Invariant(
+                        $"forge-scene-settled,{(present ? 1 : 0)},{Requests},{sample},{recorder.Count},{elapsed},{Stopwatch.Frequency}"));
+                }
+                Assert.That(service.GameplayScenePaths, Is.EqualTo(new[] { RetainedScene }));
+            }
+            finally { fixture.TearDown().GetAwaiter().GetResult(); }
+        }
+
+        /// <summary>Accesses an existing fixture dependency without adding a runtime measurement API.</summary>
+        /// <param name="name">The owner test field containing the measured fixture dependency.</param>
+        /// <returns>The selected field for the exact paired test sources.</returns>
+        private static FieldInfo GetFixtureField(string name) => typeof(SceneLoadingServiceTests).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
+
+        /// <summary>Checks that the already-loaded path completes synchronously and reports normal success.</summary>
+        /// <param name="service">Scene Loading service with an already-loaded scene and retained bootstrap.</param>
+        /// <param name="present">Whether to call the fixture's synchronous cover and reveal callbacks.</param>
+        private static void Run(SceneLoadingService service, bool present)
+        {
+            var operation = service.LoadAdditiveAsync(RetainedScene, present);
+            if (!operation.IsCompletedSuccessfully || !operation.GetAwaiter().GetResult().Succeeded || service.Busy)
+                throw new InvalidOperationException("The retained-scene request did not settle successfully.");
+        }
+
+        /// <summary>Records the managed allocation events produced on the Unity Editor thread.</summary>
+        /// <returns>A disposable recorder for one warmed batch.</returns>
+        private static ProfilerRecorder BeginRecording() => ProfilerRecorder.StartNew(
+            ProfilerCategory.Internal, "GC.Alloc", Capacity, ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
+    }
+}

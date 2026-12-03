@@ -163,7 +163,6 @@ namespace Geurts.GameForge.SceneLoading
         {
             var attemptedLoads = new List<string>();
             using (var operation = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token, callerToken))
-            using (var timerCancellation = new CancellationTokenSource())
             {
                 _operationCancellation = operation;
                 Task work = null;
@@ -173,18 +172,28 @@ namespace Geurts.GameForge.SceneLoading
                 {
                     if (request.UsePresentation) _presentation.Reset();
                     work = PerformAsync(request, settings, attemptedLoads, operation.Token);
-                    Task timeout = Task.Delay(TimeSpan.FromSeconds(_settings.operationTimeoutSeconds), timerCancellation.Token);
-                    Task canceled = Task.Delay(Timeout.Infinite, operation.Token);
-                    Task first = await Task.WhenAny(work, timeout, canceled);
-                    if (first != work)
+                    // A settled request has no remaining work for a timer or cancellation race to observe.
+                    if (!work.IsCompleted)
                     {
-                        timedOut = first == timeout;
-                        failure = timedOut
-                            ? new TimeoutException("Scene loading timed out. Already-started Unity operations cannot be canceled; wait for them and cleanup before retrying.")
-                            : new OperationCanceledException("Scene loading was canceled; accepted engine work is draining.");
-                        CancelSafely(operation);
-                        SetFailure(request, failure, timedOut, !work.IsCompleted);
-                        completion.TrySetResult(SceneLoadResult.Failed(Failure));
+                        using var timerCancellation = new CancellationTokenSource();
+                        Task timeout = Task.Delay(TimeSpan.FromSeconds(_settings.operationTimeoutSeconds), timerCancellation.Token);
+                        Task first;
+                        try
+                        {
+                            Task canceled = Task.Delay(Timeout.Infinite, operation.Token);
+                            first = await Task.WhenAny(work, timeout, canceled);
+                        }
+                        finally { timerCancellation.Cancel(); }
+                        if (first != work)
+                        {
+                            timedOut = first == timeout;
+                            failure = timedOut
+                                ? new TimeoutException("Scene loading timed out. Already-started Unity operations cannot be canceled; wait for them and cleanup before retrying.")
+                                : new OperationCanceledException("Scene loading was canceled; accepted engine work is draining.");
+                            CancelSafely(operation);
+                            SetFailure(request, failure, timedOut, !work.IsCompleted);
+                            completion.TrySetResult(SceneLoadResult.Failed(Failure));
+                        }
                     }
                     try { await work; }
                     catch (Exception exception) { if (failure == null) failure = exception; }
@@ -198,7 +207,6 @@ namespace Geurts.GameForge.SceneLoading
                 catch (Exception exception) { if (failure == null) failure = exception; }
                 finally
                 {
-                    timerCancellation.Cancel();
                     if (failure != null)
                     {
                         if (Failure == null) SetFailure(request, failure, timedOut, true);
@@ -252,9 +260,10 @@ namespace Geurts.GameForge.SceneLoading
                 await _presentation.CoverAsync(settings, token);
                 token.ThrowIfCancellationRequested();
             }
-            using (var loadingCancellation = CancellationTokenSource.CreateLinkedTokenSource(token))
+            using (var loadingCancellation = request.UsePresentation && settings.loadingScreenEnabled
+                ? CancellationTokenSource.CreateLinkedTokenSource(token) : null)
             {
-                Task loadingScreen = request.UsePresentation && settings.loadingScreenEnabled
+                Task loadingScreen = loadingCancellation != null
                     ? ShowLoadingAfterDelayAsync(settings, loadingCancellation.Token) : Task.CompletedTask;
                 try
                 {
