@@ -23,7 +23,7 @@ namespace Geurts.GameForge.SceneLoading
         private GameObject _owner;
         public string Id => PackageId;
         public string DisplayName => "Geurts Game Forge Scene Loading and Bootstrap";
-        public string Version => "0.7.15";
+        public string Version => "0.7.16";
         public string[] Dependencies => new[] { BrickHost.GodId };
 
         /// <summary>Loads God's retained settings and creates one runtime service only during Play.</summary>

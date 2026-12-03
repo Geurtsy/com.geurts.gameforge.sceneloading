@@ -10,7 +10,7 @@ Select the latest compatible released package and its exact immutable Git source
    The progress callback reports scene and stage changes and distinct measurements. Repeated samples of the same normalized fraction are coalesced within the current scene.
 4. Cancellation still waits for Unity's accepted native work to drain. This recipe awaits WhenIdle and removes its progress observer before returning. Retry or a safe destination requires a separate deliberate recovery decision; never immediately loop on failure. If the owner disables, cancel and await its pending attempt before releasing game references.
 
-Expected result: configured authored gameplay is replaced and bootstrap stays loaded. Caller-created pathless scenes remain caller-owned; the creator must explicitly release them. Missing destinations and overlapping work reject without pretending to undo previous engine work. The Play test loads real saved Unity scenes, replaces content, and checks bootstrap retention, an independent runtime-created local 2D physics scene/root, missing-destination preservation and callback cleanup. Current candidate execution passed within the 141-case owning suite, including this native replacement recipe; see [the release record](AIUsabilityValidation.json). Presentation/device and physical-input acceptance remain separate.
+Expected result: configured authored gameplay is replaced and bootstrap stays loaded. Caller-created pathless scenes remain caller-owned; the creator must explicitly release them. Missing destinations and overlapping work reject without pretending to undo previous engine work. The Play test loads real saved Unity scenes, replaces content, and checks bootstrap retention, an independent runtime-created local 2D physics scene/root, missing-destination preservation and callback cleanup. The current release qualifies this native replacement recipe; see [the release record](AIUsabilityValidation.json). Presentation/device and physical-input acceptance remain separate.
 
 ## Checked source and fixture
 
@@ -88,7 +88,7 @@ For an old-pin red baseline, copy that exact public-only test source into a disp
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.15",
+  "packageVersion": "0.7.16",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0"

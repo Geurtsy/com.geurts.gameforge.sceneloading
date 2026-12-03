@@ -256,6 +256,38 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(_input.Active, Is.Zero);
         }
 
+        /// <summary>Checks caller cancellation reports promptly while accepted native work drains and releases its partial scene.</summary>
+        /// <returns>The completed cancellation and cleanup verification.</returns>
+        [Test]
+        public async Task CallerCancellationRetainsLockUntilNativeDrain()
+        {
+            using var caller = new CancellationTokenSource();
+            var native = new TaskCompletionSource<bool>();
+            _backend.BeforeLoad = (path, token) => native.Task;
+            Task<SceneLoadResult> operation = _service.LoadAdditiveAsync(First, cancellationToken: caller.Token);
+            try
+            {
+                caller.Cancel();
+                Assert.That(await Task.WhenAny(operation, Task.Delay(2000)), Is.SameAs(operation));
+                SceneLoadResult result = await operation;
+                Assert.That(result.Succeeded, Is.False);
+                Assert.That(result.Failure.TimedOut, Is.False);
+                Assert.That(result.Failure.IsDraining, Is.True);
+                Assert.That(_service.Busy, Is.True);
+                Assert.That((await _service.LoadAdditiveAsync(Second)).Succeeded, Is.False);
+            }
+            finally
+            {
+                native.TrySetResult(true);
+                await _service.WhenIdle;
+            }
+            Assert.That(_service.Busy, Is.False);
+            Assert.That(_backend.IsLoaded(First), Is.False);
+            Assert.That(_backend.IsLoaded(Old), Is.True);
+            Assert.That(_backend.IsLoaded(Bootstrap), Is.True);
+            Assert.That(_presentation.Actions, Does.Not.Contain("reveal"));
+        }
+
         /// <summary>Asserts failed Readiness Cleans Partial Loads Then Retry And Safe Destination Work using isolated fixture state.</summary>
         /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
