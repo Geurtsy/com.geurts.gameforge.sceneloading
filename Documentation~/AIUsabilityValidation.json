@@ -1,13 +1,13 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.12",
+  "packageVersion": "0.7.13",
   "publicationReady": true,
-  "recordedUtc": "2026-12-03T06:16:14.337446+00:00",
-  "documentationAuthorityCommit": "3dbe7601121b0dc4ef9bac04dc85bb24b5846fb6",
-  "fixtureCommandmentsVersion": "0.81.93",
+  "recordedUtc": "2026-12-03T07:49:40.458237+00:00",
+  "documentationAuthorityCommit": "5ef5734d8bc36f90b0d2c229322a25d9471725bc",
+  "fixtureCommandmentsVersion": "0.81.100",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "658850ef2a3e3ed8a2d6c7b1a231ddbae5360f27",
+  "testedSourceCommit": "01a3235673fca2cfaae4f777c17354309f61892b",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -25,17 +25,17 @@
     },
     {
       "packageId": "com.geurts.gameforge.sceneloading",
-      "version": "0.7.12",
+      "version": "0.7.13",
       "source": "git",
-      "commit": "658850ef2a3e3ed8a2d6c7b1a231ddbae5360f27",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#658850ef2a3e3ed8a2d6c7b1a231ddbae5360f27"
+      "commit": "01a3235673fca2cfaae4f777c17354309f61892b",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#01a3235673fca2cfaae4f777c17354309f61892b"
     },
     {
       "packageId": "com.geurts.gameforge.userinterface",
-      "version": "0.15.4",
+      "version": "0.15.5",
       "source": "git",
-      "commit": "2953cf60f067390f2f56e69b8ec856d946969530",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#2953cf60f067390f2f56e69b8ec856d946969530"
+      "commit": "f2d55b675b1eea9339bc92d8d54ac5f1c432904d",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#f2d55b675b1eea9339bc92d8d54ac5f1c432904d"
     }
   ],
   "localDependencyProfile": {
@@ -44,7 +44,7 @@
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 46,
+  "passed": 85,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
@@ -88,12 +88,51 @@
     "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.StorageCannotEscapeTheProjectThroughTraversalOrPrefixSimilarity(\"sibling\")",
     "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.UnchangedOwnedAssetsAndEmptyOwnedFoldersAreRemovedIdempotently",
     "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.UnknownContentPreventsOwnedFolderRemoval",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.AcceptedDestinationIsIndependentOfLaterAuthoringMutation",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.AdditiveDefaultIsSilentNonblockingAndPreservesActiveScene",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.BackgroundUnloadDoesNotChangeOtherActiveScene",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.BootstrapAndDuplicateDestinationRequestsAreRejectedBeforeMutation",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.BootstrapIdentityCannotChangeDuringSettingsEditing",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.CanonicalPathValidationRejectsAliasesBeforeMutation",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.CommitDenialCleansLoadedScenesWithoutReveal",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.EntryPolicyIsPureBeforeLoadingAndCommitWaitsForReadiness",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ExistingIncomingSceneIsRetainedWithoutDuplicateNativeLoad",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ExplicitAdditiveCannotWeakenConfiguredOrRetainedNoCheatsContent",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ExplicitPresentationOverridesProjectSettingsWithoutChangingThem",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.FailedReadinessCleansPartialLoadsThenRetryAndSafeDestinationWork",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.FastLoadDoesNotFlashPositiveDelayScreen",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.GroupSelectsMainSceneOverrideAndCopiesMutablePresentation",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.InvalidPresentationOverrideIsRejectedBeforeOutgoingScenesUnload",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.LoadingProgressPublishesDistinctMeasurementsForEachScene",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.LongSetupShowsDelayedScreenWithIndeterminateReadiness",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.MissingMainSceneIsRejectedWithoutMutation",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.OrdinarySceneReadinessDoesNotNeedRegistrationsAndReportsMeasuredProgressOnly",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.OverlappingOperationIsRejectedWithoutCompetingEffects",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.PartialUnloadFailureIsReportedAndNextAttemptRepeatsCleanupBeforeLoading",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.PhysicalBootstrapPresenceCannotBypassInitializationAdmission",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.PresentationSnapshotAndRetryRetainAcceptedConfiguration",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ReadinessRegisteredDuringSceneLoadHoldsRevealAndActiveScene",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ReplacementUnloadsOutgoingBeforeFirstIncomingAndRetainsBootstrap",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.RetainedScenesDoNotRepeatSetupDuringDuplicateAdditiveOrGroupLoads",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.SharedEmptyUnloadStillWaitsForPlayersAndCannotReuseFailedAuthorization",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.SharedReadinessBarrierFollowsLocalHooksAndPrecedesActiveSceneAndReveal",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.StopReleasesInputAndPresentationBeforeUncancelableNativeDrain",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.TimeoutRetainsLockUntilLateNativeCompletionAndCleansPartialScene",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.UnavailableDestinationIsRejectedBeforeOutgoingSceneUnloads",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.UnloadingActiveGameplayFallsBackToRetainedBootstrap",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ZeroDelayShowsImmediatelyAndDisabledScreenIsSeparate",
+    "Geurts.GameForge.SceneLoading.Tests.SceneReadinessBehaviourTests.DestroyingTheOwnerCancelsItsRunningPreparation",
+    "Geurts.GameForge.SceneLoading.Tests.SceneReadinessBehaviourTests.DisablingTheOwnerCancelsItsRunningPreparation",
+    "Geurts.GameForge.SceneLoading.Tests.SceneReadinessBehaviourTests.IgnoredOwnerCancellationStillWaitsForTheOriginalWorkToDrain",
+    "Geurts.GameForge.SceneLoading.Tests.SceneReadinessBehaviourTests.OperationCancellationAlsoReachesTheOwnerHook",
+    "Geurts.GameForge.SceneLoading.Tests.SceneReadinessBehaviourTests.ReenablingStartsAFreshLifetimeWithoutRevivingThePreviousOne",
+    "Geurts.GameForge.SceneLoading.Tests.SceneReadinessBehaviourTests.SceneReadinessDiscoversActiveEnabledDeclarationsAfterHooks",
+    "Geurts.GameForge.SceneLoading.Tests.SceneReadinessBehaviourTests.ThrowingCancellationCallbacksCannotPreventAFreshEnableLifetime",
     "Geurts.GameForge.SceneLoading.Tests.UnitySceneBackendOwnershipTests.BlankPathCannotAddressActualPathlessScene(\" \\t\")",
     "Geurts.GameForge.SceneLoading.Tests.UnitySceneBackendOwnershipTests.BlankPathCannotAddressActualPathlessScene(\"\")",
     "Geurts.GameForge.SceneLoading.Tests.UnitySceneBackendOwnershipTests.BlankPathCannotAddressActualPathlessScene(null)",
     "Geurts.GameForge.SceneLoading.Tests.UnitySceneBackendOwnershipTests.LoadedScenePathsExcludeActualPathlessScene",
-    "Geurts.GameForge.Validation.PlayFingerprintProbe.EqualFingerprintsForLargeFiles",
-    "Geurts.GameForge.Validation.PlayFingerprintProbe.SidecarAndSameLengthChangesPreserveTheJournalContract"
+    "SceneReadinessBranchProbe.MeasureBranchDiscovery"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -112,7 +151,7 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "658850ef2a3e3ed8a2d6c7b1a231ddbae5360f27",
+    "testedSourceCommit": "01a3235673fca2cfaae4f777c17354309f61892b",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "verifiedInputCount": 2009,
@@ -500,19 +539,20 @@
   },
   "windowsPlayer": {
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "658850ef2a3e3ed8a2d6c7b1a231ddbae5360f27",
+    "testedSourceCommit": "01a3235673fca2cfaae4f777c17354309f61892b",
     "platform": "Windows x64 Mono",
     "succeeded": true,
     "warnings": 0,
     "errors": 0,
     "exitCode": 0,
-    "passedChecks": 6,
+    "passedChecks": 7,
     "checks": [
       "real additive load",
       "provider failure",
       "cancellation",
       "retry",
       "disabled declaration",
+      "inactive branches",
       "bootstrap retention"
     ],
     "compiler": {
@@ -520,7 +560,7 @@
       "profile": "Windows x64 Mono release player",
       "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
       "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-      "testedSourceCommit": "658850ef2a3e3ed8a2d6c7b1a231ddbae5360f27",
+      "testedSourceCommit": "01a3235673fca2cfaae4f777c17354309f61892b",
       "diagnostics": 0,
       "inputsUnchanged": true,
       "verifiedInputCount": 1246,
@@ -724,89 +764,79 @@
     "missing": 0,
     "syntaxErrors": 0
   },
-  "playFingerprintPerformance": {
-    "baselineCommit": "a927a5d7e99397fdde776cf2f3cddd143ba71b20",
-    "candidateCommit": "658850ef2a3e3ed8a2d6c7b1a231ddbae5360f27",
+  "readinessBranchPerformance": {
+    "baselineCommit": "568054428f619d11703e65bcc44049a1d25cd766",
+    "candidateCommit": "01a3235673fca2cfaae4f777c17354309f61892b",
     "workloads": [
       {
-        "fileBytes": 8388608,
-        "wholeFileInputBytesAvoidedPerFingerprint": 8388608,
-        "baselineMedianMilliseconds": 494.28,
-        "candidateMedianMilliseconds": 487.5,
+        "inactiveComponents": 128,
+        "baselineMedianMicroseconds": 17.07,
+        "candidateMedianMicroseconds": 5.07,
         "baseline": {
-          "bytes": 8388608,
-          "callsPerBatch": 2,
-          "allocationCalls": 4,
-          "allocationEvents": 240,
+          "inactiveComponents": 128,
+          "callsPerBatch": 128,
           "frequency": 10000000,
           "elapsedTicks": [
-            9885531,
-            9727463,
-            9505602,
-            9858651,
-            9952317,
-            9989999,
-            9888947
+            22084,
+            20932,
+            20951,
+            22203,
+            21851,
+            21907,
+            21495
           ]
         },
         "candidate": {
-          "bytes": 8388608,
-          "callsPerBatch": 2,
-          "allocationCalls": 4,
-          "allocationEvents": 236,
+          "inactiveComponents": 128,
+          "callsPerBatch": 128,
           "frequency": 10000000,
           "elapsedTicks": [
-            10098975,
-            9750022,
-            9915877,
-            9736842,
-            9697483,
-            10250995,
-            9504858
+            4769,
+            6542,
+            7275,
+            6469,
+            6426,
+            6513,
+            6491
           ]
         }
       },
       {
-        "fileBytes": 33554432,
-        "wholeFileInputBytesAvoidedPerFingerprint": 33554432,
-        "baselineMedianMilliseconds": 1956.02,
-        "candidateMedianMilliseconds": 1995.65,
+        "inactiveComponents": 1024,
+        "baselineMedianMicroseconds": 120.87,
+        "candidateMedianMicroseconds": 3.78,
         "baseline": {
-          "bytes": 33554432,
-          "callsPerBatch": 2,
-          "allocationCalls": 4,
-          "allocationEvents": 240,
+          "inactiveComponents": 1024,
+          "callsPerBatch": 128,
           "frequency": 10000000,
           "elapsedTicks": [
-            38301823,
-            38751752,
-            41085623,
-            39120359,
-            39950166,
-            38793800,
-            40855759
+            152936,
+            186379,
+            152097,
+            153855,
+            224825,
+            154716,
+            157116
           ]
         },
         "candidate": {
-          "bytes": 33554432,
-          "callsPerBatch": 2,
-          "allocationCalls": 4,
-          "allocationEvents": 236,
+          "inactiveComponents": 1024,
+          "callsPerBatch": 128,
           "frequency": 10000000,
           "elapsedTicks": [
-            38590380,
-            38815038,
-            40107828,
-            39977801,
-            39913085,
-            39060509,
-            40948185
+            4834,
+            6452,
+            4895,
+            4812,
+            4664,
+            5793,
+            4704
           ]
         }
       }
     ],
-    "scope": "Isolated Editor fixtures invoke the real Play journal fingerprint method on fixed regular files.",
-    "allocationBasis": "Whole-file input capacity is calculated from source and fixture file lengths. GC.Alloc event counts include small stream and crypto allocations.",
-    "behavior": "Compared the exact journal fingerprint for empty, small and large files, checked a same-length content edit, and verified subsequent exclusive file access and deletion."
+    "scope": "Isolated Editor fixtures invoke the normal readiness registry on the same saved, loaded scene hierarchy and verify one active declaration runs per call.",
+    "measurementBasis": "Median of seven warmed batches of 128 calls. Inactive components are evenly split between inactive root and nested branches. Times are per readiness call.",
+    "behavior": "Disabled and optional declarations are skipped, required active declarations run in hierarchy order, and hooks can enable a branch before discovery."
   }
 }
