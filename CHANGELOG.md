@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.15
+
+- Check canonical scene paths directly and create indexed field labels only when reporting authoring findings.
+
 ## 0.7.14
 
 - Defer scene inventory checks until an authored no-cheats setting needs them.
