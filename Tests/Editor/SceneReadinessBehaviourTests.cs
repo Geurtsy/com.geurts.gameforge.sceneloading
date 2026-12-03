@@ -1,11 +1,16 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using Geurts.GameForge.God;
 using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace Geurts.GameForge.SceneLoading.Tests
@@ -131,6 +136,62 @@ namespace Geurts.GameForge.SceneLoading.Tests
             await AssertCanceled(running);
         }
 
+        /// <summary>Discovers required active declarations in hierarchy order after running scene hooks.</summary>
+        /// <returns>The asynchronous readiness assertion.</returns>
+        [Test]
+        public async Task SceneReadinessDiscoversActiveEnabledDeclarationsAfterHooks()
+        {
+            string path = $"Assets/SceneReadiness-{Guid.NewGuid():N}.unity";
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            try
+            {
+                Assert.That(EditorSceneManager.SaveScene(scene, path), Is.True);
+                var prepared = new List<string>();
+                var root = AddDeclaration(scene, "Active root", prepared);
+                AddDeclaration(scene, "Disabled declaration", prepared, root.transform).enabled = false;
+                AddDeclaration(scene, "Optional declaration", prepared, root.transform).Required = false;
+                var hiddenBranch = AddDeclaration(scene, "Inactive branch", prepared, root.transform);
+                hiddenBranch.gameObject.SetActive(false);
+                AddDeclaration(scene, "Child of inactive branch", prepared, hiddenBranch.transform);
+                var activated = AddDeclaration(scene, "Enabled by hook", prepared, root.transform);
+                activated.gameObject.SetActive(false);
+                var hiddenRoot = AddDeclaration(scene, "Inactive root", prepared);
+                hiddenRoot.gameObject.SetActive(false);
+                AddDeclaration(scene, "Child of inactive root", prepared, hiddenRoot.transform);
+
+                var registry = new SceneReadinessRegistry();
+                using var registration = registry.Register(path, _ =>
+                {
+                    activated.gameObject.SetActive(true);
+                    return Task.CompletedTask;
+                });
+                await registry.PrepareAsync(path, CancellationToken.None);
+
+                Assert.That(prepared, Is.EqualTo(new[] { "Active root", "Enabled by hook" }));
+            }
+            finally
+            {
+                EditorSceneManager.CloseScene(scene, true);
+                AssetDatabase.DeleteAsset(path);
+            }
+        }
+
+        /// <summary>Creates a traceable pool declaration in the isolated scene.</summary>
+        /// <param name="scene">The fixture scene that owns the object.</param>
+        /// <param name="name">The name recorded at preparation time.</param>
+        /// <param name="prepared">The shared invocation trace.</param>
+        /// <param name="parent">The optional parent in the same scene.</param>
+        /// <returns>The declaration used to configure eligibility.</returns>
+        private static ReadinessDeclarationProbe AddDeclaration(Scene scene, string name, List<string> prepared, Transform parent = null)
+        {
+            var owner = new GameObject(name);
+            SceneManager.MoveGameObjectToScene(owner, scene);
+            if (parent) owner.transform.SetParent(parent, false);
+            var declaration = owner.AddComponent<ReadinessDeclarationProbe>();
+            declaration.Prepared = prepared;
+            return declaration;
+        }
+
         /// <summary>Starts the fixture preparation with the supplied cancellable operation.</summary>
         private Task BeginPreparation(CancellationToken operationToken = default)
         {
@@ -147,6 +208,25 @@ namespace Geurts.GameForge.SceneLoading.Tests
             Assert.That(completed, Is.SameAs(task), "The cooperative readiness hook did not settle after cancellation.");
             try { await task; Assert.Fail("The canceled owner must not complete readiness successfully."); }
             catch (OperationCanceledException) { }
+        }
+    }
+
+    /// <summary>Records preparation calls without requiring a pool provider.</summary>
+    public sealed class ReadinessDeclarationProbe : MonoBehaviour, IForgePoolScenePreparation
+    {
+        internal List<string> Prepared;
+        internal bool Required = true;
+
+        /// <summary>Determines whether the fixture declaration blocks scene reveal.</summary>
+        public bool RequiresBlockingPreparation => Required;
+
+        /// <summary>Records the declaration in the shared preparation order.</summary>
+        /// <param name="cancellationToken">The current readiness operation token.</param>
+        /// <returns>A successful result after recording the call.</returns>
+        public Task<ForgePoolResult> PreparePoolsAsync(CancellationToken cancellationToken)
+        {
+            Prepared.Add(gameObject.name);
+            return Task.FromResult(default(ForgePoolResult));
         }
     }
 

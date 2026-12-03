@@ -72,7 +72,8 @@ namespace Geurts.GameForge.SceneLoading
             List<IForgePoolScenePreparation> declarations = null;
             foreach (var root in roots)
             {
-                root.GetComponentsInChildren(true, components);
+                if (!root || !root.activeInHierarchy) continue;
+                root.GetComponentsInChildren(false, components);
                 foreach (var component in components)
                 {
                     // Only pool declarations need Unity's native active-state query.

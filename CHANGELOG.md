@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.13
+
+- Skip inactive hierarchy branches during blocking pool declaration discovery.
+
 ## 0.7.12
 
 - Stream temporary Play scene and sidecar fingerprints to avoid allocating an input array the size of each file.
