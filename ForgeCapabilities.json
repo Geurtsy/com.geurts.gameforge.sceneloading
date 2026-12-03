@@ -78,7 +78,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Exact Unity 6000.6.10f1 Editor Play fingerprint and ownership checks, integration recipe, default compiler diagnostics and Windows x64 Mono readiness.",
+    "scope": "Exact Unity 6000.6.10f1 Editor active-branch discovery, scene ownership checks, integration recipe, default compiler diagnostics and Windows x64 Mono readiness.",
     "unverified": [
       "New IL2CPP and hardware or physical-device acceptance were outside this follow-up."
     ]
