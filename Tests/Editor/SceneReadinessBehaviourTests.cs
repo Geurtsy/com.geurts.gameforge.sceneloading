@@ -141,12 +141,13 @@ namespace Geurts.GameForge.SceneLoading.Tests
         [Test]
         public async Task SceneReadinessDiscoversActiveEnabledDeclarationsAfterHooks()
         {
-            string name = $"SceneReadiness-{Guid.NewGuid():N}";
-            string path = $"Assets/{name}.unity";
-            var scene = SceneManager.CreateScene(name);
+            const string template = "Packages/com.geurts.gameforge.sceneloading/Tests/Editor/SCN_EmptyReadinessFixture.unity";
+            string path = $"Assets/SCN_ReadinessFixture_{Guid.NewGuid():N}.unity";
+            Scene scene = default;
             try
             {
-                Assert.That(EditorSceneManager.SaveScene(scene, path), Is.True);
+                Assert.That(AssetDatabase.CopyAsset(template, path), Is.True);
+                scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
                 var prepared = new List<string>();
                 var root = AddDeclaration(scene, "Active root", prepared);
                 AddDeclaration(scene, "Disabled declaration", prepared, root.transform).enabled = false;
@@ -172,7 +173,7 @@ namespace Geurts.GameForge.SceneLoading.Tests
             }
             finally
             {
-                EditorSceneManager.CloseScene(scene, true);
+                if (scene.IsValid()) EditorSceneManager.CloseScene(scene, true);
                 AssetDatabase.DeleteAsset(path);
             }
         }
