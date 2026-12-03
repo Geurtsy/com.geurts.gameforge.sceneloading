@@ -181,9 +181,15 @@ namespace Geurts.GameForge.SceneLoading
         public SceneLoadProgress(SCENE_LOAD_STAGE stage, string message, string scenePath = "", int sceneIndex = 0, int sceneCount = 0, float? fraction = null)
         {
             Stage = stage; Message = message; ScenePath = scenePath; SceneIndex = sceneIndex; SceneCount = sceneCount;
-            Fraction = fraction.HasValue && !float.IsNaN(fraction.Value) && !float.IsInfinity(fraction.Value)
-                ? Math.Max(0f, Math.Min(1f, fraction.Value)) : (float?)null;
+            Fraction = NormalizeFraction(fraction);
         }
+
+        /// <summary>Converts an engine sample to the exact fraction presented to observers.</summary>
+        /// <param name="fraction">The engine sample, if provided.</param>
+        /// <returns>A finite value in the supported range, or null when unavailable.</returns>
+        internal static float? NormalizeFraction(float? fraction) =>
+            fraction.HasValue && !float.IsNaN(fraction.Value) && !float.IsInfinity(fraction.Value)
+                ? Math.Max(0f, Math.Min(1f, fraction.Value)) : (float?)null;
     }
 
     /// <summary>A recoverable error. Draining means Unity or a readiness hook is still finishing after timeout.</summary>

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.11
+
+- Publish distinct loading measurements for each scene and reuse the current snapshot while the reported fraction is identical.
+- Retain the first loading state, all stage changes, completion and the shared presentation and subscription paths.
+
 ## 0.7.10
 
 - Retire the historical inspector capture entry point and keep the functional scene action and Windows build fixtures.
