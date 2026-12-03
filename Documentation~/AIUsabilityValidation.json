@@ -1,13 +1,13 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.14",
+  "packageVersion": "0.7.15",
   "publicationReady": true,
-  "recordedUtc": "2026-12-03T15:47:16.264851+00:00",
-  "documentationAuthorityCommit": "6be18d28e20654807ef34ae496704cac9f7cc3c1",
-  "fixtureCommandmentsVersion": "0.81.131",
+  "recordedUtc": "2026-12-03T18:15:01.435937+00:00",
+  "documentationAuthorityCommit": "4d668202a99c0b35dc757b40cffcd25ca4afa833",
+  "fixtureCommandmentsVersion": "0.81.139",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "4a40f09b77b76a9b411bbb688f63bf5430866336",
+  "testedSourceCommit": "74d4d1ae650941c92e593a861172e61f2ef7a6c5",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -25,17 +25,17 @@
     },
     {
       "packageId": "com.geurts.gameforge.sceneloading",
-      "version": "0.7.14",
+      "version": "0.7.15",
       "source": "git",
-      "commit": "4a40f09b77b76a9b411bbb688f63bf5430866336",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#4a40f09b77b76a9b411bbb688f63bf5430866336"
+      "commit": "74d4d1ae650941c92e593a861172e61f2ef7a6c5",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#74d4d1ae650941c92e593a861172e61f2ef7a6c5"
     },
     {
       "packageId": "com.geurts.gameforge.userinterface",
-      "version": "0.15.7",
+      "version": "0.15.8",
       "source": "git",
-      "commit": "5ee9f00f5a69885f5a666a1aeab2b1a38e8a4bce",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#5ee9f00f5a69885f5a666a1aeab2b1a38e8a4bce"
+      "commit": "b724f664240012a3c6cffb83119065d5582c582f",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#b724f664240012a3c6cffb83119065d5582c582f"
     }
   ],
   "localDependencyProfile": {
@@ -44,11 +44,12 @@
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 36,
+  "passed": 39,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.SceneIntegrationRecipeTests.DestinationReplacementRetainsBootstrap",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingAuthoringTests.SharedDestinationRulesPreserveFirstFailureAndNeverMutateProtectedIntent",
     "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.AcceptedDestinationIsIndependentOfLaterAuthoringMutation",
     "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.AdditiveDefaultIsSilentNonblockingAndPreservesActiveScene",
     "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.BackgroundUnloadDoesNotChangeOtherActiveScene",
@@ -83,7 +84,9 @@
     "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.UnavailableDestinationIsRejectedBeforeOutgoingSceneUnloads",
     "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.UnloadingActiveGameplayFallsBackToRetainedBootstrap",
     "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ZeroDelayShowsImmediatelyAndDisabledScreenIsSeparate",
-    "Geurts.GameForge.SceneLoading.Validation.SceneAdmissionProbe.MeasureUnrestrictedAdditiveAdmission"
+    "Geurts.GameForge.SceneLoading.Validation.ScenePathProbe.MatchesReleasedCanonicalPathRules",
+    "Geurts.GameForge.SceneLoading.Validation.ScenePathProbe.MeasureDestinationAdmission(1)",
+    "Geurts.GameForge.SceneLoading.Validation.ScenePathProbe.MeasureDestinationAdmission(24)"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -102,7 +105,7 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "4a40f09b77b76a9b411bbb688f63bf5430866336",
+    "testedSourceCommit": "74d4d1ae650941c92e593a861172e61f2ef7a6c5",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "verifiedInputCount": 2009,
@@ -490,7 +493,7 @@
   },
   "windowsPlayer": {
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "4a40f09b77b76a9b411bbb688f63bf5430866336",
+    "testedSourceCommit": "74d4d1ae650941c92e593a861172e61f2ef7a6c5",
     "platform": "Windows x64 Mono",
     "succeeded": true,
     "warnings": 0,
@@ -512,7 +515,7 @@
       "profile": "Windows x64 Mono release player",
       "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
       "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-      "testedSourceCommit": "4a40f09b77b76a9b411bbb688f63bf5430866336",
+      "testedSourceCommit": "74d4d1ae650941c92e593a861172e61f2ef7a6c5",
       "diagnostics": 0,
       "inputsUnchanged": true,
       "verifiedInputCount": 1246,
@@ -716,132 +719,257 @@
     "missing": 0,
     "syntaxErrors": 0
   },
-  "transitionAdmissionPerformance": {
-    "baselineCommit": "8ae9fa12e97b0f94914db9de8994348eb50460e9",
-    "candidateCommit": "4a40f09b77b76a9b411bbb688f63bf5430866336",
-    "requestsPerSample": 96,
+  "destinationPathValidation": {
+    "baselineCommit": "4f6a74e0aaad6302e122909b93b3735998c3afce",
+    "candidateCommit": "74d4d1ae650941c92e593a861172e61f2ef7a6c5",
+    "canonicalPathCasesCompared": 4615,
+    "validationsPerSample": 256,
     "warmSamples": 7,
-    "baselineMedianAllocationEvents": 3072,
-    "candidateMedianAllocationEvents": 1920,
-    "baselineLoadedSceneReads": 96,
-    "candidateLoadedSceneReads": 0,
-    "baselineSamples": [
+    "workloads": [
       {
-        "sample": 0,
-        "requests": 96,
-        "loadedSceneReads": 96,
-        "allocationEvents": 3072,
-        "elapsedTicks": 24294,
-        "frequency": 10000000
+        "sceneCount": 1,
+        "baselineMedianAllocationEvents": 3072,
+        "candidateMedianAllocationEvents": 1280,
+        "baselineSamples": [
+          {
+            "sceneCount": 1,
+            "sample": 0,
+            "validations": 256,
+            "allocationEvents": 3072,
+            "elapsedTicks": 48456,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 1,
+            "sample": 1,
+            "validations": 256,
+            "allocationEvents": 3072,
+            "elapsedTicks": 19889,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 1,
+            "sample": 2,
+            "validations": 256,
+            "allocationEvents": 3072,
+            "elapsedTicks": 20168,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 1,
+            "sample": 3,
+            "validations": 256,
+            "allocationEvents": 3072,
+            "elapsedTicks": 60679,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 1,
+            "sample": 4,
+            "validations": 256,
+            "allocationEvents": 3072,
+            "elapsedTicks": 17930,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 1,
+            "sample": 5,
+            "validations": 256,
+            "allocationEvents": 3072,
+            "elapsedTicks": 14414,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 1,
+            "sample": 6,
+            "validations": 256,
+            "allocationEvents": 3072,
+            "elapsedTicks": 15175,
+            "frequency": 10000000
+          }
+        ],
+        "candidateSamples": [
+          {
+            "sceneCount": 1,
+            "sample": 0,
+            "validations": 256,
+            "allocationEvents": 1280,
+            "elapsedTicks": 9850,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 1,
+            "sample": 1,
+            "validations": 256,
+            "allocationEvents": 1280,
+            "elapsedTicks": 14201,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 1,
+            "sample": 2,
+            "validations": 256,
+            "allocationEvents": 1280,
+            "elapsedTicks": 15049,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 1,
+            "sample": 3,
+            "validations": 256,
+            "allocationEvents": 1280,
+            "elapsedTicks": 14243,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 1,
+            "sample": 4,
+            "validations": 256,
+            "allocationEvents": 1280,
+            "elapsedTicks": 20933,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 1,
+            "sample": 5,
+            "validations": 256,
+            "allocationEvents": 1280,
+            "elapsedTicks": 10984,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 1,
+            "sample": 6,
+            "validations": 256,
+            "allocationEvents": 1280,
+            "elapsedTicks": 9842,
+            "frequency": 10000000
+          }
+        ]
       },
       {
-        "sample": 1,
-        "requests": 96,
-        "loadedSceneReads": 96,
-        "allocationEvents": 3072,
-        "elapsedTicks": 28912,
-        "frequency": 10000000
-      },
-      {
-        "sample": 2,
-        "requests": 96,
-        "loadedSceneReads": 96,
-        "allocationEvents": 3072,
-        "elapsedTicks": 34117,
-        "frequency": 10000000
-      },
-      {
-        "sample": 3,
-        "requests": 96,
-        "loadedSceneReads": 96,
-        "allocationEvents": 3072,
-        "elapsedTicks": 57271,
-        "frequency": 10000000
-      },
-      {
-        "sample": 4,
-        "requests": 96,
-        "loadedSceneReads": 96,
-        "allocationEvents": 3072,
-        "elapsedTicks": 40723,
-        "frequency": 10000000
-      },
-      {
-        "sample": 5,
-        "requests": 96,
-        "loadedSceneReads": 96,
-        "allocationEvents": 3072,
-        "elapsedTicks": 103199,
-        "frequency": 10000000
-      },
-      {
-        "sample": 6,
-        "requests": 96,
-        "loadedSceneReads": 96,
-        "allocationEvents": 3072,
-        "elapsedTicks": 29514,
-        "frequency": 10000000
+        "sceneCount": 24,
+        "baselineMedianAllocationEvents": 48896,
+        "candidateMedianAllocationEvents": 2816,
+        "baselineSamples": [
+          {
+            "sceneCount": 24,
+            "sample": 0,
+            "validations": 256,
+            "allocationEvents": 48896,
+            "elapsedTicks": 273288,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 24,
+            "sample": 1,
+            "validations": 256,
+            "allocationEvents": 48896,
+            "elapsedTicks": 312032,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 24,
+            "sample": 2,
+            "validations": 256,
+            "allocationEvents": 48896,
+            "elapsedTicks": 288882,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 24,
+            "sample": 3,
+            "validations": 256,
+            "allocationEvents": 48896,
+            "elapsedTicks": 265615,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 24,
+            "sample": 4,
+            "validations": 256,
+            "allocationEvents": 48896,
+            "elapsedTicks": 284963,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 24,
+            "sample": 5,
+            "validations": 256,
+            "allocationEvents": 48896,
+            "elapsedTicks": 235406,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 24,
+            "sample": 6,
+            "validations": 256,
+            "allocationEvents": 48896,
+            "elapsedTicks": 211407,
+            "frequency": 10000000
+          }
+        ],
+        "candidateSamples": [
+          {
+            "sceneCount": 24,
+            "sample": 0,
+            "validations": 256,
+            "allocationEvents": 2816,
+            "elapsedTicks": 131989,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 24,
+            "sample": 1,
+            "validations": 256,
+            "allocationEvents": 2816,
+            "elapsedTicks": 125434,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 24,
+            "sample": 2,
+            "validations": 256,
+            "allocationEvents": 2816,
+            "elapsedTicks": 127909,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 24,
+            "sample": 3,
+            "validations": 256,
+            "allocationEvents": 2816,
+            "elapsedTicks": 109552,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 24,
+            "sample": 4,
+            "validations": 256,
+            "allocationEvents": 2816,
+            "elapsedTicks": 177803,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 24,
+            "sample": 5,
+            "validations": 256,
+            "allocationEvents": 2816,
+            "elapsedTicks": 178412,
+            "frequency": 10000000
+          },
+          {
+            "sceneCount": 24,
+            "sample": 6,
+            "validations": 256,
+            "allocationEvents": 2816,
+            "elapsedTicks": 109891,
+            "frequency": 10000000
+          }
+        ]
       }
     ],
-    "candidateSamples": [
-      {
-        "sample": 0,
-        "requests": 96,
-        "loadedSceneReads": 0,
-        "allocationEvents": 1920,
-        "elapsedTicks": 14067,
-        "frequency": 10000000
-      },
-      {
-        "sample": 1,
-        "requests": 96,
-        "loadedSceneReads": 0,
-        "allocationEvents": 1920,
-        "elapsedTicks": 20039,
-        "frequency": 10000000
-      },
-      {
-        "sample": 2,
-        "requests": 96,
-        "loadedSceneReads": 0,
-        "allocationEvents": 1920,
-        "elapsedTicks": 17797,
-        "frequency": 10000000
-      },
-      {
-        "sample": 3,
-        "requests": 96,
-        "loadedSceneReads": 0,
-        "allocationEvents": 1920,
-        "elapsedTicks": 19373,
-        "frequency": 10000000
-      },
-      {
-        "sample": 4,
-        "requests": 96,
-        "loadedSceneReads": 0,
-        "allocationEvents": 1920,
-        "elapsedTicks": 18034,
-        "frequency": 10000000
-      },
-      {
-        "sample": 5,
-        "requests": 96,
-        "loadedSceneReads": 0,
-        "allocationEvents": 1920,
-        "elapsedTicks": 11570,
-        "frequency": 10000000
-      },
-      {
-        "sample": 6,
-        "requests": 96,
-        "loadedSceneReads": 0,
-        "allocationEvents": 1920,
-        "elapsedTicks": 11221,
-        "frequency": 10000000
-      }
-    ],
-    "scope": "Public additive admission with 64 unrestricted authored destinations and the same policy denial before scene mutation in both versions.",
-    "measurementBasis": "Calibrated Unity GC.Alloc event counts on the calling thread. Elapsed ticks are retained for provenance. No wall-time or whole-transition speedup is inferred."
+    "scope": "Shared structural validation of valid replacement destinations with one or 24 project or package scene paths.",
+    "measurementBasis": "Calibrated Unity GC.Alloc event counts on the calling thread. Elapsed ticks are retained for provenance. The probe measures destination validation only."
   }
 }

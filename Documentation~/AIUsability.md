@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge Scene Loading and Bootstrap
 
-Release 0.7.14 is selected through the authoritative Commandments catalogue. `ForgeCapabilities.json` declares implemented source, not acceptance. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git only after publication.
+Release 0.7.15 is selected through the authoritative Commandments catalogue. `ForgeCapabilities.json` declares implemented source, not acceptance. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git only after publication.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -68,7 +68,7 @@ This release's evidence includes the native replacement recipe and readiness ben
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.14",
+  "packageVersion": "0.7.15",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0"

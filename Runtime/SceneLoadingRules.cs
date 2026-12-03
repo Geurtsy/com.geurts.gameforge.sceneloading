@@ -38,9 +38,25 @@ namespace Geurts.GameForge.SceneLoading
         /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public static bool CanonicalScenePath(string path)
         {
-            if (string.IsNullOrWhiteSpace(path) || path.Contains("\\") || !path.EndsWith(".unity", StringComparison.Ordinal)
-                || !(path.StartsWith("Assets/", StringComparison.Ordinal) || path.StartsWith("Packages/", StringComparison.Ordinal))) return false;
-            foreach (string segment in path.Split('/')) if (segment.Length == 0 || segment == "." || segment == "..") return false;
+            if (string.IsNullOrWhiteSpace(path) || !path.EndsWith(".unity", StringComparison.Ordinal) ||
+                !(path.StartsWith("Assets/", StringComparison.Ordinal) || path.StartsWith("Packages/", StringComparison.Ordinal)))
+                return false;
+
+            int segmentStart = 0;
+            for (int index = 0; index < path.Length; index++)
+            {
+                char character = path[index];
+                if (character == '\\') return false;
+                if (character != '/') continue;
+
+                int length = index - segmentStart;
+                if (length == 0 || (path[segmentStart] == '.' &&
+                    (length == 1 || (length == 2 && path[segmentStart + 1] == '.'))))
+                    return false;
+                segmentStart = index + 1;
+            }
+
+            // The required suffix makes the final segment nonempty and rules out "." and "..".
             return true;
         }
         /// <summary>Evaluates the destination's scene paths, mode and bootstrap ownership using the shared read-only admission rules.</summary>
@@ -78,21 +94,21 @@ namespace Geurts.GameForge.SceneLoading
             var unique = new HashSet<string>(StringComparer.Ordinal);
             for (int index = 0; index < paths.Count; index++)
             {
-                string path = paths[index], field = "scenePaths[" + index + "]";
+                string path = paths[index];
                 if (!CanonicalScenePath(path))
                 {
                     const string message = "Use a canonical Assets/ or Packages/ scene asset path ending in .unity, with forward slashes and no traversal segments.";
-                    if (Report(issues, "Scene change", field, message)) return message; continue;
+                    if (ReportScenePath(issues, index, message)) return message; continue;
                 }
-                if (!unique.Add(path)) { string message = "Remove the duplicate scene path: " + path; if (Report(issues, "Scene change", field, message)) return message; continue; }
+                if (!unique.Add(path)) { string message = "Remove the duplicate scene path: " + path; if (ReportScenePath(issues, index, message)) return message; continue; }
                 if (path == bootstrap)
                 {
                     const string message = "Bootstrap is retained separately and cannot be a gameplay load/unload target.";
-                    if (Report(issues, "Scene change", field, message)) return message; continue;
+                    if (ReportScenePath(issues, index, message)) return message; continue;
                 }
                 if (mode != SCENE_LOAD_MODE.UNLOAD && loadability != null)
                 {
-                    string message = loadability(path); if (message != null && Report(issues, "Scene change", field, message)) return message;
+                    string message = loadability(path); if (message != null && ReportScenePath(issues, index, message)) return message;
                 }
             }
             const string main = "Select exactly one main scene from the destination's scene paths.";
@@ -130,6 +146,14 @@ namespace Geurts.GameForge.SceneLoading
             if (settings.inputBlocking == SCENE_INPUT_BLOCKING.CUSTOM && !settings.InputBlockerAsset && string.IsNullOrWhiteSpace(settings.customInputBlockerResource) && Report(issues, "Gameplay input", "customInputBlockerResource", input)) return input;
             return null;
         }
+        /// <summary>Builds an indexed path label only when supplying a collected authoring finding.</summary>
+        /// <param name="issues">The Editor's finding list, or null for fail-first validation.</param>
+        /// <param name="index">The path's position in the authored destination.</param>
+        /// <param name="message">The reason the path failed admission.</param>
+        /// <returns>True when validation stops at the first failure.</returns>
+        private static bool ReportScenePath(List<SceneLoadingRuleIssue> issues, int index, string message) =>
+            issues == null || Report(issues, "Scene change", "scenePaths[" + index + "]", message);
+
         /// <summary>Reports a finding and signals whether the caller should return immediately.</summary>
         /// <param name="issues">The optional collection for all findings.</param>
         /// <param name="section">The affected authoring section.</param>

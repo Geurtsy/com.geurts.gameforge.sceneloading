@@ -123,6 +123,8 @@ namespace Geurts.GameForge.SceneLoading.Tests
             int availabilityCalls = 0;
             var issues = SceneLoadingRules.DestinationIssues(destination, SCENE_LOAD_MODE.REPLACE_GAMEPLAY, "Assets/Boot.unity", path => { availabilityCalls++; return "Unavailable " + path; });
             Assert.That(issues.Count, Is.EqualTo(4), "Canonical path, availability, duplicate and main-scene issues all remain visible.");
+            Assert.That(issues.Select(issue => issue.Field), Is.EqualTo(new[]
+                { "scenePaths[0]", "scenePaths[1]", "scenePaths[2]", "mainScenePath" }));
             Assert.That(availabilityCalls, Is.EqualTo(1), "Invalid/duplicate paths never trigger unrelated availability work.");
             Assert.That(SceneLoadingRules.ValidateDestination(destination, SCENE_LOAD_MODE.REPLACE_GAMEPLAY, "Assets/Boot.unity"), Is.EqualTo(issues[0].Message));
             Assert.That(destination.noCheats, Is.False, "Protected-destination policy remains runtime admission's responsibility.");

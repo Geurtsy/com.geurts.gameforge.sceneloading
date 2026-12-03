@@ -1,6 +1,6 @@
 {
   "name": "com.geurts.gameforge.sceneloading",
-  "version": "0.7.14",
+  "version": "0.7.15",
   "displayName": "Geurts Game Forge Scene Loading and Bootstrap",
   "description": "Persistent bootstrap, scene destinations, readiness, transitions and framework-independent shared-scene cooperation. Requires licensed Odin Inspector and Quantum Console.",
   "unity": "6000.6",
