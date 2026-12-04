@@ -1,0 +1,302 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using Geurts.GameForge.God;
+using Geurts.GameForge.SceneLoading;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Geurts.GameForge.SceneLoading.Validation
+{
+    /// <summary>Exercises required readiness against an actual loaded Windows player scene.</summary>
+    public sealed class PlayerReadinessDeclaration : MonoBehaviour, IForgePoolScenePreparation
+    {
+        internal FORGE_POOL_RESULT Result;
+        internal int Calls;
+        internal bool Required = true;
+        internal Action Observed;
+        public bool RequiresBlockingPreparation => Required;
+
+        /// <summary>Records each invocation and returns this fixture's selected preparedness result.</summary>
+        /// <param name="cancellationToken">The current readiness operation token.</param>
+        /// <returns>The configured required pool result.</returns>
+        public Task<ForgePoolResult> PreparePoolsAsync(CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            Calls++;
+            Observed?.Invoke();
+            return Task.FromResult(new ForgePoolResult(Result));
+        }
+    }
+
+    /// <summary>Runs the headless readiness probe only in the dedicated validation player.</summary>
+    public static class SceneReadinessPlayerProbe
+    {
+        private const string Destination = "Assets/_Project/Scenes/Test/SCN_Recipe_First.unity";
+
+        /// <summary>Loads real content additively and checks required readiness, cancellation, failure and retry.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static async void Run()
+        {
+            if (Application.isEditor) return;
+            try
+            {
+                var bootstrap = SceneManager.GetActiveScene();
+                Require(bootstrap.name == "SCN_BigBang", "bootstrap starts first");
+                await Wait(SceneManager.LoadSceneAsync(Destination, LoadSceneMode.Additive));
+                var scene = SceneManager.GetSceneByPath(Destination);
+                Require(scene.isLoaded && bootstrap.isLoaded, "bootstrap survives additive load");
+                var required = Create(scene, "CTRL_Readiness_Required");
+                var nested = Create(scene, "CTRL_Readiness_Nested");
+                nested.transform.SetParent(required.transform, false);
+                var optional = Create(scene, "CTRL_Readiness_Optional");
+                optional.Required = false;
+                var order = new System.Collections.Generic.List<string>();
+                required.Observed = () => order.Add("root");
+                nested.Observed = () => order.Add("nested");
+                var ignored = Create(scene, "CTRL_Readiness_Disabled");
+                ignored.enabled = false;
+                var inactiveRoot = Create(scene, "CTRL_Readiness_InactiveRoot");
+                inactiveRoot.gameObject.SetActive(false);
+                var inactiveBranch = Create(scene, "CTRL_Readiness_InactiveBranch");
+                inactiveBranch.transform.SetParent(required.transform, false);
+                inactiveBranch.gameObject.SetActive(false);
+                var inheritedInactive = Create(scene, "CTRL_Readiness_ChildOfInactiveRoot");
+                inheritedInactive.transform.SetParent(inactiveRoot.transform, false);
+                var registry = new SceneReadinessRegistry();
+                int hooks = 0;
+                using var hook = registry.Register(Destination, _ => { hooks++; return Task.CompletedTask; });
+
+                required.Result = FORGE_POOL_RESULT.SERVICE_UNAVAILABLE;
+                try
+                {
+                    await registry.PrepareAsync(Destination, CancellationToken.None);
+                    throw new InvalidOperationException("Required failure must be observable.");
+                }
+                catch (InvalidOperationException error) when (error.Message.Contains("Required pool preparation failed: SERVICE_UNAVAILABLE"))
+                { Require(required.Calls == 1 && hooks == 1 && bootstrap.isLoaded, "required provider failure retained"); }
+
+                required.Result = FORGE_POOL_RESULT.CANCELLED;
+                try
+                {
+                    await registry.PrepareAsync(Destination, CancellationToken.None);
+                    throw new InvalidOperationException("Required cancellation must be observable.");
+                }
+                catch (OperationCanceledException)
+                { Require(required.Calls == 2 && hooks == 2 && bootstrap.isLoaded, "cancellation stops readiness"); }
+
+                Require(nested.Calls == 0 && optional.Calls == 0, "later declarations waited through failures");
+                order.Clear();
+                required.Result = FORGE_POOL_RESULT.OK;
+                await registry.PrepareAsync(Destination, CancellationToken.None);
+                Require(required.Calls == 3 && hooks == 3 && ignored.Calls == 0, "retry succeeds and skips disabled declarations");
+                Require(inactiveRoot.Calls == 0 && inactiveBranch.Calls == 0 && inheritedInactive.Calls == 0,
+                    "inactive branches skip pool preparation");
+                Require(nested.Calls == 1 && optional.Calls == 0 && order.Count == 2 &&
+                    order[0] == "root" && order[1] == "nested", "required declarations retain hierarchy order");
+                await CheckAdmission(bootstrap, scene);
+                await CheckInventory(bootstrap, scene);
+                await Wait(SceneManager.UnloadSceneAsync(scene));
+                Require(!scene.isLoaded && bootstrap.isLoaded, "native cleanup retains bootstrap");
+                File.WriteAllText("scene-readiness-result.txt", "PASS: real additive load, provider failure, cancellation, retry, disabled declaration, inactive branches, required declaration order, transition restriction admission, ordered authored inventory, logical-path mapping, caller-scene exclusion, inventory timing, bootstrap retention");
+                Application.Quit(0);
+            }
+            catch (Exception error)
+            {
+                File.WriteAllText("scene-readiness-result.txt", "FAIL: " + error);
+                Application.Quit(3);
+            }
+        }
+
+
+        /// <summary>Verifies ordered native paths, logical mapping, and caller-owned scene exclusion.</summary>
+        /// <param name="bootstrap">The first build scene.</param>
+        /// <param name="first">The loaded first destination.</param>
+        private static async Task CheckInventory(Scene bootstrap, Scene first)
+        {
+            const string secondPath = "Assets/_Project/Scenes/Test/SCN_Recipe_Second.unity";
+            string bootstrapPath = bootstrap.path;
+            string firstPath = first.path;
+            var backend = new UnitySceneBackend(bootstrapPath);
+            var singleDestination = new[] { bootstrapPath, firstPath };
+            Require(System.Linq.Enumerable.SequenceEqual(backend.LoadedScenePaths, singleDestination), "initial loaded paths retain order");
+            await Wait(SceneManager.LoadSceneAsync(secondPath, LoadSceneMode.Additive));
+            var second = SceneManager.GetSceneByPath(secondPath);
+            var caller = SceneManager.CreateScene("SCN_InventoryCaller");
+            try
+            {
+                var paths = new[] { bootstrapPath, firstPath, secondPath };
+                Require(caller.isLoaded && string.IsNullOrEmpty(caller.path), "caller scene is loaded and pathless");
+                Require(System.Linq.Enumerable.SequenceEqual(backend.LoadedScenePaths, paths), "authored paths retain native order and exclude caller");
+                var previousMapping = SceneLoadingEditorBridge.ToLogicalPath;
+                try
+                {
+                    var mappedPaths = new[] { bootstrapPath, secondPath };
+                    SceneLoadingEditorBridge.ToLogicalPath = path => path == firstPath ? string.Empty : path;
+                    Require(System.Linq.Enumerable.SequenceEqual(backend.LoadedScenePaths, mappedPaths), "blank mappings are excluded");
+                    SceneLoadingEditorBridge.ToLogicalPath = path => path == firstPath ? "Assets/SCN_InventoryLogical.unity" : path;
+                    mappedPaths = new[] { bootstrapPath, "Assets/SCN_InventoryLogical.unity", secondPath };
+                    Require(System.Linq.Enumerable.SequenceEqual(backend.LoadedScenePaths, mappedPaths), "logical mapping retains native scene order");
+                }
+                finally { SceneLoadingEditorBridge.ToLogicalPath = previousMapping; }
+
+                CompareInventory(backend, paths);
+            }
+            finally
+            {
+                await Wait(SceneManager.UnloadSceneAsync(caller));
+                await Wait(SceneManager.UnloadSceneAsync(second));
+            }
+            Require(System.Linq.Enumerable.SequenceEqual(backend.LoadedScenePaths, singleDestination), "native unload updates the next snapshot");
+        }
+
+        /// <summary>Alternates the exact released path loop with the production candidate on one native scene group.</summary>
+        /// <param name="backend">The production backend under qualification.</param>
+        /// <param name="expected">The expected ordered authored paths.</param>
+        private static void CompareInventory(UnitySceneBackend backend, string[] expected)
+        {
+            Func<IReadOnlyList<string>> candidate = () => backend.LoadedScenePaths;
+            Require(System.Linq.Enumerable.SequenceEqual(ReadReleasedInventory(), expected), "released path loop matches the native inventory");
+            Require(System.Linq.Enumerable.SequenceEqual(candidate(), expected), "candidate path loop matches the native inventory");
+            for (int warmup = 0; warmup < 64; warmup++)
+            {
+                ReadReleasedInventory();
+                candidate();
+            }
+
+            const int iterations = 16384;
+            Func<IReadOnlyList<string>> released = ReadReleasedInventory;
+            for (int sample = 0; sample < 7; sample++)
+            {
+                (long elapsed, long allocated) before;
+                (long elapsed, long allocated) after;
+                if (sample % 2 == 0)
+                {
+                    before = MeasureInventory(released, expected.Length, iterations);
+                    after = MeasureInventory(candidate, expected.Length, iterations);
+                }
+                else
+                {
+                    after = MeasureInventory(candidate, expected.Length, iterations);
+                    before = MeasureInventory(released, expected.Length, iterations);
+                }
+                Debug.Log(FormattableString.Invariant(
+                    $"forge-scene-inventory,{expected.Length},{iterations},{sample},{before.elapsed},{after.elapsed},{System.Diagnostics.Stopwatch.Frequency},{before.allocated},{after.allocated}"));
+            }
+        }
+
+        /// <summary>Measures elapsed time and managed allocation while reading the same scene group.</summary>
+        /// <param name="read">The selected inventory implementation.</param>
+        /// <param name="expectedCount">The expected inventory size on each call.</param>
+        /// <param name="iterations">The fixed number of reads in one sample.</param>
+        /// <returns>Elapsed stopwatch ticks and caller-thread allocated bytes.</returns>
+        private static (long elapsed, long allocated) MeasureInventory(Func<IReadOnlyList<string>> read, int expectedCount, int iterations)
+        {
+            int observed = 0;
+            long prior = GC.GetAllocatedBytesForCurrentThread();
+            long start = System.Diagnostics.Stopwatch.GetTimestamp();
+            for (int index = 0; index < iterations; index++) observed += read().Count;
+            long elapsed = System.Diagnostics.Stopwatch.GetTimestamp() - start;
+            long allocated = GC.GetAllocatedBytesForCurrentThread() - prior;
+            Require(observed == expectedCount * iterations, "each sample returned the same scene count");
+            return (elapsed, allocated);
+        }
+
+        /// <summary>Reads the released inventory loop with its original call to the logical scene mapper.</summary>
+        /// <returns>The released algorithm's loaded authored scene paths.</returns>
+        private static IReadOnlyList<string> ReadReleasedInventory()
+        {
+            var result = new List<string>(SceneManager.sceneCount);
+            for (int index = 0; index < SceneManager.sceneCount; index++)
+            {
+                var scene = SceneManager.GetSceneAt(index);
+                // Runtime-created and unsaved scenes cannot be owned by this path-based loader.
+                if (!scene.isLoaded || string.IsNullOrWhiteSpace(scene.path)) continue;
+                string path = UnitySceneBackend.Logical(scene.path);
+                if (!string.IsNullOrWhiteSpace(path)) result.Add(path);
+            }
+            return result;
+        }
+
+        /// <summary>Checks that real retained scenes affect admission only when they survive the transition.</summary>
+        private static async Task CheckAdmission(Scene bootstrap, Scene retained)
+        {
+            var settings = new SceneLoadingSettings { bootstrapScenePath = bootstrap.path };
+            var retainedSettings = new SceneDestination
+            {
+                id = "restricted_retained", mainScenePath = retained.path,
+                scenePaths = new System.Collections.Generic.List<string> { retained.path }
+            };
+            settings.destinations.Add(retainedSettings);
+            var policy = new AdmissionPolicy();
+            using var presentation = new SceneLoadingPresentation(null);
+            var service = new SceneLoadingService(settings, new UnitySceneBackend(bootstrap.path), presentation, null, policy: policy);
+            try
+            {
+                const string next = "Assets/_Project/Scenes/Test/SCN_Recipe_Second.unity";
+                var requested = new SceneDestination
+                {
+                    id = "incoming", mainScenePath = next,
+                    scenePaths = new System.Collections.Generic.List<string> { next }
+                };
+                var additive = new SceneLoadRequest(SCENE_LOAD_MODE.LOAD_ADDITIVE, requested, false, false);
+                var replacement = new SceneLoadRequest(SCENE_LOAD_MODE.REPLACE_GAMEPLAY, requested, false, false);
+                Require((await service.ExecuteAsync(additive)).Error == "Probe denial." && !policy.NoCheats,
+                    "unrestricted additive admission before settings change");
+                retainedSettings.noCheats = true;
+                Require((await service.ExecuteAsync(additive)).Error == "Probe denial." && policy.NoCheats,
+                    "additive limitation tracks the actual loaded protected scene");
+                Require((await service.ExecuteAsync(replacement)).Error == "Probe denial." && !policy.NoCheats,
+                    "replacement does not import outgoing restrictions");
+                Require(bootstrap.isLoaded && retained.isLoaded && !SceneManager.GetSceneByPath(next).isLoaded,
+                    "admission denial preserves both loaded scenes");
+            }
+            finally { await service.StopAsync(); }
+        }
+
+        /// <summary>Captures the actual service admission result without changing scene ownership.</summary>
+        private sealed class AdmissionPolicy : ISceneEntryPolicy
+        {
+            internal bool NoCheats;
+            /// <summary>Records the effective restriction and rejects execution.</summary>
+            public bool TryEnter(SceneDestination destination, out string reason)
+            {
+                NoCheats = destination.noCheats;
+                reason = "Probe denial.";
+                return false;
+            }
+            /// <summary>Rejects attempts to commit an already denied request.</summary>
+            public bool CommitEntry(SceneDestination destination, out string reason) => throw new InvalidOperationException();
+        }
+        /// <summary>Creates the required declaration inside the loaded content scene.</summary>
+        /// <param name="scene">The authored scene to own the declaration.</param>
+        /// <param name="name">The fixture root name.</param>
+        /// <returns>The attached readiness declaration.</returns>
+        private static PlayerReadinessDeclaration Create(Scene scene, string name)
+        {
+            var owner = new GameObject(name);
+            SceneManager.MoveGameObjectToScene(owner, scene);
+            return owner.AddComponent<PlayerReadinessDeclaration>();
+        }
+
+        /// <summary>Waits for the accepted native operation before inspecting its scene state.</summary>
+        /// <param name="operation">The Unity load or unload operation.</param>
+        /// <returns>The operation's completion task.</returns>
+        private static async Task Wait(AsyncOperation operation)
+        {
+            Require(operation != null, "native operation accepted");
+            while (!operation.isDone) await Task.Yield();
+        }
+
+        /// <summary>Fails immediately when a fixture invariant does not hold.</summary>
+        /// <param name="passes">Whether the expected behavior occurred.</param>
+        /// <param name="check">The invariant being checked.</param>
+        private static void Require(bool passes, string check)
+        {
+            if (!passes) throw new InvalidOperationException(check);
+        }
+    }
+}

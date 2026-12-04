@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.19
+
+- Read each loaded scene's native path once when taking the managed inventory snapshot.
+
 ## 0.7.18
 
 - Query pool preparation providers directly during scene readiness. Preserve active filtering and hierarchy order.

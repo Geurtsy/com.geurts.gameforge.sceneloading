@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.18",
+  "packageVersion": "0.7.19",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -78,7 +78,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Unity 6000.6.10f1 exact Git typed pool readiness discovery, ordered required providers, cancellation, integration recipe and silent Windows x64 Mono lifecycle.",
+    "scope": "Unity 6000.6.10f1 exact Git native scene ownership, integration recipe, and Windows x64 Mono ordered inventory timing and lifecycle.",
     "unverified": [
       "New IL2CPP and hardware or physical-device acceptance were outside this follow-up."
     ]
