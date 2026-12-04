@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.18",
+  "packageVersion": "0.7.19",
   "maturity": "pre_release",
   "prerequisites": [
     {

@@ -51,7 +51,7 @@ namespace Geurts.GameForge.SceneLoading
             if (!Application.isPlaying) throw new OperationCanceledException("Scene operations are unavailable outside Play Mode.");
         }
 
-        /// <summary>Lists loaded, addressable authored scenes; pathless scenes retain their caller-owned lifetime.</summary>
+        /// <summary>Lists loaded, addressable authored scenes in native order; pathless scenes remain caller-owned.</summary>
         public IReadOnlyList<string> LoadedScenePaths
         {
             get
@@ -61,8 +61,10 @@ namespace Geurts.GameForge.SceneLoading
                 {
                     var scene = SceneManager.GetSceneAt(index);
                     // Runtime-created and unsaved scenes cannot be owned by this path-based loader.
-                    if (!scene.isLoaded || string.IsNullOrWhiteSpace(scene.path)) continue;
-                    string path = Logical(scene.path);
+                    if (!scene.isLoaded) continue;
+                    string nativePath = scene.path;
+                    if (string.IsNullOrWhiteSpace(nativePath)) continue;
+                    string path = Logical(nativePath);
                     if (!string.IsNullOrWhiteSpace(path)) result.Add(path);
                 }
                 return result;

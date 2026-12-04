@@ -1,6 +1,6 @@
 # Scene Loading and Bootstrap: Getting Started
 
-**Version:** 0.7.18
+**Version:** 0.7.19
 
 This guide describes package-specific implementation. It does not replace the authoritative Geurts documentation or define game-specific destinations, menus, saves or networking choices.
 
@@ -165,7 +165,7 @@ The [current verification record](AIUsabilityValidation.json) binds the exact fi
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.18",
+  "packageVersion": "0.7.19",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0"

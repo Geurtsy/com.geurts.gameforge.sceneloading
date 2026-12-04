@@ -80,6 +80,8 @@ Do not add `-quit` to the asynchronous test run. Require completed process exit 
 
 ## Pathless-scene regression
 
+The native backend reads each loaded scene path once per inventory snapshot. It maps authored paths to their logical identities in native scene order and excludes blank native or logical identities.
+
 The owning Editor assembly includes [UnitySceneBackendOwnershipTests](../Tests/Editor/UnitySceneBackendOwnershipTests.cs). Run `Geurts.GameForge.SceneLoading.Tests.UnitySceneBackendOwnershipTests`: four cases borrow an existing loaded pathless scene for read-only assertions, or create an additive unsaved scene only when none exists. They assert that managed inventory has no blank paths and blank IsLoaded calls cannot address it. Cleanup closes only a scene created by this test and restores the original active scene; borrowed runner/user scenes and their contents stay untouched. This avoids Unity's prohibition on additive NewScene when an untitled scene is already open. Static inspection cannot establish Unity's native blank-path lookup behavior, so these engine regressions are necessary. Setup failures do not prove the contract failed.
 
 For an old-pin red baseline, copy that exact public-only test source into a disposable Editor test assembly referencing the old package. Remove that auxiliary imported source before resolving the candidate package, which already contains the class. Never modify UPM caches. The existing recipe test above additionally checks real replacement retains its runtime-created `LocalPhysicsMode.Physics2D` scene and world root, unloads outgoing authored content and retains bootstrap. Successful cleanup explicitly unloads the caller scene; failed runs leave cleanup to the existing isolated Play-session teardown. Record red/green results against their actual Git pins; current parent-run source-matched results are in the release record, while historical red results retain their original pins.
@@ -88,7 +90,7 @@ For an old-pin red baseline, copy that exact public-only test source into a disp
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.18",
+  "packageVersion": "0.7.19",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0"
