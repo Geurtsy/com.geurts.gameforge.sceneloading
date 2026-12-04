@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.17
+
+- Verify committed Unity metadata in the existing Windows release job.
+
 ## 0.7.16
 
 - Set up timeout and cancellation monitoring only when scene work is still pending. Create the delayed presentation token only when its loading screen is enabled.
