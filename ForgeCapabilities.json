@@ -78,7 +78,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Exact Git Unity 6000.6.10f1 Editor checks, isolated Windows x64 Mono runtime validation and strict compiler replay.",
+    "scope": "Unity 6000.6.10f1 exact Git typed pool readiness discovery, ordered required providers, cancellation, integration recipe and silent Windows x64 Mono lifecycle.",
     "unverified": [
       "New IL2CPP and hardware or physical-device acceptance were outside this follow-up."
     ]
