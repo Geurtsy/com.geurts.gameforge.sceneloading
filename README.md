@@ -6,11 +6,11 @@ This release requires **God 0.38.3**. Optional peer integrations retain their ex
 
 **Package:** com.geurts.gameforge.sceneloading
 
-**Version:** 0.7.17
+**Version:** 0.7.18
 
 **Unity minimum:** 6000.6.3f1. This release was verified on Unity 6000.6.10f1.
 
-Scene readiness reuses traversal buffers to discover required pool declarations in a loaded scene. The [0.7.8 evidence](Documentation~/History/AIUsabilityValidation-0.7.8.json) retains the readiness scan measurements. Current Editor validation reuses scene asset lookups across authored fields and indexes the effective Build Profile's enabled paths once per check. The [previous 0.7.6 evidence](Documentation~/History/AIUsabilityValidation-0.7.6.json) retains its original source and fixture.
+Scene readiness queries pool preparation providers directly in the loaded scene and reuses traversal buffers. Enabled required declarations are still prepared in hierarchy order. The [0.7.8 evidence](Documentation~/History/AIUsabilityValidation-0.7.8.json) retains the readiness scan measurements. Current Editor validation reuses scene asset lookups across authored fields and indexes the effective Build Profile's enabled paths once per check. The [previous 0.7.6 evidence](Documentation~/History/AIUsabilityValidation-0.7.6.json) retains its original source and fixture.
 
 This reusable brick retains the bootstrap scene while replacing or adding gameplay scenes. It coordinates destination groups, local transitions and loading screens, scene readiness, gameplay input ownership, timeout/draining/recovery, and framework-independent shared-scene orchestration.
 
@@ -82,7 +82,7 @@ See [integrated setup and current validation](Documentation~/IntegratedSetup.md)
 ```json
 {
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.17",
+  "packageVersion": "0.7.18",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0"

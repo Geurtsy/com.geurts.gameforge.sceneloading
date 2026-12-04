@@ -1,0 +1,136 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
+using Geurts.GameForge.God;
+using Geurts.GameForge.SceneLoading;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Pool;
+using UnityEngine.SceneManagement;
+
+namespace Geurts.GameForge.Validation
+{
+    /// <summary>Compares the production declaration scan with the released component traversal.</summary>
+    public sealed class ReadinessQueryProbe
+    {
+        private const int Passes = 128;
+
+        /// <summary>Verifies hierarchy order and active filtering before measuring the same scene with both queries.</summary>
+        /// <param name="noise">The unrelated behaviours distributed below the scene roots.</param>
+        [TestCase(0)]
+        [TestCase(2048)]
+        public void MeasuresReadinessDiscovery(int noise)
+        {
+            Assert.That(Application.isBatchMode && File.Exists("ScenePathValidation.marker"), Is.True);
+            var scene = EditorSceneManager.NewPreviewScene();
+            try
+            {
+                var first = Add(scene, "CTRL_ReadinessFirst", null).AddComponent<FixturePreparation>();
+                var nested = Add(scene, "CTRL_ReadinessNested", first.transform).AddComponent<FixturePreparation>();
+                var disabled = Add(scene, "CTRL_ReadinessDisabled", first.transform).AddComponent<FixturePreparation>();
+                disabled.enabled = false;
+                var inactive = Add(scene, "CTRL_ReadinessInactive", first.transform);
+                inactive.SetActive(false);
+                Add(scene, "CTRL_ReadinessInactiveChild", inactive.transform).AddComponent<FixturePreparation>();
+                Add(scene, "CTRL_ReadinessOptional", null).AddComponent<FixturePreparation>().Required = false;
+                var last = Add(scene, "CTRL_ReadinessLast", null).AddComponent<FixturePreparation>();
+                for (int index = 0; index < noise; index++)
+                    Add(scene, "CTRL_ReadinessUnrelated", index % 2 == 0 ? first.transform : last.transform).AddComponent<FixtureUnrelated>();
+                var expected = new IForgePoolScenePreparation[] { first, nested, last };
+                var nativeMethod = typeof(SceneReadinessRegistry).GetMethod("FindBlockingDeclarations", BindingFlags.NonPublic | BindingFlags.Static);
+                var actual = (Func<Scene, IReadOnlyList<IForgePoolScenePreparation>>)nativeMethod.CreateDelegate(
+                    typeof(Func<Scene, IReadOnlyList<IForgePoolScenePreparation>>));
+                Assert.That(actual(scene), Is.EqualTo(expected));
+                Assert.That(FindReleased(scene), Is.EqualTo(expected));
+                for (int warmup = 0; warmup < 32; warmup++)
+                {
+                    actual(scene);
+                    FindReleased(scene);
+                }
+
+                for (int sample = 0; sample < 7; sample++)
+                {
+                    long released, observed;
+                    if (sample % 2 == 0) { released = Measure(FindReleased, scene); observed = Measure(actual, scene); }
+                    else { observed = Measure(actual, scene); released = Measure(FindReleased, scene); }
+                    Console.WriteLine(FormattableString.Invariant(
+                        $"forge-readiness-query,{noise},{Passes},{sample},{released},{observed},{Stopwatch.Frequency}"));
+                }
+            }
+            finally { EditorSceneManager.ClosePreviewScene(scene); }
+        }
+
+        /// <summary>Creates one test-owned object in the preview scene or under an existing preview branch.</summary>
+        /// <param name="scene">The isolated fixture scene.</param>
+        /// <param name="name">A diagnostic label for the object.</param>
+        /// <param name="parent">The preview branch, when present.</param>
+        /// <returns>The created fixture object.</returns>
+        private static GameObject Add(Scene scene, string name, Transform parent)
+        {
+            var result = new GameObject(name);
+            SceneManager.MoveGameObjectToScene(result, scene);
+            if (parent) result.transform.SetParent(parent, false);
+            return result;
+        }
+
+        /// <summary>Measures repeated discovery and checks that each pass resolves the expected declaration count.</summary>
+        /// <param name="discover">The discovery implementation being sampled.</param>
+        /// <param name="scene">The already populated fixture scene.</param>
+        /// <returns>The elapsed stopwatch ticks.</returns>
+        private static long Measure(Func<Scene, IReadOnlyList<IForgePoolScenePreparation>> discover, Scene scene)
+        {
+            int observed = 0;
+            long start = Stopwatch.GetTimestamp();
+            for (int pass = 0; pass < Passes; pass++) observed += discover(scene).Count;
+            long elapsed = Stopwatch.GetTimestamp() - start;
+            Assert.That(observed, Is.EqualTo(3 * Passes));
+            return elapsed;
+        }
+
+        /// <summary>Finds active required pool declarations in scene hierarchy order before any asynchronous preparation begins.</summary>
+        /// <remarks>Runs even without a pool provider so required preparation failures remain visible.</remarks>
+        /// <param name="scene">The loaded native scene to scan.</param>
+        /// <returns>A snapshot of required declarations, or the shared empty array.</returns>
+        private static IReadOnlyList<IForgePoolScenePreparation> FindReleased(Scene scene)
+        {
+            // Reuse Unity traversal buffers and return them before awaiting project callbacks.
+            using var rootLease = ListPool<GameObject>.Get(out var roots);
+            using var componentLease = ListPool<MonoBehaviour>.Get(out var components);
+            scene.GetRootGameObjects(roots);
+            List<IForgePoolScenePreparation> declarations = null;
+            foreach (var root in roots)
+            {
+                if (!root || !root.activeInHierarchy) continue;
+                root.GetComponentsInChildren(false, components);
+                foreach (var component in components)
+                {
+                    // Only pool declarations need Unity's native active-state query.
+                    if (component is IForgePoolScenePreparation declaration && component && component.isActiveAndEnabled && declaration.RequiresBlockingPreparation)
+                        (declarations ??= new List<IForgePoolScenePreparation>()).Add(declaration);
+                }
+            }
+            return declarations == null ? Array.Empty<IForgePoolScenePreparation>() : declarations;
+        }
+
+        /// <summary>Represents a scene behaviour that does not take part in pool preparation.</summary>
+        private sealed class FixtureUnrelated : MonoBehaviour { }
+
+        /// <summary>Represents one required or optional authored declaration in the fixture hierarchy.</summary>
+        private sealed class FixturePreparation : MonoBehaviour, IForgePoolScenePreparation
+        {
+            internal bool Required = true;
+            public bool RequiresBlockingPreparation => Required;
+
+            /// <summary>Completes a fixture readiness call without external services.</summary>
+            /// <param name="cancellationToken">The operation owner's cancellation token.</param>
+            /// <returns>A completed preparation task.</returns>
+            public Task<ForgePoolResult> PreparePoolsAsync(CancellationToken cancellationToken = default) => Task.FromResult(default(ForgePoolResult));
+        }
+    }
+}

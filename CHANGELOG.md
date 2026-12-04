@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.18
+
+- Query pool preparation providers directly during scene readiness. Preserve active filtering and hierarchy order.
+
 ## 0.7.17
 
 - Verify committed Unity metadata in the existing Windows release job.

@@ -67,17 +67,17 @@ namespace Geurts.GameForge.SceneLoading
         {
             // Reuse Unity traversal buffers and return them before awaiting project callbacks.
             using var rootLease = ListPool<GameObject>.Get(out var roots);
-            using var componentLease = ListPool<MonoBehaviour>.Get(out var components);
+            using var componentLease = ListPool<IForgePoolScenePreparation>.Get(out var components);
             scene.GetRootGameObjects(roots);
             List<IForgePoolScenePreparation> declarations = null;
             foreach (var root in roots)
             {
                 if (!root || !root.activeInHierarchy) continue;
                 root.GetComponentsInChildren(false, components);
-                foreach (var component in components)
+                foreach (var declaration in components)
                 {
-                    // Only pool declarations need Unity's native active-state query.
-                    if (component is IForgePoolScenePreparation declaration && component && component.isActiveAndEnabled && declaration.RequiresBlockingPreparation)
+                    // The typed traversal only returns providers. Disabled behaviours still need a native active-state check.
+                    if (declaration is MonoBehaviour component && component && component.isActiveAndEnabled && declaration.RequiresBlockingPreparation)
                         (declarations ??= new List<IForgePoolScenePreparation>()).Add(declaration);
                 }
             }

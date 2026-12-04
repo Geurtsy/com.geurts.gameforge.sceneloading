@@ -1,41 +1,41 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.17",
+  "packageVersion": "0.7.18",
   "publicationReady": true,
-  "recordedUtc": "2026-12-04T01:00:18.149577+00:00",
-  "documentationAuthorityCommit": "0723e85ed47a4c4658358d4aeb1e029f15f23ec2",
-  "fixtureCommandmentsVersion": "0.81.165",
+  "recordedUtc": "2026-12-04T02:47:53.156318+00:00",
+  "documentationAuthorityCommit": "5aa2874d7dc5e58a208b998a342f9ca780aa8b66",
+  "fixtureCommandmentsVersion": "0.81.172",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "f3c0260ec2ef3445e61cf10654d9a29a9c509019",
+  "testedSourceCommit": "83be014efe43a404f49753626743b1ed034d02f9",
   "testedPackageSources": [
-    {
-      "packageId": "com.geurts.gameforge.sceneloading",
-      "version": "0.7.17",
-      "commit": "f3c0260ec2ef3445e61cf10654d9a29a9c509019",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#f3c0260ec2ef3445e61cf10654d9a29a9c509019",
-      "source": "git"
-    },
     {
       "packageId": "com.geurts.gameforge.compatibility",
       "version": "0.6.6",
+      "source": "git",
       "commit": "131fa849f3e670d3be4af294632be193534df047",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#131fa849f3e670d3be4af294632be193534df047",
-      "source": "git"
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#131fa849f3e670d3be4af294632be193534df047"
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.50.5",
-      "commit": "89d4a4b3a9f788e650a0e6519c9ba24cd3815126",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#89d4a4b3a9f788e650a0e6519c9ba24cd3815126",
-      "source": "git"
+      "version": "0.50.6",
+      "source": "git",
+      "commit": "b9a82da8134626de44ed0f131fe5ec94449003f4",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b9a82da8134626de44ed0f131fe5ec94449003f4"
+    },
+    {
+      "packageId": "com.geurts.gameforge.sceneloading",
+      "version": "0.7.18",
+      "source": "git",
+      "commit": "83be014efe43a404f49753626743b1ed034d02f9",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#83be014efe43a404f49753626743b1ed034d02f9"
     },
     {
       "packageId": "com.geurts.gameforge.userinterface",
       "version": "0.15.11",
+      "source": "git",
       "commit": "81951aefec5360d8568a0afbf748ea9e1560c354",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#81951aefec5360d8568a0afbf748ea9e1560c354",
-      "source": "git"
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#81951aefec5360d8568a0afbf748ea9e1560c354"
     }
   ],
   "localDependencyProfile": {
@@ -44,7 +44,7 @@
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 8,
+  "passed": 10,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
@@ -55,7 +55,9 @@
     "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.RetainedScenesDoNotRepeatSetupDuringDuplicateAdditiveOrGroupLoads",
     "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.StopReleasesInputAndPresentationBeforeUncancelableNativeDrain",
     "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.TimeoutRetainsLockUntilLateNativeCompletionAndCleansPartialScene",
-    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ZeroDelayShowsImmediatelyAndDisabledScreenIsSeparate"
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ZeroDelayShowsImmediatelyAndDisabledScreenIsSeparate",
+    "Geurts.GameForge.Validation.ReadinessQueryProbe.MeasuresReadinessDiscovery(0)",
+    "Geurts.GameForge.Validation.ReadinessQueryProbe.MeasuresReadinessDiscovery(2048)"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -69,17 +71,16 @@
       "skipped": 0
     }
   ],
-  "editModeReport": "Documentation~/Validation/Release0.7.17/editor.xml",
   "compilerQualification": {
     "unityVersion": "6000.6.10f1",
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "f3c0260ec2ef3445e61cf10654d9a29a9c509019",
+    "testedSourceCommit": "83be014efe43a404f49753626743b1ed034d02f9",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 2008,
-    "sourceCount": 1624,
+    "verifiedInputCount": 2009,
+    "sourceCount": 1625,
     "assemblies": [
       {
         "assembly": "UnityEngine.TestRunner",
@@ -428,7 +429,7 @@
       },
       {
         "assembly": "Geurts.GameForge.SceneLoading.Editor.Tests",
-        "sourceCount": 13,
+        "sourceCount": 14,
         "ownerSources": [
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameIntegrationRecipe.cs",
@@ -461,16 +462,15 @@
       }
     ]
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.7.16.json",
   "windowsPlayer": {
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "f3c0260ec2ef3445e61cf10654d9a29a9c509019",
+    "testedSourceCommit": "83be014efe43a404f49753626743b1ed034d02f9",
     "platform": "Windows x64 Mono",
     "succeeded": true,
     "warnings": 0,
     "errors": 0,
     "exitCode": 0,
-    "passedChecks": 8,
+    "passedChecks": 9,
     "checks": [
       "real additive load",
       "provider failure",
@@ -478,6 +478,7 @@
       "retry",
       "disabled declaration",
       "inactive branches",
+      "required declaration order",
       "transition restriction admission",
       "bootstrap retention"
     ],
@@ -486,7 +487,7 @@
       "profile": "Windows x64 Mono release player",
       "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
       "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-      "testedSourceCommit": "f3c0260ec2ef3445e61cf10654d9a29a9c509019",
+      "testedSourceCommit": "83be014efe43a404f49753626743b1ed034d02f9",
       "diagnostics": 0,
       "inputsUnchanged": true,
       "verifiedInputCount": 1246,
@@ -683,11 +684,137 @@
           "diagnostics": 0
         }
       ]
-    },
-    "buildReport": "Documentation~/Validation/Release0.7.17/player-build.json",
-    "playerResult": "Documentation~/Validation/Release0.7.17/player-result.txt"
+    }
+  },
+  "summaryAudit": {
+    "files": 34,
+    "missing": 0,
+    "syntaxErrors": 0
+  },
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.7.17.json",
+  "readinessQueryBenchmark": {
+    "baselineCommit": "f8a28cee157d47198a6f9f9a29f389dd99603e12",
+    "candidateCommit": "83be014efe43a404f49753626743b1ed034d02f9",
+    "scansPerSample": 128,
+    "warmSamples": 7,
+    "workloads": [
+      {
+        "unrelatedBehaviours": 0,
+        "baselineMedianMicrosecondsPerScan": 3.10234375,
+        "candidateMedianMicrosecondsPerScan": 3.30234375,
+        "pairedSamples": [
+          {
+            "elapsedTicksBefore": 4142,
+            "elapsedTicksAfter": 4391,
+            "frequency": 10000000,
+            "beforeMicrosecondsPerScan": 3.2359375,
+            "afterMicrosecondsPerScan": 3.43046875
+          },
+          {
+            "elapsedTicksBefore": 4020,
+            "elapsedTicksAfter": 4886,
+            "frequency": 10000000,
+            "beforeMicrosecondsPerScan": 3.140625,
+            "afterMicrosecondsPerScan": 3.8171875
+          },
+          {
+            "elapsedTicksBefore": 3854,
+            "elapsedTicksAfter": 4266,
+            "frequency": 10000000,
+            "beforeMicrosecondsPerScan": 3.0109375,
+            "afterMicrosecondsPerScan": 3.3328125
+          },
+          {
+            "elapsedTicksBefore": 3819,
+            "elapsedTicksAfter": 4164,
+            "frequency": 10000000,
+            "beforeMicrosecondsPerScan": 2.98359375,
+            "afterMicrosecondsPerScan": 3.253125
+          },
+          {
+            "elapsedTicksBefore": 4008,
+            "elapsedTicksAfter": 4130,
+            "frequency": 10000000,
+            "beforeMicrosecondsPerScan": 3.13125,
+            "afterMicrosecondsPerScan": 3.2265625
+          },
+          {
+            "elapsedTicksBefore": 3971,
+            "elapsedTicksAfter": 4172,
+            "frequency": 10000000,
+            "beforeMicrosecondsPerScan": 3.10234375,
+            "afterMicrosecondsPerScan": 3.259375
+          },
+          {
+            "elapsedTicksBefore": 3908,
+            "elapsedTicksAfter": 4227,
+            "frequency": 10000000,
+            "beforeMicrosecondsPerScan": 3.053125,
+            "afterMicrosecondsPerScan": 3.30234375
+          }
+        ]
+      },
+      {
+        "unrelatedBehaviours": 2048,
+        "baselineMedianMicrosecondsPerScan": 130.17421875,
+        "candidateMedianMicrosecondsPerScan": 107.71796875,
+        "pairedSamples": [
+          {
+            "elapsedTicksBefore": 172861,
+            "elapsedTicksAfter": 138622,
+            "frequency": 10000000,
+            "beforeMicrosecondsPerScan": 135.04765625,
+            "afterMicrosecondsPerScan": 108.2984375
+          },
+          {
+            "elapsedTicksBefore": 203285,
+            "elapsedTicksAfter": 137138,
+            "frequency": 10000000,
+            "beforeMicrosecondsPerScan": 158.81640625,
+            "afterMicrosecondsPerScan": 107.1390625
+          },
+          {
+            "elapsedTicksBefore": 166623,
+            "elapsedTicksAfter": 146058,
+            "frequency": 10000000,
+            "beforeMicrosecondsPerScan": 130.17421875,
+            "afterMicrosecondsPerScan": 114.1078125
+          },
+          {
+            "elapsedTicksBefore": 156849,
+            "elapsedTicksAfter": 137879,
+            "frequency": 10000000,
+            "beforeMicrosecondsPerScan": 122.53828125,
+            "afterMicrosecondsPerScan": 107.71796875
+          },
+          {
+            "elapsedTicksBefore": 157689,
+            "elapsedTicksAfter": 136439,
+            "frequency": 10000000,
+            "beforeMicrosecondsPerScan": 123.19453125,
+            "afterMicrosecondsPerScan": 106.59296875
+          },
+          {
+            "elapsedTicksBefore": 155426,
+            "elapsedTicksAfter": 139468,
+            "frequency": 10000000,
+            "beforeMicrosecondsPerScan": 121.4265625,
+            "afterMicrosecondsPerScan": 108.959375
+          },
+          {
+            "elapsedTicksBefore": 167205,
+            "elapsedTicksAfter": 136313,
+            "frequency": 10000000,
+            "beforeMicrosecondsPerScan": 130.62890625,
+            "afterMicrosecondsPerScan": 106.49453125
+          }
+        ]
+      }
+    ],
+    "probeSource": "Documentation~/Validation/ReadinessQueryProbe.cs.txt",
+    "scope": "Alternating queries in the same isolated Unity Editor scene. The reference implementation comes from the exact released Git source and the comparison calls the actual candidate discovery method. Each pass independently verifies three declared providers in order."
   },
   "limits": [
-    "The Windows runtime evidence covers the synthetic additive scene and readiness lifecycle fixture."
+    "The benchmark isolates in-memory component discovery. Whole-scene I/O, frame rate, and consumer adoption require separate verification."
   ]
 }
