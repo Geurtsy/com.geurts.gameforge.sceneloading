@@ -1,34 +1,34 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.sceneloading",
-  "packageVersion": "0.7.18",
+  "packageVersion": "0.7.19",
   "publicationReady": true,
-  "recordedUtc": "2026-12-04T02:47:53.156318+00:00",
-  "documentationAuthorityCommit": "5aa2874d7dc5e58a208b998a342f9ca780aa8b66",
-  "fixtureCommandmentsVersion": "0.81.172",
+  "recordedUtc": "2026-12-04T14:34:09.553617+00:00",
+  "documentationAuthorityCommit": "d37658e076ada86a75d00cb6a05288fe3c648d22",
+  "fixtureCommandmentsVersion": "0.81.186",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "83be014efe43a404f49753626743b1ed034d02f9",
+  "testedSourceCommit": "264fc482d28ca04abb67713ab6702199a1ac91a7",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.compatibility",
-      "version": "0.6.6",
+      "version": "0.6.7",
       "source": "git",
-      "commit": "131fa849f3e670d3be4af294632be193534df047",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#131fa849f3e670d3be4af294632be193534df047"
+      "commit": "74bd89d3558e3c0097e391abbddeba9ef27074d8",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#74bd89d3558e3c0097e391abbddeba9ef27074d8"
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.50.6",
+      "version": "0.50.7",
       "source": "git",
-      "commit": "b9a82da8134626de44ed0f131fe5ec94449003f4",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b9a82da8134626de44ed0f131fe5ec94449003f4"
+      "commit": "27efff6c822d5fce8ac2b02b5ef26cca14473fc0",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#27efff6c822d5fce8ac2b02b5ef26cca14473fc0"
     },
     {
       "packageId": "com.geurts.gameforge.sceneloading",
-      "version": "0.7.18",
+      "version": "0.7.19",
       "source": "git",
-      "commit": "83be014efe43a404f49753626743b1ed034d02f9",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#83be014efe43a404f49753626743b1ed034d02f9"
+      "commit": "264fc482d28ca04abb67713ab6702199a1ac91a7",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#264fc482d28ca04abb67713ab6702199a1ac91a7"
     },
     {
       "packageId": "com.geurts.gameforge.userinterface",
@@ -44,20 +44,25 @@
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 10,
+  "passed": 15,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.SceneIntegrationRecipeTests.DestinationReplacementRetainsBootstrap",
-    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.CallerCancellationRetainsLockUntilNativeDrain",
-    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.FastLoadDoesNotFlashPositiveDelayScreen",
-    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.LongSetupShowsDelayedScreenWithIndeterminateReadiness",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.BootstrapRetentionCannotBeBypassedWithAMappedPath(\"Assets/_Generated/SceneLoading/Session/Bootstrap.unity\",\"Assets/_Generated/SceneLoading/Session/Bootstrap.unity\")",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.BootstrapRetentionCannotBeBypassedWithAMappedPath(\"Assets/_Generated/SceneLoading/Session/Bootstrap.unity\",\"Assets/_Project/Scenes/Boot/SCN_BigBang.unity\")",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.BootstrapRetentionCannotBeBypassedWithAMappedPath(\"Assets/_Project/Scenes/Boot/SCN_BigBang.unity\",\"Assets/_Generated/SceneLoading/Session/Bootstrap.unity\")",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.BootstrapRetentionCannotBeBypassedWithAMappedPath(\"Assets/_Project/Scenes/Boot/SCN_BigBang.unity\",\"Assets/_Project/Scenes/Boot/SCN_BigBang.unity\")",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.NoEditorPlanLeavesPathsUnchanged",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.OriginalAndPlayCopyPathsResolveToOneSceneIdentity",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.SceneMutationsAreRejectedBeforePathResolutionOutsidePlay(\"activate\")",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.SceneMutationsAreRejectedBeforePathResolutionOutsidePlay(\"load\")",
+    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingEditorBridgeTests.SceneMutationsAreRejectedBeforePathResolutionOutsidePlay(\"unload\")",
     "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.RetainedScenesDoNotRepeatSetupDuringDuplicateAdditiveOrGroupLoads",
-    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.StopReleasesInputAndPresentationBeforeUncancelableNativeDrain",
-    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.TimeoutRetainsLockUntilLateNativeCompletionAndCleansPartialScene",
-    "Geurts.GameForge.SceneLoading.Tests.SceneLoadingServiceTests.ZeroDelayShowsImmediatelyAndDisabledScreenIsSeparate",
-    "Geurts.GameForge.Validation.ReadinessQueryProbe.MeasuresReadinessDiscovery(0)",
-    "Geurts.GameForge.Validation.ReadinessQueryProbe.MeasuresReadinessDiscovery(2048)"
+    "Geurts.GameForge.SceneLoading.Tests.UnitySceneBackendOwnershipTests.BlankPathCannotAddressActualPathlessScene(\" \\t\")",
+    "Geurts.GameForge.SceneLoading.Tests.UnitySceneBackendOwnershipTests.BlankPathCannotAddressActualPathlessScene(\"\")",
+    "Geurts.GameForge.SceneLoading.Tests.UnitySceneBackendOwnershipTests.BlankPathCannotAddressActualPathlessScene(null)",
+    "Geurts.GameForge.SceneLoading.Tests.UnitySceneBackendOwnershipTests.LoadedScenePathsExcludeActualPathlessScene"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -76,11 +81,11 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "83be014efe43a404f49753626743b1ed034d02f9",
+    "testedSourceCommit": "264fc482d28ca04abb67713ab6702199a1ac91a7",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 2009,
-    "sourceCount": 1625,
+    "verifiedInputCount": 2008,
+    "sourceCount": 1624,
     "assemblies": [
       {
         "assembly": "UnityEngine.TestRunner",
@@ -429,7 +434,7 @@
       },
       {
         "assembly": "Geurts.GameForge.SceneLoading.Editor.Tests",
-        "sourceCount": 14,
+        "sourceCount": 13,
         "ownerSources": [
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameIntegrationRecipe.cs",
@@ -464,13 +469,13 @@
   },
   "windowsPlayer": {
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "83be014efe43a404f49753626743b1ed034d02f9",
+    "testedSourceCommit": "264fc482d28ca04abb67713ab6702199a1ac91a7",
     "platform": "Windows x64 Mono",
     "succeeded": true,
     "warnings": 0,
     "errors": 0,
     "exitCode": 0,
-    "passedChecks": 9,
+    "passedChecks": 13,
     "checks": [
       "real additive load",
       "provider failure",
@@ -480,6 +485,10 @@
       "inactive branches",
       "required declaration order",
       "transition restriction admission",
+      "ordered authored inventory",
+      "logical-path mapping",
+      "caller-scene exclusion",
+      "inventory timing",
       "bootstrap retention"
     ],
     "compiler": {
@@ -487,7 +496,7 @@
       "profile": "Windows x64 Mono release player",
       "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
       "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-      "testedSourceCommit": "83be014efe43a404f49753626743b1ed034d02f9",
+      "testedSourceCommit": "264fc482d28ca04abb67713ab6702199a1ac91a7",
       "diagnostics": 0,
       "inputsUnchanged": true,
       "verifiedInputCount": 1246,
@@ -691,130 +700,95 @@
     "missing": 0,
     "syntaxErrors": 0
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.7.17.json",
-  "readinessQueryBenchmark": {
-    "baselineCommit": "f8a28cee157d47198a6f9f9a29f389dd99603e12",
-    "candidateCommit": "83be014efe43a404f49753626743b1ed034d02f9",
-    "scansPerSample": 128,
-    "warmSamples": 7,
-    "workloads": [
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.7.18.json",
+  "inventoryBenchmark": {
+    "baselineCommit": "753fe9f57bfe2b7ba1eb4df365e913ebe27975a9",
+    "candidateCommit": "264fc482d28ca04abb67713ab6702199a1ac91a7",
+    "authoredScenes": 3,
+    "callerOwnedPathlessScenes": 1,
+    "queriesPerSample": 16384,
+    "releasedMedianMilliseconds": 40.2876,
+    "candidateMedianMilliseconds": 23.3529,
+    "releasedMedianAllocatedBytes": 0,
+    "candidateMedianAllocatedBytes": 0,
+    "firstRun": "The allocation-only pass reached the inventory workload but its allocation reduction assertion failed. Reported timing uses a longer alternating comparison.",
+    "samples": [
       {
-        "unrelatedBehaviours": 0,
-        "baselineMedianMicrosecondsPerScan": 3.10234375,
-        "candidateMedianMicrosecondsPerScan": 3.30234375,
-        "pairedSamples": [
-          {
-            "elapsedTicksBefore": 4142,
-            "elapsedTicksAfter": 4391,
-            "frequency": 10000000,
-            "beforeMicrosecondsPerScan": 3.2359375,
-            "afterMicrosecondsPerScan": 3.43046875
-          },
-          {
-            "elapsedTicksBefore": 4020,
-            "elapsedTicksAfter": 4886,
-            "frequency": 10000000,
-            "beforeMicrosecondsPerScan": 3.140625,
-            "afterMicrosecondsPerScan": 3.8171875
-          },
-          {
-            "elapsedTicksBefore": 3854,
-            "elapsedTicksAfter": 4266,
-            "frequency": 10000000,
-            "beforeMicrosecondsPerScan": 3.0109375,
-            "afterMicrosecondsPerScan": 3.3328125
-          },
-          {
-            "elapsedTicksBefore": 3819,
-            "elapsedTicksAfter": 4164,
-            "frequency": 10000000,
-            "beforeMicrosecondsPerScan": 2.98359375,
-            "afterMicrosecondsPerScan": 3.253125
-          },
-          {
-            "elapsedTicksBefore": 4008,
-            "elapsedTicksAfter": 4130,
-            "frequency": 10000000,
-            "beforeMicrosecondsPerScan": 3.13125,
-            "afterMicrosecondsPerScan": 3.2265625
-          },
-          {
-            "elapsedTicksBefore": 3971,
-            "elapsedTicksAfter": 4172,
-            "frequency": 10000000,
-            "beforeMicrosecondsPerScan": 3.10234375,
-            "afterMicrosecondsPerScan": 3.259375
-          },
-          {
-            "elapsedTicksBefore": 3908,
-            "elapsedTicksAfter": 4227,
-            "frequency": 10000000,
-            "beforeMicrosecondsPerScan": 3.053125,
-            "afterMicrosecondsPerScan": 3.30234375
-          }
-        ]
+        "sample": 0,
+        "releasedElapsedTicks": 371518,
+        "candidateElapsedTicks": 222881,
+        "ticksPerSecond": 10000000,
+        "releasedMilliseconds": 37.1518,
+        "candidateMilliseconds": 22.2881,
+        "releasedAllocatedBytes": 0,
+        "candidateAllocatedBytes": 0
       },
       {
-        "unrelatedBehaviours": 2048,
-        "baselineMedianMicrosecondsPerScan": 130.17421875,
-        "candidateMedianMicrosecondsPerScan": 107.71796875,
-        "pairedSamples": [
-          {
-            "elapsedTicksBefore": 172861,
-            "elapsedTicksAfter": 138622,
-            "frequency": 10000000,
-            "beforeMicrosecondsPerScan": 135.04765625,
-            "afterMicrosecondsPerScan": 108.2984375
-          },
-          {
-            "elapsedTicksBefore": 203285,
-            "elapsedTicksAfter": 137138,
-            "frequency": 10000000,
-            "beforeMicrosecondsPerScan": 158.81640625,
-            "afterMicrosecondsPerScan": 107.1390625
-          },
-          {
-            "elapsedTicksBefore": 166623,
-            "elapsedTicksAfter": 146058,
-            "frequency": 10000000,
-            "beforeMicrosecondsPerScan": 130.17421875,
-            "afterMicrosecondsPerScan": 114.1078125
-          },
-          {
-            "elapsedTicksBefore": 156849,
-            "elapsedTicksAfter": 137879,
-            "frequency": 10000000,
-            "beforeMicrosecondsPerScan": 122.53828125,
-            "afterMicrosecondsPerScan": 107.71796875
-          },
-          {
-            "elapsedTicksBefore": 157689,
-            "elapsedTicksAfter": 136439,
-            "frequency": 10000000,
-            "beforeMicrosecondsPerScan": 123.19453125,
-            "afterMicrosecondsPerScan": 106.59296875
-          },
-          {
-            "elapsedTicksBefore": 155426,
-            "elapsedTicksAfter": 139468,
-            "frequency": 10000000,
-            "beforeMicrosecondsPerScan": 121.4265625,
-            "afterMicrosecondsPerScan": 108.959375
-          },
-          {
-            "elapsedTicksBefore": 167205,
-            "elapsedTicksAfter": 136313,
-            "frequency": 10000000,
-            "beforeMicrosecondsPerScan": 130.62890625,
-            "afterMicrosecondsPerScan": 106.49453125
-          }
-        ]
+        "sample": 1,
+        "releasedElapsedTicks": 368176,
+        "candidateElapsedTicks": 225072,
+        "ticksPerSecond": 10000000,
+        "releasedMilliseconds": 36.8176,
+        "candidateMilliseconds": 22.5072,
+        "releasedAllocatedBytes": 0,
+        "candidateAllocatedBytes": 0
+      },
+      {
+        "sample": 2,
+        "releasedElapsedTicks": 373488,
+        "candidateElapsedTicks": 272529,
+        "ticksPerSecond": 10000000,
+        "releasedMilliseconds": 37.3488,
+        "candidateMilliseconds": 27.2529,
+        "releasedAllocatedBytes": 0,
+        "candidateAllocatedBytes": 0
+      },
+      {
+        "sample": 3,
+        "releasedElapsedTicks": 479812,
+        "candidateElapsedTicks": 275655,
+        "ticksPerSecond": 10000000,
+        "releasedMilliseconds": 47.9812,
+        "candidateMilliseconds": 27.5655,
+        "releasedAllocatedBytes": 0,
+        "candidateAllocatedBytes": 0
+      },
+      {
+        "sample": 4,
+        "releasedElapsedTicks": 402876,
+        "candidateElapsedTicks": 250293,
+        "ticksPerSecond": 10000000,
+        "releasedMilliseconds": 40.2876,
+        "candidateMilliseconds": 25.0293,
+        "releasedAllocatedBytes": 0,
+        "candidateAllocatedBytes": 0
+      },
+      {
+        "sample": 5,
+        "releasedElapsedTicks": 432474,
+        "candidateElapsedTicks": 233529,
+        "ticksPerSecond": 10000000,
+        "releasedMilliseconds": 43.2474,
+        "candidateMilliseconds": 23.3529,
+        "releasedAllocatedBytes": 0,
+        "candidateAllocatedBytes": 0
+      },
+      {
+        "sample": 6,
+        "releasedElapsedTicks": 440197,
+        "candidateElapsedTicks": 216041,
+        "ticksPerSecond": 10000000,
+        "releasedMilliseconds": 44.0197,
+        "candidateMilliseconds": 21.6041,
+        "releasedAllocatedBytes": 0,
+        "candidateAllocatedBytes": 0
       }
     ],
-    "probeSource": "Documentation~/Validation/ReadinessQueryProbe.cs.txt",
-    "scope": "Alternating queries in the same isolated Unity Editor scene. The reference implementation comes from the exact released Git source and the comparison calls the actual candidate discovery method. Each pass independently verifies three declared providers in order."
+    "probeSource": "Documentation~/Validation/SceneInventoryProbe.cs.txt",
+    "probeSha256": "1b2cf9d94c87b5607f5e4536e036e48c274403fb2335b301c5cf007b28cf5f70",
+    "scope": "Alternating runs in one Windows x64 Mono process. The reference method copies the exact released inventory loop. The candidate is the native backend resolved from owning Git. Elapsed time measures repeated native inventory reads. Current-thread allocated bytes are recorded as an additional observation."
   },
   "limits": [
-    "The benchmark isolates in-memory component discovery. Whole-scene I/O, frame rate, and consumer adoption require separate verification."
+    "The benchmark measures elapsed time for loaded path inventory in the headless validation player. Whole-scene loading time and consumer adoption require separate verification."
   ]
 }
